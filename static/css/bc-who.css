@@ -1,6 +1,6 @@
 /* ============================================================
    bc-who.css — sukima who section（2026-11-10 起掛 index.html 首頁，
-   位置＝<aside class="bc-recommended-pages"> 正下方；原在 about.html）
+   位置＝<aside class="bc-lineup"> 正下方；原在 about.html）
    全部規則 scoped 於 .bc-who-section，頁面無關。
    完全複製 https://sukima.tokyo.jp/ 的 .section.who（#who）：
    - 逐字揭示（wwa-anim-char opacity .5→1）
@@ -14,7 +14,8 @@
      GSAP ScrollTrigger scrub 一致），逐字元素依原站時間軸
      （間隔 0.5s）計算進度，JS 直接設定屬性
    - 響應式斷點：base / ≥704 / ≥834 / ≥1920（與原站一致）
-   - 黑底白字適配（本地品牌背景）；SVG 高亮 #BFFF00 保留原樣
+   - 黑底白字適配（本地品牌背景）；SVG 手繪色 2026-11-22 由 #BFFF00 改品牌金
+     （markup 改 fill="currentColor"，顏色見檔尾 .bc-who-section … `color: var(--bc-gold)`）
    ------------------------------------------------------------
    2026-11-11 使用者指示「放大整個模組（文字／照片／GIF／SVG／動畫）」：
    全模組長度值 ×1.3。2026-11-12 使用者指示「整個模組稍微小一點」→
@@ -372,6 +373,20 @@
     height: auto;
     z-index: 2;
     transform: translateY(100%);
+}
+
+/* ---------- SVG 手繪色＝品牌主題色（2026-11-22） ----------
+   使用者指示「.who-content-text 內全部綠色 SVG 動畫效果顏色改為主題色」。
+   原站 sukima 用 #BFFF00 萊姆綠；本地改成品牌金。
+   做法：markup 3 支 SVG 的可見 <path> 把 fill="#bfff00"／"#BFFF00" 改為
+   fill="currentColor"（who-circle-svg 執著圓圈、wwa-members-svg 有溫度緞帶、
+   who-arrow-svg 箭頭；8 位 hex 在 presentation attribute 裡吃不到 CSS 變數，
+   currentColor 才行），顏色統一由這裡給 ⇒ 日後換色只改 --bc-gold。
+   遮罩（mask／clipPath）內的 black／white 不受影響；g opacity .75 照舊。 */
+.bc-who-section .who-content-text .who-circle-svg,
+.bc-who-section .who-content-text .wwa-members-svg,
+.bc-who-section .who-content-text .who-arrow-svg {
+    color: var(--bc-gold);
 }
 .bc-who-section .reveal-brush-arrow-wwa {
     /* JS scrub 驅動 stroke-dashoffset（inline SVG 初始 300） */

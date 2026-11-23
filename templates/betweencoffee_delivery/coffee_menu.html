@@ -7,11 +7,13 @@
 {% block extra_css %}
 {{ block.super }}
 {% comment %}
-  2026-11-20（使用者指示）：隱藏直排 ( Line Up )、小標改「[Line up]: Featured」、
+  2026-11-20（使用者指示）：隱藏直排 ( Line Up )、小標改「[Line up]: Featured」（2026-11-22 再改為「{ Line up : } Featured」）、
   桌面 banner 加高到 620px ⇒ CSS 版號 20261118j → 20261120a（[H] 加了說明註解）。
+  2026-11-22（使用者指示）：縮小視窗時「只有插畫在縮」⇒ 改單一比例尺
+  （插畫固定 0.86em、--bc-ct-fs 40vw → 33vw）⇒ CSS 版號 → 20261122a。
   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，跨行會把內文印在頁面上。
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261120b">
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261122a">
 {% endblock %}
 
 {% block content %}
@@ -20,23 +22,26 @@
      容器，然後整組頁面居中對齊；插畫改白色、不透明」）：
      ① 插畫（.svg-bg.bc-coffee-title-bg）已從 banner 搬進 partial 的
         .bc-coffee-title__stage 第 1 欄 ⇒ 版面成為「插畫 ｜ COFFEE」，再由
-        __pin 的 place-items:center 把整組（含「[Line up]: Featured」）置中。
+        __pin 的 place-items:center 把整組（含「{ Line up : } Featured」）置中。
         ⇒ 這裡不再需要 absolute／em 對位，left/top/right/bottom 全部交還 grid。
      ② 只剩三件事：尺寸、比例、白色不透明。
-     ③ 尺寸 width:min(0.86em, calc(100vw - 2.072em - 2vw))（em ＝ 大字字級：
-        本元素在 .bc-coffee-title 內，font-size 繼承其 --bc-ct-fs＝
-        min(40vw,448px)）。兩項各是一個上限，取小：
-        · 0.86em：大螢幕上限 ⇒ 385.3×499.4（≒ banner 的 500px 高）
-          ⇒ 插畫高 499.4 ＝ 字框（358.4）的 1.39 倍，視覺上是左側主視覺
-          （2026-11-18 兩次放大：原 0.52em＝233×302 → 0.62em＝277.8×360
-           「與字同高」→ 0.86em）。
-        · calc(100vw − 2.072em − 2vw)：可用寬度不足時的上限。
-          2.072em ＝ 字寬 1.972em ＋ 本元素右側間距 0.1em（兩者都是 em，
-          隨字級等比縮放）；再扣 2vw ＝ 兩側各留 1vw 呼吸 ⇒ 插畫永遠塞得進去。
-          約 1240px 以下由這一項接管（1280 → 326.1、1180 → 228.1、1120 → 169.3、
-          1024 → 154.8、768 → 116.1、390 → 59）—— 窄螢幕的剩餘寬度本來就
-          只有約 17vw（COFFEE 佔 78.9vw），要在手機再大只能縮小大字字級。
-        ⇒ 實測 320~1920 共 10 個寬度都沒有水平捲軸。
+     ③ 尺寸 width:0.86em（em ＝ 大字字級：本元素在 .bc-coffee-title 內，
+        font-size 繼承其 --bc-ct-fs）。只有一個值 ⇒ 與字共用同一個比例尺。
+        · 0.86em：字級封頂時 ⇒ 385.3×499.4（≒ banner 的 500px 高），插畫高
+          ＝ 字框（358.4）的 1.39 倍，視覺上是左側主視覺（2026-11-18 兩次放大：
+          原 0.52em＝233×302 → 0.62em＝277.8×360「與字同高」→ 0.86em）。
+        · 2026-11-22（使用者指示「縮小視窗時只有 title_bg_img_01.svg 在縮、
+          看起來有點怪」）：11-22 前是 min(0.86em, calc(100vw − 2.072em − 2vw))，
+          第二項＝字用完後剩下的寬度（2.072em ＝ 字寬 1.972em ＋ 右側間距 0.1em）
+          ⇒ 窄螢幕永遠只剩 ~15vw，插畫被壓成 0.38em 寬（字高的 0.61 倍；
+          1200 → 248×321、1120 → 169×220、768 → 116×151、390 → 59×76），
+          而 1120–1340px 字級已封頂（40vw ≥ 448）不動、只有插畫持續縮。
+          ⇒ 現在改由字級統一等比縮（bc-coffee-title.css:147 的 --bc-ct-fs：
+            min(40vw,448px) → min(33vw,448px)）＝ 整組 2.932em ≈ 96.8vw。
+          ⇒ 結果：≥1358px 完全沒變（字級 448、插畫 385×499）；以下整組等比：
+            1280 → 字 422.4／插畫 363×471、1120 → 369.6／318×412、
+            1024 → 337.9／291×377、768 → 253.4／218×283、390 → 128.7／111×143。
+        ⇒ 320~1920 仍無水平捲軸（整組 96.8vw：768 實測 743px < client 753px）。
      ④ aspect-ratio 540/700（＝原 viewBox 比例）＋ background-size:100% 100%
         ⇒ 任何尺寸都不變形。
      ⑤ opacity:1（原 0.5）：使用者指示「白色、不透明」。插畫本身是 fill:#fff，
@@ -49,7 +54,7 @@
     right: auto;
     bottom: auto;
     left: auto;
-    width: min(0.86em, calc(100vw - 2.072em - 2vw));
+    width: 0.86em;             /* 與字同一比例尺（見上方 ③；2026-11-22） */
     height: auto;
     aspect-ratio: 540 / 700;
     /* 上下等量負 margin：插畫（0.86em 寬 ⇒ 高 0.86 × 700/540 ＝ 1.1148em）比字框
@@ -61,8 +66,9 @@
        插畫本身是 align-items:center（見 bc-coffee-title.css 的 __stage），
        對稱負 margin 不改中心點 ⇒ 視覺位置與不加時完全相同（只是溢出列外，
        overflow 都是 visible）。
-       ⚠ 窄螢幕插畫比字還小（由 calc 那項決定）⇒ 負 margin 把貢獻壓成負值，
-         列高仍由字決定，結果一樣正確，不必另寫斷點。 */
+       ⚠ 2026-11-22 起插畫永遠是 0.86em（不再取「剩餘寬度」，見上方 ③）⇒ 上面
+         這組負 margin 在任何寬度都剛好把插畫對列高的貢獻壓回 0.8em，
+         不必另寫斷點。 */
     margin: -0.1574em 0.1em -0.1574em 0; /* 0.1em ＝ 與 COFFEE 的間距（@448 ≈ 44.8px） */
     padding: 0;
     background-size: 100% 100%;
@@ -93,7 +99,7 @@
   }
   /* 2026-11-20（使用者指示「bc-coffee-title 在桌面版間距太近了，與頂部增加間距」）：
      banner 是 height:500px 固定高、整組字由 __pin 的 place-items:center 置中
-     ⇒ 500px 時巨型字頂只離固定導覽列（140px）31px，連「[Line up]: Featured」
+     ⇒ 500px 時巨型字頂只離固定導覽列（140px）31px，連「{ Line up : } Featured」
      都被導覽列蓋住（實測 featured top 122 < 導覽列底 140）。
      作法是「加高 banner」而不是把字往下推：
        · 字組垂直置中 ⇒ 高度 +120px，整組下移 60px（上緣多 60px 呼吸，

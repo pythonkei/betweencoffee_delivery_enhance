@@ -506,3 +506,67 @@
   }
 }
 
+/* ============================================================
+   2026-11-21（使用者指示）：詳情頁字輪新增 hover 狀態
+     「似 index.html .bc-stage-photo-list 的同樣的圓形動畫效果，
+      但沒有『詳情』文本，使用左右箭頭圖示」
+     → 11-21 更正：「hover 狀態動畫效果應該是 .cw-center」
+       （觸發點＝中心杯圖，不是環上的字）
+   ------------------------------------------------------------
+   · 參考首頁環形照片列的 .bc-hand-badge（bc-hand-ring.css 的 ②）：
+     108px 金色圓、跟著游標跑（left/top 由 JS 直接寫）、scale 0→1 回彈。
+   · 觸發點是 .cw-center（中心去背杯圖＋品名，內含 .cw-center-link）：
+     .cw-center 本身 pointer-events:none，由子層連結取回事件，
+     邊界事件（mouseenter／mouseleave）仍會冒泡到 .cw-center ⇒
+     JS 直接監聽它即可，環上的 .cw-word 維持不可互動（不搶拖曳）。
+   · 圓內不放 "Detail" 文字，改放 icomoon 左右箭頭，提示可左右拖曳切換。
+   · 只作用在 .bc-coffee-ring--detail：about 頁沒有徽章 markup → 不顯示。
+   ============================================================ */
+
+/* 跟著游標跑的圓形徽章：left/top 由 JS 寫 px（位移即時），只有縮放走過渡。
+   translate 的偏移讓「圓心」落在游標右上方（與首頁徽章同值：游標停在圓的
+   左下緣，不會蓋住圓心內容）。 */
+.bc-coffee-ring--detail .cw-badge {
+  --cw-badge-dx: 30px;
+  --cw-badge-dy: -32px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 900;            /* 高於字輪／中心（1／2），低於 navbar 與浮動購物車（≥100000） */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: rgba(196, 155, 99, 0.92);   /* --bc-gold #c49b63 的 92% */
+  color: #0e0e0e;                          /* --bc-bg：金底上的深字 */
+  pointer-events: none;                    /* 徽章永不攔截點擊／拖曳 */
+  transform: translate(
+    calc(-50% + var(--cw-badge-dx)),
+    calc(-50% + var(--cw-badge-dy))
+  );
+  scale: 0;                                /* 對應首頁徽章的 scale-0 */
+  transition: scale 0.5s cubic-bezier(0.34, 1.92, 0.53, 0.7);
+  will-change: scale;
+}
+
+.bc-coffee-ring--detail .cw-badge.is-on {
+  scale: 1;
+}
+
+/* icomoon 圖示（.icon-arrow-left／.icon-arrow-right 的 font-family 由 icomoon.css 提供；
+   <i> 的斜體在此無關緊要，但 icomoon.css 已設 font-style:normal）。 */
+.bc-coffee-ring--detail .cw-badge-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* 使用者要求減少動態時：徽章直接出現／消失（不做回彈） */
+@media (prefers-reduced-motion: reduce) {
+  .bc-coffee-ring--detail .cw-badge {
+    transition: none;
+  }
+}
+

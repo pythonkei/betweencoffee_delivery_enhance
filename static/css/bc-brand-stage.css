@@ -301,6 +301,51 @@
 #bc-brand-stage #bc-stage-clock-colon-before-minutes{grid-area:1/3/2/4;place-self:center;}
 #bc-brand-stage #bc-stage-clock-minutes{grid-area:1/7/2/8;place-self:center;}
 #bc-brand-stage #bc-stage-clock-colon-after-minutes{grid-area:1/6/2/7;place-self:center;}
+
+/* ── 2026-11-20（使用者指示）：「時鐘中間的 ':' 要像數位時鐘那樣閃爍」 ─────────────
+   [做法] 兩顆冒號本來就是獨立的節點（<h1 id="bc-stage-clock-colon-before-minutes">
+          / -colon-after-minutes，見 partials/bc_brand_stage_hero.html:279/:281），
+          不是時鐘數字字串的一部分 ⇒ 純 CSS keyframes 即可：不改 markup、不動
+          bc-brand-stage.js（initFooterTime 只寫 hours / minutes 的 textContent）。
+          --bc-colon-blink-dur（預設 2s）一循環：前 1s 全亮、後 1s 全暗（硬切，
+          不是淡入淡出）。想再慢就改這個變數（3s 更沉穩；1s＝原始數位時鐘節奏）。
+   [為何不會被 GSAP 蓋掉] data-reveal="text" 的揭示只作用在 SplitText 的「行」
+          （SVG 濾鏡 stdDeviation / feColorMatrix）＋一次性的 gsap.set(autoAlpha:1)；
+          揭示結束後沒有任何 tween 會寫這兩顆的 opacity ⇒ animation 恆為最終值
+          （CSS animation 覆寫 inline style，不影響行內 filter 動畫）。
+   [延遲 1.4s] 等第一屏文字揭示（DELAY_REVEAL .1s ＋ DUR_L 1.2s）跑完才開始閃，
+          開場不會「邊糊邊閃」；延遲期間無 fill-mode ⇒ 由 GSAP 的 autoAlpha 決定。
+   [範圍] 只掛首頁 hero 變體（.bc-brand-stage-hero 由 index.html 的
+          <section class="hero bc-brand-stage-hero"> 提供）；/about/ 真頁尾
+          （partials/bc_brand_stage.html）同一組冒號維持常亮 —— 要一起閃就把下方
+          兩條選擇器的 .bc-brand-stage-hero 前綴拿掉。
+   [不可吃掉 bc-reveal-guard] 上方 L126 的 `#bc-brand-stage [data-reveal]
+          {animation: bc-reveal-guard 0s linear 1.5s forwards}` 是「JS 沒跑」時的
+          visibility 保險；直接用單一 animation 簡寫會覆蓋它（冒號會永久隱形）⇒
+          改為並列兩支：blink 只寫 opacity、guard 只寫 visibility，互不干擾。
+   [無障礙] prefers-reduced-motion: reduce → 只留 guard（冒號常亮）。
+   [驗證腳本相容] docs/verify/cdp_verify_clock_clash.py 的 FREEZE_JS／STABLE_JS 會把所有
+          iterations:Infinity 的動畫 pause 並把 currentTime 釘在 0（＝相位 0%、opacity 1）
+          ⇒ 量測期間冒號固定全亮，不會產生跨分界的像素殘留；braces／hero_weather 只量幾何。
+   版號：bc-brand-stage.css ?v=20261110c → ?v=20261120a（index.html ＋ about.html）
+          → ?v=20261120b（同 11-20 第二輪：節奏放慢 1s → 2s）。 */
+@keyframes bc-stage-clock-colon-blink{
+  0%,49.99%{opacity:1;}
+  50%,100%{opacity:0;}
+}
+.bc-brand-stage-hero #bc-brand-stage #bc-stage-clock-colon-before-minutes,
+.bc-brand-stage-hero #bc-brand-stage #bc-stage-clock-colon-after-minutes{
+  --bc-colon-blink-dur:2s;   /* 亮 1s / 暗 1s；改這一個值就換節奏 */
+  animation:bc-stage-clock-colon-blink var(--bc-colon-blink-dur) linear 1.4s infinite,
+            bc-reveal-guard 0s linear 1.5s forwards;
+}
+@media (prefers-reduced-motion:reduce){
+  .bc-brand-stage-hero #bc-brand-stage #bc-stage-clock-colon-before-minutes,
+  .bc-brand-stage-hero #bc-brand-stage #bc-stage-clock-colon-after-minutes{
+    animation:bc-reveal-guard 0s linear 1.5s forwards;
+  }
+}
+
 #bc-brand-stage #bc-stage-headline-fresh-beans{grid-area:4/3/5/6;}
 #bc-brand-stage #bc-stage-headline-roasted-daily{grid-area:5/4/6/7;}
 #bc-brand-stage #bc-stage-socials{grid-area:6/3/7/7;}

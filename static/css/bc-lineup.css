@@ -1,7 +1,12 @@
 /* ============================================================
-   bc-recommended-pages.css — 首頁「推薦頁面」雙卡模組
-   2026-10-24 建立
+   bc-lineup.css — 首頁「推薦頁面」雙卡模組
+   2026-10-24 建立（原檔名 bc-recommended-pages.css）
    ------------------------------------------------------------------
+   2026-11-22（使用者指示）：模組改名 —— 檔案 bc-recommended-pages.css → bc-lineup.css、
+   根類別 .bc-recommended-pages → .bc-lineup、卡片 .recommended-page__* →
+   .bc-lineup-page__*、清單／連結 .recommended-pages__{list,link} → .bc-lineup__{list,link}、
+   變數 --rp-ease-{1,2,3} → --lineup-ease-{1,2,3}、data-bc-recommended-pages → data-bc-lineup。
+   一對一改名，所有數值、動畫、斷點行為皆未變。
    來源：union-tec.jp/capability 的
          <aside x-data="recommendedPages" class="recommended-pages">，
          使用者指示整組（含動畫／互動／響應式）移植到首頁
@@ -26,18 +31,18 @@
        ::after 黑色 40% 遮罩 opacity 0 → 1（1s ease-3）。
      · 標題 inactive scale(.666)（僅 pc）；label 的 spacer flex-grow 0 → 1。
      · 2026-10-25（使用者指示）：文字稍微縮小 ——
-         .recommended-page__title 32 → 30（pc 64 → 60；@1440 由 64px → 60px）、
-         .recommended-page__label 13 → 12（pc 18 → 16；@1440 由 18px → 16px）。
+         .bc-lineup-page__title 32 → 30（pc 64 → 60；@1440 由 64px → 60px）、
+         .bc-lineup-page__label 13 → 12（pc 18 → 16；@1440 由 18px → 16px）。
        兩者都是 --spacing 的倍數 → 各斷點等比縮小，clip 圖與卡片尺寸未動。
      · 2026-10-27（使用者指示）：標題「Coffee / Beans」再稍微縮小 ——
-         .recommended-page__title 30 → 28（pc 60 → 56）：@1440 由 60px → 56px、
+         .bc-lineup-page__title 30 → 28（pc 60 → 56）：@1440 由 60px → 56px、
          @375 由 28.125px → 26.25px。label 不動（維持 12／pc 16）。
          標題仍是 --spacing 倍數 → 各斷點等比縮小；clip 圖與卡片尺寸未動。
      · 2026-11-13（使用者指示）：標題「Coffee / Beans」改用左上角 logo 的
        Mogra 字型（text-transform: uppercase ＋ 字距 -0.04167em）；同日晚間再依指示
-       **移除 ｛ ｝ 括號**，只留純文字；見下方 `.recommended-page__title` 的 2026-11-13 註解。
+       **移除 ｛ ｝ 括號**，只留純文字；見下方 `.bc-lineup-page__title` 的 2026-11-13 註解。
      · 2026-11-14（使用者指示）：標題文字「再稍微小一點」——
-       .recommended-page__title 28 → 26（mobile）、56 → 52（pc ≥64rem）：
+       .bc-lineup-page__title 28 → 26（mobile）、56 → 52（pc ≥64rem）：
        @1440 由 56px → 52px、@375 由 26.25px → 24.375px（約 -7%，等比縮小）。
        仍是 --spacing 倍數；clip 圖、卡片尺寸、label 皆未動。
      · 2026-11-14（使用者指示，手機／平板）：兩張卡片之間太擠 → 增加間距。
@@ -48,8 +53,8 @@
      · 標題結尾原本另加裝飾 APNG（2026-10-24 使用者指示，非常駐原站元素）：
        來源 static/images/ani_{coffee,bean}_apng.png，離線縮成 176×176 的
        static/images/recommended-pages/title-*-ani.png。
-       **2026-10-25 使用者指示移除**：markup 的 <img class="recommended-page__title-ani">
-       與對應 CSS 規則、兩個 PNG 檔全部刪除，標題只剩 .recommended-page__title-text。
+       **2026-10-25 使用者指示移除**：markup 的 <img class="bc-lineup-page__title-ani">
+       與對應 CSS 規則、兩個 PNG 檔全部刪除，標題只剩 .bc-lineup-page__title-text。
      · clip 圖：固定 507×166 的 stadium，預設可見寬 240（居中），
        hover 展開為全寬 507。
      · clip 圖內容（2026-10-25 使用者指示）：改用同一組 ani_{coffee,bean}_apng.png
@@ -72,7 +77,7 @@
      曲線用 power3.inOut 的 CSS 對照值 cubic-bezier(.76, 0, .24, 1)。
    ============================================================ */
 
-.bc-recommended-pages {
+.bc-lineup {
   /* 流體等比單位（原站 spacing-unit） */
   --spacing: calc(100vw / 400);
   /* 卡片間距（2026-11-14 使用者指示：手機／平板兩卡之間太擠 → 分開兩種）：
@@ -83,9 +88,9 @@
   --gap-stack: clamp(20px, calc(var(--spacing) * 24), 36px);
   --cols: 2;
   /* 原站 --ease-1 / --ease-2 / --ease-3 */
-  --rp-ease-1: cubic-bezier(0.18, 0.06, 0.23, 1);
-  --rp-ease-2: cubic-bezier(0.43, 0.05, 0.17, 1);
-  --rp-ease-3: cubic-bezier(0.47, 0.16, 0.24, 1);
+  --lineup-ease-1: cubic-bezier(0.18, 0.06, 0.23, 1);
+  --lineup-ease-2: cubic-bezier(0.43, 0.05, 0.17, 1);
+  --lineup-ease-3: cubic-bezier(0.47, 0.16, 0.24, 1);
 
   position: relative;
   width: 100%;
@@ -98,7 +103,7 @@
   background-color: transparent;
 }
 
-.bc-recommended-pages__list {
+.bc-lineup__list {
   display: flex;
   flex-direction: column;
   /* 直向堆疊（手機／平板）用加大後的間距；≥64rem 橫向排列時改回 var(--gap) */
@@ -106,7 +111,7 @@
 }
 
 /* ---------- 卡片 ---------- */
-.recommended-pages__link {
+.bc-lineup__link {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -126,60 +131,60 @@
 }
 
 /* ---------- 背景圖（hover 才淡入） ---------- */
-.recommended-page__bg {
+.bc-lineup-page__bg {
   position: absolute;
   inset: 0;
   z-index: -1;
   opacity: 0;
   transform: scale(1.2);
-  transition: opacity 0.5s var(--rp-ease-2), transform 0.8s ease-in-out;
+  transition: opacity 0.5s var(--lineup-ease-2), transform 0.8s ease-in-out;
 }
 
-.recommended-page__bg::after {
+.bc-lineup-page__bg::after {
   content: "";
   position: absolute;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.4);
   opacity: 0;
-  transition: opacity 0.8s var(--rp-ease-2);
+  transition: opacity 0.8s var(--lineup-ease-2);
 }
 
 /* 背景媒體：2026-10-25 起咖啡／咖啡豆卡片背景改為 WebM 影片
-   （<video class="recommended-page__bg-video">，muted+loop+playsinline；
-   hover 才 play、mouseleave pause，由 bc-recommended-pages.js 控制）。
+   （<video class="bc-lineup-page__bg-video">，muted+loop+playsinline；
+   hover 才 play、mouseleave pause，由 bc-lineup.js 控制）。
    clip 圖：2026-10-25 追加改為 APNG（clip-coffee-ani.png／clip-bean-ani.png，
    由 ani_{coffee,bean}_apng.png 離線縮成 332×332，原因見檔頭），
    素材是「正方形、四角透明、黑色圓底＋白色線稿」，所以用 object-fit: contain
-   完整放入膠囊（圓形上下不會被切掉），圓外的留白由 .recommended-page__clip
+   完整放入膠囊（圓形上下不會被切掉），圓外的留白由 .bc-lineup-page__clip
    的黑底補滿，看起來是一個連續的黑色膠囊。 */
-.recommended-page__bg img,
-.recommended-page__bg video {
+.bc-lineup-page__bg img,
+.bc-lineup-page__bg video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.recommended-page__clip img {
+.bc-lineup-page__clip img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.recommended-pages__link.is-hover-active .recommended-page__bg {
+.bc-lineup__link.is-hover-active .bc-lineup-page__bg {
   opacity: 1;
   transform: scale(1);
-  transition: opacity 0.5s ease-in-out, transform 2s var(--rp-ease-1);
+  transition: opacity 0.5s ease-in-out, transform 2s var(--lineup-ease-1);
 }
 
-.recommended-pages__link.is-hover-active .recommended-page__bg::after {
+.bc-lineup__link.is-hover-active .bc-lineup-page__bg::after {
   opacity: 1;
-  transition: opacity 1s var(--rp-ease-3);
+  transition: opacity 1s var(--lineup-ease-3);
 }
 
 /* ---------- 標題 ---------- */
-.recommended-page__title {
+.bc-lineup-page__title {
   display: flex;
   align-items: center;
   gap: 0.22em;
@@ -189,7 +194,7 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
-  transition: color 0.5s var(--rp-ease-2);
+  transition: color 0.5s var(--lineup-ease-2);
 }
 
 /* ---------- 標題字體（2026-11-13 使用者指示） ----------
@@ -207,20 +212,47 @@
      ⚠ 不可寫死 px，否則行動端字小會黏在一起。
    · 2026-11-13 後續指示：**移除 ｛ ｝ 全角括號**（原寫法抄 nav.html:112 的 logo），
      標題只剩 Mogra 文字，故也不再需要「Mogra 缺括號 → Arial 補字」的後備處理。 */
-.recommended-page__title {
+.bc-lineup-page__title {
   font-family: "Mogra", Arial, sans-serif;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -0.04167em;
 }
 
-/* 標題結尾的裝飾 APNG（.recommended-page__title-ani）已於 2026-10-25
+/* 標題結尾的裝飾 APNG（.bc-lineup-page__title-ani）已於 2026-10-25
    依使用者指示移除（檔案 title-{coffee,bean}-ani.png 同批刪除），標題只剩
-   .recommended-page__title-text 文字；上面的 flex + gap 對單一子元素等同
+   .bc-lineup-page__title-text 文字；上面的 flex + gap 對單一子元素等同
    block，保留以便日後再加裝飾元素時直接對齊。 */
 
+/* ---------- 標題右側插畫（2026-11-22 使用者指示） ----------
+   使用者指示：'COFFEE' 文字右側加 static/images/takeaway_cup.png、
+               'BEANS' 文字右側加 static/images/search_img03.png。
+   · markup：插畫放在 .bc-lineup-page__title（flex + gap 0.22em）內、
+     .bc-lineup-page__title-text 之後 ⇒ 自動接在文字右側，並隨該 <p> 的
+     hover inactive scale(.666) 一起縮放（與純文字標題行為一致）。
+   · 素材：兩張同為 351×459、RGBA 透明底＋黑墨線（四角 alpha=0，無白底方塊）。
+     卡片是深色（#0e0e0e 系底圖），黑墨線會看不見，故用 filter: invert(1)
+     反相成「白線稿」，與中央 clip 的白線稿、白色虛線邊框同一視覺語言
+     （不另產素材檔，維持原檔單一來源）。
+   · 高度寫 em（手機 1.404em／pc 1.217em，見下方 ≥64rem 覆寫）跟著標題字級等比：
+     手機 26px→約 36.5px、pc 52px→約 63.3px（2026-11-22 兩次指示：先「放大 30%」、
+     再「再放大 20%」⇒ 0.9em／0.78em × 1.3 × 1.2）；
+     寬度 auto（依原圖 351:459 ⇒ pc 約 48px 寬）。
+   · 水平對齊（同日第三項指示）：基準仍是 .bc-lineup-page__title 的 align-items: center，
+     再用 translateY 把「插畫實際墨線中心」對到「文字墨線中心」——原圖 351×459 上下留白
+     不對稱（杯身墨線自 3.3% 起、豆子自 7.4% 起），單靠 flex 置中會偏低 2~5px；
+     取四個斷點八筆量測的平均值 ⇒ translateY(-0.144em)（殘差 ≤1px；換字型／字級要重量）。
+   · alt=""（純裝飾）、loading="lazy"，不進 a11y 名稱。 */
+.bc-lineup-page__title-img {
+  flex-shrink: 0;
+  width: auto;
+  height: 1.404em;
+  filter: invert(1);
+  transform: translateY(-0.144em);
+}
+
 /* ---------- 中央 clip 圖 ---------- */
-.recommended-page__clip {
+.bc-lineup-page__clip {
   position: absolute;
   top: calc(var(--spacing) * 79);
   left: 50%;
@@ -235,12 +267,12 @@
   transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-.recommended-pages__link.is-hover-active .recommended-page__clip {
+.bc-lineup__link.is-hover-active .bc-lineup-page__clip {
   clip-path: inset(0 0 0 0 round 16.3708% / 50%);
 }
 
 /* ---------- 底部標籤 ---------- */
-.recommended-page__label {
+.bc-lineup-page__label {
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 8);
@@ -250,18 +282,18 @@
   font-size: calc(var(--spacing) * 12);
   line-height: 1.6;
   letter-spacing: 0.02em;
-  transition: color 0.5s var(--rp-ease-2);
+  transition: color 0.5s var(--lineup-ease-2);
 }
 
-.recommended-page__label-icon {
+.bc-lineup-page__label-icon {
   flex-shrink: 0;
   width: calc(var(--spacing) * 6);
   height: auto;
   fill: currentColor;
 }
 
-.recommended-pages__link.is-hover-active .recommended-page__title,
-.recommended-pages__link.is-hover-active .recommended-page__label {
+.bc-lineup__link.is-hover-active .bc-lineup-page__title,
+.bc-lineup__link.is-hover-active .bc-lineup-page__label {
   color: #fff;
 }
 
@@ -269,7 +301,7 @@
    pc（≥64rem）—— 原站 pc: 變體
    ============================================================ */
 @media (min-width: 64rem) {
-  .bc-recommended-pages {
+  .bc-lineup {
     --spacing: calc(100vw / 1440);
     /* 2026-11-14（使用者指示，平板橫向）：8×spacing 在 1024px 只有 5.7px，
        iPad 橫向兩卡幾乎貼在一起 → 加 12px 下限（≥2160px 之後才回到 8×spacing）。 */
@@ -278,69 +310,76 @@
       calc(var(--spacing) * 80);
   }
 
-  .bc-recommended-pages__list {
+  .bc-lineup__list {
     flex-direction: row;
     gap: var(--gap);
   }
 
-  .recommended-pages__link {
+  .bc-lineup__link {
     flex-shrink: 0;
     width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols));
     height: calc(var(--spacing) * 540);
     padding: calc(var(--spacing) * 32) calc(var(--spacing) * 40)
       calc(var(--spacing) * 40);
     border-radius: calc(var(--spacing) * 24);
-    transition: width 0.6s var(--rp-ease-2);
+    transition: width 0.6s var(--lineup-ease-2);
   }
 
-  .bc-recommended-pages[data-cols="2"]
-    .recommended-pages__link.is-hover-active {
+  .bc-lineup[data-cols="2"]
+    .bc-lineup__link.is-hover-active {
     width: calc((100% - var(--gap) * (var(--cols) - 1)) * 2 / 3);
   }
 
-  .bc-recommended-pages[data-cols="2"]
-    .recommended-pages__link.is-hover-inactive {
+  .bc-lineup[data-cols="2"]
+    .bc-lineup__link.is-hover-inactive {
     width: calc((100% - var(--gap) * (var(--cols) - 1)) / 3);
   }
 
-  .recommended-pages__link.is-hover-active,
-  .recommended-pages__link.is-hover-inactive {
-    transition: width 0.8s var(--rp-ease-3);
+  .bc-lineup__link.is-hover-active,
+  .bc-lineup__link.is-hover-inactive {
+    transition: width 0.8s var(--lineup-ease-3);
   }
 
-  .recommended-page__title {
+  .bc-lineup-page__title {
     font-size: calc(var(--spacing) * 52);
     white-space: nowrap;
     transform-origin: 0 0;
-    transition: transform 0.6s var(--rp-ease-1), color 0.5s var(--rp-ease-2);
+    transition: transform 0.6s var(--lineup-ease-1), color 0.5s var(--lineup-ease-2);
   }
 
-  .recommended-pages__link.is-hover-inactive .recommended-page__title {
+  /* 標題右側插畫（2026-11-22）：pc 比手機小一點（1.404em → 1.2168em），
+     避免在 52px 標題旁過於搶眼；寬度仍依原圖比例 auto。
+     （原 0.78em ⇒ 指示「放大 30%」× 1.3 = 1.014em ⇒ 再「放大 20%」× 1.2 = 1.2168em。） */
+  .bc-lineup-page__title-img {
+    height: 1.2168em;
+  }
+
+  .bc-lineup__link.is-hover-inactive .bc-lineup-page__title {
     transform: scale(0.666);
   }
 
-  .recommended-page__clip {
+  .bc-lineup-page__clip {
     top: calc(var(--spacing) * 201);
     height: calc(var(--spacing) * 166);
   }
 
-  .recommended-page__label {
+  .bc-lineup-page__label {
     gap: calc(var(--spacing) * 12);
     font-size: calc(var(--spacing) * 16);
   }
 
-  .recommended-page__label-icon {
+  .bc-lineup-page__label-icon {
     width: calc(var(--spacing) * 9);
   }
 
-  .recommended-page__label-spacer {
+  .bc-lineup-page__label-spacer {
     flex: 0;
     min-width: 0;
-    transition: flex-grow 0.8s var(--rp-ease-3);
+    transition: flex-grow 0.8s var(--lineup-ease-3);
   }
 
-  .recommended-pages__link.is-hover-active .recommended-page__label-spacer {
+  .bc-lineup__link.is-hover-active .bc-lineup-page__label-spacer {
     flex-grow: 1;
-    transition: flex-grow 0.8s var(--rp-ease-1);
+    transition: flex-grow 0.8s var(--lineup-ease-1);
   }
 }

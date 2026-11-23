@@ -131,7 +131,7 @@
 .bc-gtmv__text {
   position: relative;
   /* 2026-11-18（使用者指示「'Hmmm...' 將字體變更為 logo 字體 and 文字縮小」）：
-     字體改為 **Mogra**（＝左上角 logo／.bc-recommended-page__title 同一支，
+     字體改為 **Mogra**（＝左上角 logo／.bc-lineup-page__title 同一支，
      由 base.html 的 Google Fonts 載入）。Mogra 只有單一字重 400 ⇒ font-weight 500→400。
      字級再縮一階：--gt-fs-scale 0.8 → 0.68（理由見下）。 */
   font-family: "Mogra", "Akzidenz Grotesk Pro", Arial, sans-serif;

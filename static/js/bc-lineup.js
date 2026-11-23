@@ -1,7 +1,12 @@
 /* ============================================================
-   bc-recommended-pages.js — 首頁「推薦頁面」雙卡互動
-   2026-10-24 建立
+   bc-lineup.js — 首頁「推薦頁面」雙卡互動
+   2026-10-24 建立（原檔名 bc-recommended-pages.js）
    ------------------------------------------------------------------
+   2026-11-22（使用者指示）：模組改名（與 bc-lineup.css 同批）——
+   檔案 bc-recommended-pages.js → bc-lineup.js、選擇器 [data-bc-recommended-pages] →
+   [data-bc-lineup]、.recommended-pages__link → .bc-lineup__link、
+   .recommended-page__bg-video → .bc-lineup-page__bg-video、data-rp-ready →
+   data-lineup-ready。行為未變。
    對應原站 union-tec.jp/capability 的 Alpine 元件
    Alpine.data('recommendedPages')（同一頁面的 index.js bundle）：
      - mouseenter：自己被 hover → is-hover-active，
@@ -10,20 +15,20 @@
      - 桌機／行動版佈局切換（原站 watch $store.app.isPcLayout）
        → 清空 hover 狀態，避免殘留 2/3、1/3 寬度
    原站的 clip-path 形狀補間是 GSAP MorphSVG；本檔不重做補間
-   —— 寬度／形狀的過渡全部由 bc-recommended-pages.css 的
+   —— 寬度／形狀的過渡全部由 bc-lineup.css 的
    transition（clip-path / width / opacity / transform）負責，
    JS 只切 class，行為與原站一致。
 
-   2026-10-25：卡片背景 webp → <video class="recommended-page__bg-video">；
+   2026-10-25：卡片背景 webp → <video class="bc-lineup-page__bg-video">；
    本檔另外負責「hover 播放、離開暫停」（clear/enter 內），
    以及接近視口才預載（preload 由 none 轉 auto），觸控裝置不下載。
    ============================================================ */
 (function () {
   'use strict';
 
-  var ROOT_SELECTOR = '[data-bc-recommended-pages]';
-  var LINK_SELECTOR = '.recommended-pages__link';
-  var VIDEO_SELECTOR = '.recommended-page__bg-video';
+  var ROOT_SELECTOR = '[data-bc-lineup]';
+  var LINK_SELECTOR = '.bc-lineup__link';
+  var VIDEO_SELECTOR = '.bc-lineup-page__bg-video';
   var ACTIVE = 'is-hover-active';
   var INACTIVE = 'is-hover-inactive';
 
@@ -58,10 +63,10 @@
   }
 
   function setup(root) {
-    if (root.getAttribute('data-rp-ready') === '1') {
+    if (root.getAttribute('data-lineup-ready') === '1') {
       return;
     }
-    root.setAttribute('data-rp-ready', '1');
+    root.setAttribute('data-lineup-ready', '1');
 
     var links = Array.prototype.slice.call(
       root.querySelectorAll(LINK_SELECTOR)

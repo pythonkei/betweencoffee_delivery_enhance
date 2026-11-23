@@ -4049,14 +4049,40 @@ a.member-nav-item span { overflow: hidden; text-overflow: ellipsis; }
 .bean-mix-group .bean-mix-main .menu-wrap .coffee-menu-desc,
 .bean-mix-group .bean-mix-sub .menu-wrap .coffee-menu-desc { font-size: var(--bc-fs-base); }
 
-/* ===== 菜單卡片亮點標語 .bc-menu-highlight（2026-08-14）
+/* ===== /coffee_menu/ 產品卡「價格」字級加大（2026-11-22）
+   使用者指示「咖啡產品列表價格文字加大」。
+   只綁 .coffee-mix-grid（只有 coffee_menu.html 有這層外框，見該檔 120-124 行說明）
+   ⇒ /bean_menu/ 維持原字級，符合「共用 class、個別頁微調」既有慣例。
+   原值：桌面 .price＝--bc-fs-lg（1440→20px、span 1.1em→22px；1024→18.2、768→16.9）；
+        ≤767.98px 被上方「名稱/價格統一縮小」壓成 12px（span 13.2px）＝行動端幾乎讀不到。
+   新值：桌面 ×1.2（1440→24px、span 26.4；1024→21.9；768→20.3）、≤767.98px 15px（span 16.5px）。
+   層級：名稱 --bc-fs-xl（1440→26px）仍略大於價格 24px，未翻轉。
+   specificity：(0,6,0) 勝過上方 --bc-fs-lg／responsive-system 的 (0,3,0)；手機段加前綴成 (0,7,0)
+   勝過「名稱/價格統一縮小」的 (0,6,0)，故不需 !important。 */
+.coffee-mix-grid .bean-mix-group .bean-mix-main .menu-wrap .text .price,
+.coffee-mix-grid .bean-mix-group .bean-mix-sub .menu-wrap .text .price {
+  font-size: calc(var(--bc-fs-lg) * 1.2);
+}
+@media screen and (max-width: 767.98px) {
+  .coffee-mix-grid .bean-mix-group .bean-mix-main .menu-wrap .text .price,
+  .coffee-mix-grid .bean-mix-group .bean-mix-sub .menu-wrap .text .price {
+    font-size: 15px;
+  }
+}
+
+/* ===== 菜單卡片亮點標語 .bc-menu-highlight（2026-08-14／2026-11-22 調間距）
    咖啡/咖啡豆 highlight 中文亮點，顯示於名稱下方、價格上方。
    需覆蓋 style-bootstrap .menu-wrap p（font-size 16px、color #ccc、-webkit-box line-clamp 截斷）：
    .menu-wrap .bc-menu-highlight (0,2,0) > .menu-wrap p (0,1,1)。
-   2026-08-14 追加：單行顯示（nowrap+ellipsis）+ 三級響應式字體（行動端 11 / 平板 16 / 桌面 18px）+ font-weight 500 */
+   2026-08-14 追加：單行顯示（nowrap+ellipsis）+ 三級響應式字體（行動端 11 / 平板 16 / 桌面 18px）+ font-weight 500
+   2026-11-22（使用者指示「名稱與 highlight 縮小間距、highlight 與價格增加間距」）：
+     原 margin: 0.1rem auto 0 ⇒ 名稱↔亮點＝h5 margin-bottom 8px＋1.6px；亮點↔價格＝0
+     （只靠 line-height 1.6 撐開 ⇒ 視覺上「上寬下窄」）。
+     改：h5 margin-bottom 0.1rem（見下方 h5 規則）、亮點 margin-top 0／margin-bottom 0.75rem
+     ⇒ 名稱↔亮點 8→1.6px、亮點↔價格 0→12px（桌機；rem 隨根字級等比，手機同步變小）。 */
 .bc-menu-highlight,
 .menu-wrap .bc-menu-highlight {
-  margin: 0.1rem auto 0;
+  margin: 0 auto 0.75rem;
   padding: 2px 0.5rem 0;
   font-size: 12px;
   font-weight: 500;
@@ -4068,6 +4094,9 @@ a.member-nav-item span { overflow: hidden; text-overflow: ellipsis; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 亮點上方收緊：菜單卡片名稱（h5）的 margin-bottom 8px → 1.6px。
+   specificity (0,3,1) 勝過 bootstrap 的 h5 預設 .5rem；.mt-3 只管 margin-top，不受影響。 */
+.bean-mix-group .menu-wrap .text h5 { margin-bottom: 0.1rem; }
 @media screen and (max-width: 767.98px) {
   .bean-mix-main .menu-wrap .bc-menu-highlight,
   .bean-mix-sub .menu-wrap .bc-menu-highlight {

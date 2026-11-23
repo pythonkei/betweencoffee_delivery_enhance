@@ -744,6 +744,90 @@
       });
     }
 
+    // ---------------- hover 徽章（僅 /coffee/<id>/；about 頁沒有 markup → no-op） ----------------
+    /* 2026-11-21（使用者指示）：hover 狀態＝首頁環形照片列（.bc-stage-photo-list）
+       的同一顆「跟著游標的圓形徽章」（bc-hand-hover.js／bc-hand-ring.css ② 的做法），
+       但圓內沒有 "Detail" 文字，改放左右箭頭圖示（CSS 在 bc-coffee-ring.css 檔尾）。
+       11-21 更正：觸發點＝**中心杯圖 .cw-center**（不是環上的 .cw-word）。
+       · .cw-center 本身 pointer-events:none，但子層 .cw-center-link 有
+         pointer-events:auto ⇒ 邊界事件仍會冒泡上來，直接監聽 .cw-center 即可；
+         環上的字維持不可互動，不會搶拖曳／滾輪。
+       · 徽章 markup = coffee.html 的 [data-cw-badge]，必須是 section 直屬層級
+         （position:fixed 才不會被祖先 transform／filter 變成相對定位）。
+       · 觸控裝置不啟動（與 bc-hand-hover.js 相同判斷）。
+       · 字輪自動旋轉照舊（游標在中心、環上的字沒被 hover，不需暫停）。 */
+    var badgeEl = root.querySelector('[data-cw-badge]');
+    var centerEl = stage.querySelector('.cw-center');
+
+    function canHover() {
+      if ('ontouchstart' in window) return false;
+      if (navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0) return false;
+      if (typeof window.matchMedia !== 'function') return true;
+      return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    }
+
+    if (badgeEl && centerEl && canHover()) {
+      var BADGE_ON = 'is-on';
+      var BADGE_HIDE_DELAY = 200;   // 與首頁徽章相同：滑過邊緣時不閃
+      var badgeHideTimer = null;
+      var badgeRaf = 0;
+      var badgeX = 0;
+      var badgeY = 0;
+
+      /* 直接改 left/top（位移不吃過渡）；rAF 合併同一幀內的多個 mousemove。 */
+      function placeBadge() {
+        badgeEl.style.left = badgeX + 'px';
+        badgeEl.style.top = badgeY + 'px';
+      }
+
+      function trackBadge(e) {
+        badgeX = e.clientX;
+        badgeY = e.clientY;
+        if (badgeRaf) return;
+        if (!window.requestAnimationFrame) {
+          placeBadge();
+          return;
+        }
+        badgeRaf = window.requestAnimationFrame(function () {
+          badgeRaf = 0;
+          placeBadge();
+        });
+      }
+
+      function showBadge(e) {
+        if (badgeHideTimer) { clearTimeout(badgeHideTimer); badgeHideTimer = null; }
+        trackBadge(e);
+        badgeEl.classList.add(BADGE_ON);
+        placeBadge();               // 立刻定位（不等下一幀），圓才不會從舊位置飛過來
+        document.addEventListener('mousemove', trackBadge);
+      }
+
+      /* 立刻收回（拖曳、捲動、游標離開視窗、切到別的視窗） */
+      function hideBadgeNow() {
+        if (badgeHideTimer) { clearTimeout(badgeHideTimer); badgeHideTimer = null; }
+        badgeEl.classList.remove(BADGE_ON);
+        document.removeEventListener('mousemove', trackBadge);
+      }
+
+      /* 離開中心：等 200ms 才收回（與首頁徽章相同；進出圖片／品名交界時不閃） */
+      function hideBadgeSoft() {
+        if (badgeHideTimer) clearTimeout(badgeHideTimer);
+        badgeHideTimer = setTimeout(hideBadgeNow, BADGE_HIDE_DELAY);
+      }
+
+      centerEl.addEventListener('mouseenter', showBadge);
+      centerEl.addEventListener('mouseleave', hideBadgeSoft);
+      /* 拖曳字輪時不該有徽章跟著游標跑（放手後新的 mouseenter 會重顯示） */
+      stage.addEventListener('pointerdown', hideBadgeNow);
+      stage.addEventListener('pointercancel', hideBadgeNow);
+      /* fixed 徽章不會跟著頁面捲走、也不會跟著視窗切換 → 主動收回 */
+      window.addEventListener('scroll', hideBadgeNow, { passive: true });
+      window.addEventListener('blur', hideBadgeNow);
+      document.addEventListener('mouseleave', hideBadgeNow);
+      /* 點中心＝前往該杯詳情頁（離開頁面前先收起，避免上一頁殘影） */
+      centerEl.addEventListener('click', hideBadgeNow);
+    }
+
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stop(); else start();
     });
