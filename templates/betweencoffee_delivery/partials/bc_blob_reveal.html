@@ -1,0 +1,133 @@
+{% comment %}
+   ============================================================
+   bc_blob_reveal.html — union-tec.jp「.homeCompanyOfficeRecruit」移植
+   2026-11-22 建立（使用者指示：同設計效果＋互動效果套用到 /about/，
+                        位置＝.bc-fujiya-photo 正上方）
+   ------------------------------------------------------------------
+   來源：https://www.union-tec.jp/ 首頁
+         <div x-data="homeCompanyOfficeRecruit">（Alpine + Lenis + GSAP）
+         本檔為 markup 1:1 移植（class 全部改為 .bc-br__*），
+         幾何／時序見 static/js/bc-blob-reveal.js 檔頭。
+   樣式：static/css/bc-blob-reveal.css
+   腳本：static/js/bc-blob-reveal.js（原生 JS，無 Alpine／GSAP）
+   素材：
+     · 揭幕背景 static/images/46173-coffee-1044387_1920.jpg（烘豆機倒豆，1920×1281）
+     · 三張膠囊照 static/images/who_01.jpg（外帶窗口，1280×1920）、
+       static/images/who_02.jpg（產地採收，1280×1920）、
+       static/images/clarocafe-coffee-6487101_1920.jpg（1280×1920）
+       —— 原站是 3 張「員工照」，此處換成咖啡相關直幅照（411×594 直式裁切）。
+   ------------------------------------------------------------------
+   結構對照（左 = 本檔，右 = 原站）：
+     .bc-blob-reveal          [x-data="homeCompanyOfficeRecruit"]（.relative）
+     .bc-br__stage            [x-ref="linkSticky"]（sticky top-0 + 同一條 clipPath）
+       .bc-br__bg             .home-cor-image ＋ .home-cor-image__clip-container
+       .bc-br__cover          .home-cor-image__cover（bg-b/70）
+       .bc-br__links          .home-cor__link-container（grid-center）
+         .bc-br__link         a[data-scroll-trigger="manual"]（fade-in-lr）
+     .bc-br__spacer           <div class="h-svh">
+     .bc-br__feature          [x-ref="recruitSection"]（min-h-svh / py-104）
+       .bc-br__pile           .pile（grid 疊圖）
+         .bc-br__media        .home-recruit__image（is-in / is-out / is-appearing）
+     #bc-br-stage-clip        #home-cor-image-clip（463×320 膠囊路徑）
+     #bc-br-media-clip        #home-recruit-clip（411×594 膠囊路徑）
+   ------------------------------------------------------------------
+   內容映射（原站 → 本站）：
+     兩顆膠囊連結 Company／Office-Access → Coffee Menu／Bean Menu（兩個主選單）
+     Recruit「101 名の事業責任者」      → Series「六杯，六種日常」
+   ============================================================
+{% endcomment %}
+{% load static %}
+<section class="bc-blob-reveal" data-bc-blob-reveal aria-label="咖啡與咖啡豆選單">
+    <!-- ① sticky 揭幕層：膠囊 clip-path 收合 + 兩顆巨型膠囊連結 -->
+    <div class="bc-br__stage" data-br-stage>
+        <div class="bc-br__bg" data-br-bg>
+            <img class="bc-br__bg-img" data-br-bg-img
+                 src="{% static 'images/46173-coffee-1044387_1920.jpg' %}"
+                 alt="烘豆機倒出新鮮烘焙的咖啡豆" decoding="async" loading="lazy">
+            <span class="bc-br__cover" data-br-cover aria-hidden="true"></span>
+        </div>
+
+        <div class="bc-br__links" data-br-links>
+            <a class="bc-br__link" data-br-link href="{% url 'coffee_menu' %}">
+                <span class="bc-br__link-dot" aria-hidden="true">
+                    <svg viewBox="0 0 8 8" focusable="false"><circle cx="4" cy="4" r="3.4" fill="currentColor"></circle></svg>
+                </span>
+                <span class="bc-br__link-label">Coffee Menu</span>
+                <span class="bc-br__link-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" focusable="false"><circle cx="14" cy="14" r="13.2" fill="none" stroke="currentColor" stroke-width="1.4"></circle></svg>
+                </span>
+            </a>
+            <a class="bc-br__link" data-br-link href="{% url 'bean_menu' %}">
+                <span class="bc-br__link-dot" aria-hidden="true">
+                    <svg viewBox="0 0 8 8" focusable="false"><circle cx="4" cy="4" r="3.4" fill="currentColor"></circle></svg>
+                </span>
+                <span class="bc-br__link-label">Bean Menu</span>
+                <span class="bc-br__link-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" focusable="false"><circle cx="14" cy="14" r="13.2" fill="none" stroke="currentColor" stroke-width="1.4"></circle></svg>
+                </span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ② 一屏 spacer：sticky 層釘住的捲動距離（原站 <div class="h-svh">） -->
+    <div class="bc-br__spacer" aria-hidden="true"></div>
+
+    <!-- ③ 區塊本體：見出し + 說明 + CTA + 3 張膠囊照輪播 -->
+    <div class="bc-br__feature" data-br-feature>
+        <div class="bc-br__feature-grid">
+            <div class="bc-br__text">
+                <p class="bc-br__eyebrow">
+                    <span class="bc-br__eyebrow-en">Series</span>
+                    <span class="bc-br__eyebrow-zh">咖啡系列</span>
+                </p>
+                <h2 class="bc-br__heading">六杯，六種日常</h2>
+                <p class="bc-br__body">
+                    六款常設咖啡，對應六種心情：清晨醒來的第一杯、午後的空白、
+                    加班時的一句陪伴。我們不追逐花俏的風味，只把每一杯的酸甜苦韻，
+                    調整到恰度好的位置，然後安靜地交到你手上。
+                </p>
+                <div class="bc-br__cta-wrap">
+                    <a class="bc-btn bc-btn-primary bc-br__cta" href="{% url 'coffee_menu' %}">
+                        <span>Discover more</span>
+                        <i class="icon-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bc-br__pile" data-br-pile>
+                {# 第一張預設 is-in（JS 初始化會再 add 一次，idempotent） #}
+                <div class="bc-br__media is-in" data-br-media>
+                    <picture>
+                        <img src="{% static 'images/who_01.jpg' %}"
+                             alt="Between Coffee 的外帶窗口" decoding="async" loading="lazy">
+                    </picture>
+                </div>
+                <div class="bc-br__media" data-br-media>
+                    <picture>
+                        <img src="{% static 'images/who_02.jpg' %}"
+                             alt="產地採收中的咖啡櫻桃" decoding="async" loading="lazy">
+                    </picture>
+                </div>
+                <div class="bc-br__media" data-br-media>
+                    <picture>
+                        <img src="{% static 'images/clarocafe-coffee-6487101_1920.jpg' %}"
+                             alt="剛沖好的咖啡" decoding="async" loading="lazy">
+                    </picture>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- clipPath 定義（0 尺寸；放在被裁切元素之外，避免自我參照） -->
+    <svg class="bc-br__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <clipPath id="bc-br-stage-clip" clipPathUnits="objectBoundingBox">
+            {# 靜態 transform ＝ JS 沒跑時的 fallback：膠囊剛好等於 stage 尺寸 #}
+            <path data-br-clip-path
+                  transform="translate(0 0) translate(0.5 0.5) scale(1 1) translate(-0.5 -0.5) scale(0.00215983 0.003125)"
+                  d="M393.18 30.3479C344.828 2.96078 277.953 0 231.5 0C185.047 0 118.172 2.96078 69.8198 30.3479C25.9816 55.1849 0 105.4 0 160C0 214.6 25.9816 264.821 69.8198 289.652C118.172 317.039 185.047 320 231.5 320C277.953 320 344.828 317.039 393.18 289.652C437.018 264.821 463 214.6 463 160C463 105.4 437.018 55.1786 393.18 30.3479Z"></path>
+        </clipPath>
+        <clipPath id="bc-br-media-clip" clipPathUnits="objectBoundingBox" transform="scale(0.00243309 0.001683502)">
+            <path d="M371.97 504.43C407.14 442.4 410.95 356.6 410.95 297C410.95 237.4 407.15 151.61 371.97 89.57C340.08 33.33 275.59 0 205.48 0C135.37 0 70.87 33.33 38.98 89.57C3.81 151.6 0 237.4 0 297C0 356.6 3.8 442.39 38.98 504.43C70.87 560.67 135.36 594 205.48 594C275.6 594 340.09 560.67 371.98 504.43H371.97Z"></path>
+        </clipPath>
+    </svg>
+</section>

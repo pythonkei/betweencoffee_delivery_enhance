@@ -1,0 +1,439 @@
+/* ============================================================
+   bc-blob-reveal.css — union-tec.jp「.homeCompanyOfficeRecruit」移植
+   2026-11-22 建立（使用者指示：套用同一效果到 about.html，
+                        位置＝.bc-fujiya-photo 正上方）
+   ------------------------------------------------------------------
+   掛載：about.html extra_css（?v=20261122a）
+         ＋ partials/bc_blob_reveal.html
+         ＋ extra_scripts 的 bc-blob-reveal.js
+   原站結構（Alpine component「homeCompanyOfficeRecruit」）：
+     <div x-data="homeCompanyOfficeRecruit" class="relative">
+       ├ .home-cor-image（fixed / z-index:-1 / 100vw×100svh / clip-path 膠囊）
+       │    └ 背景照 + 70% 黑遮罩
+       ├ [x-ref=linkSticky]（sticky top-0 / 同一個 clipPath）→ 兩顆巨型膠囊連結
+       ├ <div class="h-svh"> spacer
+       └ [x-ref=recruitSection]（min-h-svh）→ 標題 + 說明 + CTA + 3 張膠囊照輪播
+   捲動行為（數值取自原站 bundle，非估算）：
+     p = (vh − 區塊top) / (區塊高 + vh)          ← 原站 ScrollPosition「p」
+     p > −0.75          → 背景層 .is-in（opacity 0→1，0.5s）
+     −0.75 … −0.5       → 膠囊維持滿版（遮罩仍 100%）
+     −0.5 … −0.25       → 黑遮罩 70% → 0（照片變亮）
+     −0.5 …  0.25       → 膠囊 scale maxCover → 0（滿版 → 消失）
+     −0.5 < p < −0.2    → 兩顆膠囊連結淡入（每顆遞延 80ms）
+     同時間背景照 1 → 1.2 倍（Ken Burns）；區塊照常捲入，
+     3 張照片每 4000ms 換一張（650ms 交接）
+   ------------------------------------------------------------------
+   class 對照（原站 → 本站）
+     [x-data=homeCompanyOfficeRecruit]   → .bc-blob-reveal（[data-bc-blob-reveal]）
+     [x-ref=linkSticky]                  → .bc-br__stage
+     .home-cor-image / __clip-container  → .bc-br__bg（固定層合併進 sticky 層，
+                                            省掉 z-index:-1 與跨層 clipPath 參照）
+     .home-cor-image__cover              → .bc-br__cover
+     .home-cor-image__clip-path          → [data-br-clip-path]（#bc-br-stage-clip）
+     .home-cor__link-container           → .bc-br__links
+     a[data-scroll-trigger="manual"]     → .bc-br__link（JS 逐顆加 .is-in）
+     .home-recruit__image（.pile 疊圖）   → .bc-br__media
+     #home-recruit-clip                  → #bc-br-media-clip
+   品牌映射：字型改 Noto Serif TC／Noto Sans TC、色票全用 --bc-*；
+             原站白底＋黑遮罩改本站黑底 rgba(14,14,14,.7)；
+             連結 hover 依 uiux 規範（translateY(-1px)＋陰影＋金色）。
+   斷點：沿用原站 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。
+   沒有 JS：path 帶靜態 transform（scale 1/463, 1/320）→ 膠囊＝stage 尺寸，
+             連結與照片照常顯示，只是不隨捲動變化。
+   ============================================================ */
+
+/* ===== 外框 ===== */
+.bc-blob-reveal {
+    --br-gutter: 24px;
+    /* 原站 --ease-0/1/2/3（bundle 只給名稱）；用同手感的 expo-out 曲線近似 */
+    --br-ease-1: cubic-bezier(0.22, 1, 0.36, 1);
+    --br-ease-2: cubic-bezier(0.33, 1, 0.68, 1);
+    --br-ease-3: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    z-index: 1;
+    background: var(--bc-bg, #0e0e0e);
+    color: var(--bc-text, rgba(255, 255, 255, 0.9));
+}
+
+/* ===== ① sticky 揭幕層（原站 linkSticky ＋ 固定層合併） ===== */
+.bc-br__stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 100vh; /* 舊瀏覽器 fallback */
+    height: 100svh;
+    overflow: hidden;
+    /* clipPath 路徑座標 0…463 × 0…320，靠 JS 改 path 的 transform 縮放；
+       JS 沒跑時 path 的靜態 transform 讓膠囊剛好等於 stage 尺寸。 */
+    -webkit-clip-path: url(#bc-br-stage-clip);
+    clip-path: url(#bc-br-stage-clip);
+}
+
+/* 背景照片層（原站 .home-cor-image；p > −0.75 才 .is-in） */
+.bc-br__bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s var(--br-ease-2);
+}
+.bc-br__bg.is-in {
+    opacity: 1;
+    transition: opacity 0.5s var(--br-ease-1);
+}
+.bc-br__bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: transform;
+}
+/* 原站 bg-b/70（黑 70%）→ 品牌黑 */
+.bc-br__cover {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 14, 14, 0.7);
+    pointer-events: none;
+}
+
+/* 兩顆巨型膠囊連結（原站 .home-cor__link-container：grid-center + stack-8） */
+.bc-br__links {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 var(--br-gutter);
+}
+/* JS 啟動後才由 .is-in 接管淡入淡出（JS 沒跑 → 連結維持可見） */
+.bc-blob-reveal.is-live .bc-br__links {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s var(--br-ease-2);
+}
+.bc-blob-reveal.is-live .bc-br__links.is-in {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.5s var(--br-ease-2);
+}
+
+/* 單顆膠囊（原站 min-h-48 px-24 py-12 → 桌面 min-h-96 px-48；標籤 24→40px） */
+.bc-br__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: min(456px, 100%);
+    min-height: 48px;
+    padding: 12px 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(14, 14, 14, 0.72);
+    color: var(--bc-text, rgba(255, 255, 255, 0.9));
+    text-decoration: none;
+    transition: transform var(--bc-transition), background var(--bc-transition),
+        border-color var(--bc-transition), box-shadow var(--bc-transition),
+        color var(--bc-transition);
+}
+.bc-br__link:hover,
+.bc-br__link:focus-visible {
+    background: var(--bc-gold);
+    border-color: var(--bc-gold);
+    color: #0e0e0e;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    outline: none;
+}
+.bc-br__link-label {
+    flex: 1 1 auto;
+    text-align: center;
+    font-family: "Noto Serif TC", serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+.bc-br__link-dot {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    color: var(--bc-gold);
+    transition: color var(--bc-transition);
+}
+.bc-br__link-dot svg,
+.bc-br__link-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bc-br__link-ring {
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--bc-gold);
+    transition: color var(--bc-transition);
+}
+.bc-br__link:hover .bc-br__link-dot,
+.bc-br__link:focus-visible .bc-br__link-dot,
+.bc-br__link:hover .bc-br__link-ring,
+.bc-br__link:focus-visible .bc-br__link-ring {
+    color: currentColor;
+}
+
+/* 連結進場（原站 data-scroll="fade-in-lr"：由左淡入，JS 逐顆加 .is-in） */
+.bc-blob-reveal.is-live .bc-br__link {
+    opacity: 0;
+    transform: translateX(-32px);
+}
+.bc-blob-reveal.is-live .bc-br__link.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s var(--br-ease-1), transform 0.6s var(--br-ease-1);
+}
+.bc-blob-reveal.is-live .bc-br__link.is-in:hover,
+.bc-blob-reveal.is-live .bc-br__link.is-in:focus-visible {
+    transform: translateY(-1px);
+}
+
+/* clipPath 定義用的 0 尺寸 svg（不佔版面） */
+.bc-br__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ===== ② 1 屏 spacer（原站 <div class="h-svh">） ===== */
+.bc-br__spacer {
+    height: 100vh;
+    height: 100svh;
+    pointer-events: none;
+}
+
+/* ===== ③ 區塊本體（原站 [x-ref=recruitSection]：min-h-svh + py-104） ===== */
+.bc-br__feature {
+    position: relative;
+    z-index: 2; /* 蓋在 sticky 揭幕層之上 */
+    display: flex;
+    align-items: center;
+    min-height: 100vh; /* 舊瀏覽器 fallback */
+    min-height: 100svh;
+    padding: 104px 0;
+    overflow: hidden;
+}
+.bc-br__feature-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--br-gutter);
+}
+.bc-br__text {
+    max-width: 640px;
+}
+/* 見出し（原站 en-32→40 / ja-13→16；品牌字型） */
+.bc-br__eyebrow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+}
+.bc-br__eyebrow-en {
+    font-family: "Noto Serif TC", serif;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+}
+.bc-br__eyebrow-zh {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.16em;
+    color: var(--bc-text-muted, rgba(255, 255, 255, 0.6));
+}
+/* 原站 ja-24-160-db → pc:ja-48-150-db */
+.bc-br__heading {
+    margin: 40px 0 0;
+    font-family: "Noto Serif TC", serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+}
+/* 原站 ja-13-180-m → pc:ja-18-180-m（text-justify 保留） */
+.bc-br__body {
+    margin: 16px 0 0;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.8;
+    text-align: justify;
+    color: var(--bc-text-muted, rgba(255, 255, 255, 0.6));
+}
+.bc-br__cta-wrap {
+    display: flex;
+    margin-top: 32px;
+}
+/* 原站 CTA：min-w-176 / min-h-40 / 膠囊外框；改用既有 .bc-btn 加模組修飾 */
+.bc-br__cta {
+    min-width: 176px;
+    min-height: 40px;
+    padding: 9px 24px;
+    border-radius: 999px;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+}
+.bc-br__cta .icon-arrow-right {
+    font-size: 0.75rem;
+}
+
+/* 3 張膠囊裁切照（原站 .pile + .home-recruit__image；尺寸照抄 sp 版） */
+.bc-br__pile {
+    display: grid;
+    justify-self: start;
+    width: 204px;
+    margin: 43px 0 0 81px;
+    aspect-ratio: 411 / 594;
+}
+.bc-br__media {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translate3d(135px, 25px, 0) rotate(14deg);
+    transform-origin: bottom;
+    -webkit-clip-path: url(#bc-br-media-clip);
+    clip-path: url(#bc-br-media-clip);
+}
+.bc-br__media > picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: bottom;
+    transform: translate(0) rotate(7.75deg);
+}
+.bc-br__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translate(0) scale(1.4);
+}
+/* 退場：往左下飛出並縮小（原站 is-out） */
+.bc-br__media.is-out {
+    z-index: 2;
+    opacity: 0;
+    transform: translate(-25%, 5%) rotate(-3deg) scale(0.8);
+    transition: transform 0.9s var(--br-ease-1), opacity 0.4s 0.2s var(--br-ease-1);
+}
+.bc-br__media.is-out > picture,
+.bc-br__media.is-out img {
+    transform: translate(0);
+}
+/* 進場：歸零旋轉、放大到滿版（原站 is-in） */
+.bc-br__media.is-in {
+    z-index: 1;
+    opacity: 1;
+    transform: translate(0) rotate(0);
+    transition: transform 0.9s 0.1s var(--br-ease-1),
+        opacity 0.5s 0.1s var(--br-ease-2);
+}
+.bc-br__media.is-in > picture {
+    transform: translate(0);
+    transition: transform 0.9s 0.1s var(--br-ease-3);
+}
+.bc-br__media.is-in img {
+    transform: translate(0);
+    transition: transform 1s 0.1s var(--br-ease-1);
+}
+.bc-br__media.is-appearing {
+    z-index: 3;
+}
+
+/* ===== 桌面（原站 pc: = 64rem） ===== */
+@media (min-width: 64rem) {
+    .bc-br__link {
+        min-height: 96px;
+        padding: 12px 48px;
+    }
+    .bc-br__link-label {
+        font-size: 40px;
+    }
+    .bc-br__link-ring {
+        right: 48px;
+        width: 27px;
+        height: 27px;
+    }
+    .bc-br__link-dot {
+        width: 9px;
+        height: 9px;
+    }
+    .bc-br__feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 40px;
+    }
+    .bc-br__text {
+        margin-top: 61px;
+    }
+    .bc-br__eyebrow-en {
+        font-size: 40px;
+    }
+    .bc-br__eyebrow-zh {
+        font-size: 16px;
+    }
+    .bc-br__heading {
+        font-size: 48px;
+        line-height: 1.5;
+    }
+    .bc-br__body {
+        font-size: 18px;
+    }
+    .bc-br__cta {
+        min-width: 216px;
+        min-height: 48px;
+        padding: 12px 32px;
+        font-size: 0.875rem;
+    }
+    .bc-br__pile {
+        /* 原站 pc:ml-204 pc:w-411；右欄不足 615px 時（1024~1300 之間）等比例縮小，
+           避免橢圓照被 .bc-br__feature 的 overflow:hidden 切掉 */
+        width: min(411px, calc(100% - 204px));
+        margin: 0 0 0 204px;
+    }
+}
+
+/* ===== 手機／平板：避開右側固定 rail（.bc-attract 44~50px）===== */
+@media (max-width: 63.99rem) {
+    .bc-br__text {
+        padding-right: 48px;
+    }
+}
+
+/* ===== 動態偏好 ===== */
+@media (prefers-reduced-motion: reduce) {
+    .bc-br__media,
+    .bc-br__media > picture,
+    .bc-br__media img,
+    .bc-br__link,
+    .bc-br__links,
+    .bc-br__bg {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+

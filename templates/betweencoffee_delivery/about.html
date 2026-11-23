@@ -22,8 +22,10 @@
      → 位置＝#bc-sticky-mv 正下方（2026-11-03 導入 sticky 影片首屏時曾自本頁移除，
        檔案 static/css/bc-coffee-ring.css / static/js/bc-coffee-ring.js 一直保留）。
      檔案自移除後未改動 ⇒ 沿用當時版號 ?v=20261102f（CSS）／?v=20261102c（JS）。
-     2026-11-20：更名 bc-coffee-ring ＋詳情頁字級／間距調整 → CSS ?v=20261120a／JS ?v=20261120b（兩頁同步） -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-ring.css' %}?v=20261120a" />
+     2026-11-20：更名 bc-coffee-ring ＋詳情頁字級／間距調整 → CSS ?v=20261120a／JS ?v=20261120b（兩頁同步）
+     2026-11-21：詳情頁字輪 hover 圓形徽章（左右箭頭）→ CSS／JS ?v=20261121a（兩頁同步）
+     2026-11-21 更正：hover 觸發點改為中心杯圖 .cw-center → ?v=20261121b（本頁無徽章 markup，行為不變） -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-ring.css' %}?v=20261121b" />
 <!-- About 頁面 SERIES 滑桿 -->
 <link rel="stylesheet" href="{% static 'css/bc-series.css' %}?v=20261102b" />
 <!-- productFv/US 區塊的 blob 遮罩樣式 -->
@@ -47,7 +49,7 @@
 <!-- sukima row-animation video scrub 條帶（黑底適配、hard-light 混合保留） -->
 <link rel="stylesheet" href="{% static 'css/bc-row-animation.css' %}?v=20260825a" />
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 整組（markup／CSS／JS）移至首頁
-     index.html（位置＝<aside class="bc-recommended-pages"> 正下方）；本頁不再載入其樣式。 -->
+     index.html（位置＝<aside class="bc-lineup"> 正下方）；本頁不再載入其樣式。 -->
 <link rel="stylesheet" href="{% static 'css/bc-bean-product.css' %}?v=20260904d" />
 <!-- 2026-08-28: special.hakujuji-g.co.jp/waffle/ .reviews 水平跑馬燈整合（黑底適配） -->
 <link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261113g" />
@@ -71,7 +73,7 @@
      → css ?v=20261019a。
      2026-11-10（使用者指示）：class 層 footer* → bc-stage-*（對照見該檔檔頭）
      → css ?v=20261110b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261110c" />
+<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261120b" />
 <!-- 2026-10-12: bkkdw26.greydientlab.com .hero-description-wrapper 模組（含 @font-face 自架
      BDO Grotesk / Geist Mono、Tailwind utility 1:1 scoped 重建 + 768/1024 斷點） -->
 <link rel="stylesheet" href="{% static 'css/bc-hero-description.css' %}?v=20261110a" />
@@ -87,6 +89,15 @@
      - 素材：static/images/home-service/hs-{1..4}{,-sp,-blur,-clip}.webp
      版號 20261030a → 20261109a：檔頭註解改記「about 頁」，CSS 規則未變。 -->
 <link rel="stylesheet" href="{% static 'css/bc-home-service.css' %}?v=20261109a">
+<!-- 2026-11-22（使用者指示）：union-tec.jp 首頁 .homeCompanyOfficeRecruit
+     「膠囊 clip-path 收合 ＋ 兩顆巨型膠囊連結 ＋ 膠囊照輪播」整組移植
+     → 位置＝`.bc-fujiya-photo` 正上方（boxBottomLine 之後）。
+     - markup：partials/bc_blob_reveal.html（class 全部改為 .bc-br__*）
+     - 樣式：本行；腳本：extra_scripts 的 bc-blob-reveal.js（原生 JS，無 Alpine／GSAP）
+     - 素材：images/46173-coffee-1044387_1920.jpg（揭幕背景）＋
+             images/who_01.jpg、who_02.jpg、clarocafe-coffee-6487101_1920.jpg（膠囊照）
+     - 斷點沿用原站 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-blob-reveal.css' %}?v=20261122b">
 {% endblock %}
 
 
@@ -1120,7 +1131,7 @@
 
 <!-- 2026-10-27（使用者指示）：原 sukima capabilities-gallery（.capabilities-gallery 團隊照
      ＋36 幀 anim-char ＋ surprise 閃電畫線）已整組移至首頁：
-       · markup → templates/betweencoffee_delivery/index.html（位置＝<aside class="bc-recommended-pages"> 正下方）
+       · markup → templates/betweencoffee_delivery/index.html（位置＝<aside class="bc-lineup"> 正下方）
        · 樣式／動畫 → index.html 的 extra_css／extra_scripts 載入 bc-capabilities.css／bc-capabilities.js
      本頁不再輸出此區塊。 -->
 
@@ -1283,6 +1294,12 @@
         </div>
     </section>
 </section>
+
+<!-- 2026-11-22（使用者指示）：union-tec.jp 首頁 .homeCompanyOfficeRecruit 移植
+     （膠囊 clip-path 收合 ＋ 兩顆巨型膠囊連結 ＋ 膠囊照輪播）
+     → 位置＝`.bc-fujiya-photo` 正上方；markup 見 partials/bc_blob_reveal.html，
+       樣式 css/bc-blob-reveal.css、腳本 js/bc-blob-reveal.js。 -->
+{% include 'betweencoffee_delivery/partials/bc_blob_reveal.html' %}
 
 <!-- 2026-09-01: fujiya-peko.co.jp/cakebrand #photo_area 鎖定頁面整合
      （新 section .bc-fujiya-photo 包住原站 #photo_area，置於 .boxBottomLine 下方；
@@ -1586,8 +1603,8 @@
 <!-- 2026-11-06（使用者指示）：popeyemagazine.jp/50interviews/ 字輪模組（bc-coffee-ring）重新啟用
      → 置於 #bc-sticky-mv 正下方。
      2026-11-20：同檔新增「loader 選配」（詳情頁無 loader 時跳過 2020→2026 開場）
-     → 版號 20261102c → 20261120a（本頁有 loader，行為不變）。 -->
-<script defer src="{% static 'js/bc-coffee-ring.js' %}?v=20261120b"></script>
+     2026-11-21：詳情頁 hover 圓形徽章（觸發點＝中心 .cw-center）→ 版號 20261121b。 -->
+<script defer src="{% static 'js/bc-coffee-ring.js' %}?v=20261121b"></script>
 <!-- About 頁面 SERIES 滑桿：滾動時標題模糊 -->
 <script src="{% static 'js/bc-series.js' %}?v=20261102b"></script>
 <!-- hakujuji csBlock__leader：逐字亮起動畫 -->
@@ -1644,6 +1661,10 @@
      不依賴 gsap／ScrollTrigger；放最後可確保 DOM 已就位（同 index 原載入位置）。
      版號 20261030a → 20261109a：檔頭註解改記「about 頁」，程式邏輯未變。 -->
 <script src="{% static 'js/bc-home-service.js' %}?v=20261109a"></script>
+<!-- 2026-11-22（使用者指示）：union-tec.jp .homeCompanyOfficeRecruit 移植的
+     捲動／輪播腳本（原生 JS，無 Alpine／GSAP；不需 defer，自身用 rAF +
+     getBoundingClientRect，且放最後可確保 DOM 已就位）。 -->
+<script src="{% static 'js/bc-blob-reveal.js' %}?v=20261122b"></script>
 {% endblock %}
 
 {% block bcc_footer %}
