@@ -5,23 +5,22 @@
 
 ## 當前版本控制狀態（2026-11-20 複驗）
 
-- ✅ `origin/main` 尖端＝`19bdcacb`（2026-11-20 `/coffee_menu/` 首屏定版），本機 `main`＝`origin/main`（複驗用 `git log -1`，不寫死 hash）
+- ✅ `origin/main` 尖端＝2026-11-23（`/about/` 膠囊揭幕 `001eb8af`→`91b0158e`→`f276901c` ＋本輪文件），本機 `main`＝`origin/main`（複驗用 `git log -1`，不寫死 hash）
 - ⚠ 工作區有**使用者本機未追蹤素材（勿代為 commit）**：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm`
 - ℹ️ `.gitignore` 排除的本機素材（`static/images/hero_bg.mp4` 81MB 未引用、`recommended-pages/` 底線開頭變體、`ani_*_apng.png`）不入庫
-- ⚠ 正式站 live＝`226f2785`（11-19 coffee-dirs v8）⇒ **待部署 `226f2785..origin/main`（9 筆）**；autoDeploy＝off → push 不會上線
+- ⚠ 正式站 live＝`f276901c`（11-23 膠囊揭幕第三版／`dep-dc1tsfh42hec738ejc5g`）⇒ **待部署 0 筆**；autoDeploy＝off → 之後 push 不會自動上線，要在 dashboard 按 Manual Deploy
 
 ## 近期優先（未完成）
 
 | # | 任務 | 類型 | 備註 |
 |---|---|---|---|
-| 1 | **手動部署 `226f2785..origin/main`（9 筆）** | 維運 | 到 Render dashboard 按 Manual Deploy；上線後複驗：`/coffee_menu/` 首屏定版（featured 230／word 279–637／插畫 208–708／商品 734、hold 978、`__kicker` 不應存在、`__featured`＝`{ Line up : } Featured`）、`/coffee/<id>/` 有 `bc-coffee-dirs.css?v=20261119i`＋`bc-coffee-ring`（字輪 1.4×、上距 clamp）、`/about/` 有 `bc-sticky-mv`＋遮罩 75%、`bc-catch` 字輪、`bc-coffee-ring` 在 sticky 下方、詳情頁字輪 hover **中心杯圖** `.cw-center` 出現金圓徽章（左右箭頭、無文字、字輪照常慢轉）、`/coffee_menu/` 有 `bc-coffee-title.css?v=20261122a`（1340px 以下插畫與 COFFEE 等比縮、插畫高＝字框 1.39 倍）、咖啡／咖啡豆卡片「名稱↔亮點 2px、亮點↔價格 12px」（`bc-components.css?v=20261122a`）、品牌舞台渲染後不得出現 `footer*` class、首頁品牌舞台時鐘 `:` 會閃爍（2s 循環）、環形照片列 hover 徽章／拖曳、`/bean/<id>/` 氣泡、migration `0081`–`0085` 已套用 |
-| 2 | 咖啡／咖啡豆氣泡文案校稿 | 內容（Admin） | 咖啡：`CoffeeItem.staff_comment_1/2/3`（留空＝不顯示，目前僅 Butter King 有第 1、3 句）；咖啡豆：`0083` 已預填 6 款草稿待改寫 |
-| 3 | 行動端 `.bc-reviews-section` 縮放 | 前端 | 新增 ≤768 媒體查詢；純 CSS、可逆 |
-| 4 | `bean_menu` REAL 模組驗收 | 前端 | 響應式檢查後收尾 |
-| 5 | yama `tax-nav` 收尾 | 前端 | welcome 面板已隱藏、圓球配色（`#774f18` / hover `#1a1919`）已完成，剩平板層確認 |
-| 6 | 安全性收尾 | 維運 | 確認支付寶金鑰已輪換（2026-08-01）；`git filter-repo` 清除歷史金鑰（init commit 曾含 alipay pem）；repo 建議改 private。見 `docs/security/git-history-cleanup.md` |
+| 1 | 咖啡／咖啡豆氣泡文案校稿 | 內容（Admin） | 咖啡：`CoffeeItem.staff_comment_1/2/3`（留空＝不顯示，目前僅 Butter King 有第 1、3 句）；咖啡豆：`0083` 已預填 6 款草稿待改寫 |
+| 2 | 安全性收尾 | 維運 | 確認支付寶金鑰已輪換（2026-08-01）；`git filter-repo` 清除歷史金鑰（init commit 曾含 alipay pem）；repo 建議改 private。見 `docs/security/git-history-cleanup.md` |
+| 3 | #4／#7 咖啡 `description` 改寫 | 內容（Admin） | 目前是工程筆記，會顯示在 `coffee.html:109` |
 
 ## 最近完成（一行式）
+
+- **2026-11-23｜視覺回歸清單 #3／#4／#5 複驗（全數通過，無改碼）**：① 行動端 `.bc-reviews-section`：`bc-reviews.css` 的 `≤768`／`≤480` 媒體查詢早已存在且尺寸全走 `--rv-scale` ⇒ 只複驗（section 高 首頁 148/113/86、about 129/98/74；膠囊 36/32/28、字級 18.975/16.675/13.8px；7 組視窗 `overflowX=0`）；② `/bean_menu/` REAL：4/4 圖載入、桌機圖寬 461/552/472＋文字卡 520/433/370 貼右 16px、手機文字卡與圖底重疊固定 23%（197→94px）、hover/tap 展開白色面板 opacity 0→1 且 `.c-real-detail-i` 文字不裁切、console 0／Network 無 4xx；③ yama `tax-nav` 平板層（744–1199.98）：球 148.8–150、右距 28、底距 44、`deco` 67.7%、`pInside:true`；`.header-bot` 四端皆 `display:none`（09-21 起由浮動購物車取代）；已知 743→744 球徑 183→149 為「手機 ×0.8（上限 189）」與平板 `min(20vw,150px)` 兩公式交界，兩側皆置中不裁切 ⇒ 依 09-16 定案保留。
 
 - **2026-11-22｜首頁推薦雙卡改名 `bc-lineup` ＋ 標題右側插畫**：① 依指示把 `.bc-recommended-pages` 模組改名為 **`bc-lineup`**（檔案 `bc-lineup.css/js`；class `.bc-lineup`／`.bc-lineup__list`／`.bc-lineup__link`／`.bc-lineup-page__*`；data `data-bc-lineup`；變數 `--lineup-ease-*`），一對一改名、數值與動畫未動；② COFFEE 右側加 `images/takeaway_cup.png`、BEANS 右側加 `images/search_img03.png`（`.bc-lineup-page__title-img`，`filter: invert(1)` 轉白線稿、`height` 手機 1.404em／≥64rem 1.2168em＝依指示兩次放大 30%＋20%、`translateY(-0.144em)` 使墨線中心與文字墨線中心水平對齊）。版號 `bc-lineup.css?v=20261122c`、`bc-lineup.js?v=20261122a`；CDP 1440／1024／768／390 圖高 63.27／44.98／70.08／35.58、文字-插畫墨線中心殘差 ≤1.03px、`clip_top_in_link` 與卡片尺寸未變、hover 仍正常、0 溢位、0 console error。
 
