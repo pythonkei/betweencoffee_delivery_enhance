@@ -11,7 +11,8 @@
    樣式：static/css/bc-blob-reveal.css
    腳本：static/js/bc-blob-reveal.js（原生 JS，無 Alpine／GSAP）
    素材：
-     · 揭幕背景 static/images/46173-coffee-1044387_1920.jpg（烘豆機倒豆，1920×1281）
+     · 揭幕背景 static/images/home-service/hs-4.webp（1920×1080，烘豆機出豆）
+      ＋手機版 hs-4-sp.webp（900×1200）；原始 JPG 依專案規則不入版控
      · 三張膠囊照 static/images/who_01.jpg（外帶窗口，1280×1920）、
        static/images/who_02.jpg（產地採收，1280×1920）、
        static/images/clarocafe-coffee-6487101_1920.jpg（1280×1920）
@@ -41,9 +42,16 @@
     <!-- ① sticky 揭幕層：膠囊 clip-path 收合 + 兩顆巨型膠囊連結 -->
     <div class="bc-br__stage" data-br-stage>
         <div class="bc-br__bg" data-br-bg>
-            <img class="bc-br__bg-img" data-br-bg-img
-                 src="{% static 'images/46173-coffee-1044387_1920.jpg' %}"
-                 alt="烘豆機倒出新鮮烘焙的咖啡豆" decoding="async" loading="lazy">
+            {# 揭幕背景：直接取「咖啡豆製程」模組已入庫的 hs-4（同一張 PROBAT 出豆），
+               ≥64rem 用 1920×1080（74KB）、手機用 900×1200 直式（57KB）。
+               原始 JPG static/images/46173-coffee-1044387_1920.jpg（425KB）依專案規則不入版控。 #}
+            <picture>
+                <source media="(min-width: 64rem)"
+                        srcset="{% static 'images/home-service/hs-4.webp' %}">
+                <img class="bc-br__bg-img" data-br-bg-img
+                     src="{% static 'images/home-service/hs-4-sp.webp' %}"
+                     alt="烘豆機倒出新鮮烘焙的咖啡豆" decoding="async" loading="lazy">
+            </picture>
             <span class="bc-br__cover" data-br-cover aria-hidden="true"></span>
         </div>
 

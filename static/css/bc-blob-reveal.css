@@ -80,6 +80,12 @@
     opacity: 1;
     transition: opacity 0.5s var(--br-ease-1);
 }
+/* <picture> 包一層：手機讀 hs-4-sp.webp、≥64rem 讀 hs-4.webp */
+.bc-br__bg picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
 .bc-br__bg-img {
     display: block;
     width: 100%;
