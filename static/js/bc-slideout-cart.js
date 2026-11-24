@@ -104,6 +104,16 @@ class SlideoutCart {
       this.toggle();
     });
 
+    // 其他入口（2026-11-23：頁尾 .bc-sf 的「購物車」膠囊鈕）
+    // href 仍指向 cart:cart_detail，但那個 view 會直接轉去訂單確認頁，
+    // 對「購物車」按鈕而言不是預期行為 ⇒ 標了 data-bc-cart-open 的一律開面板。
+    document.querySelectorAll('[data-bc-cart-open]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.toggle();
+      });
+    });
+
     // 關閉按鈕（所有 .bc-cart-close 元素）
     this.drawer.querySelectorAll('.bc-cart-close').forEach(btn => {
       btn.addEventListener('click', () => this.close());

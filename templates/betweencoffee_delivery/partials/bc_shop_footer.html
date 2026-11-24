@@ -1,0 +1,110 @@
+{% load static %}
+{% comment %}
+2026-11-23（使用者指示）：首頁頁尾改為移植 https://seiwaceramics.com/ja
+  .shopify-section-footer 的「同款版面 ＋ 互動」。
+  原站：footer 高 300lvh，GSAP ScrollTrigger 把 .footer__container pin 住一屏，
+        onUpdate 寫 --progress → 3 張滿版照片＋中央方框照片隨捲動換位；
+        資訊列（公司資訊／膠囊鈕／子選單／版權／社群／回頂端）是 footer 的
+        絕對定位子元素 ⇒ 最後一屏才捲上來。
+  本站：pin 改用 CSS position:sticky（.bc-sf__stage），JS 只寫
+        --bc-sf-p（見 static/js/bc-shop-footer.js 檔頭）。
+        配色依品牌規範改為 #0e0e0e／白字／金（原站是淺米色＋黑字），
+        滿版照片另加 50% 純色黑遮罩維持可讀性。
+  內容對照：原站公司名／地址 → 2026-11-23 後期依指示移除（改由標語承接品牌敘述）；
+        原站 Log In／会員登錄／購物車 → 登入／會員中心／購物車；
+        原站法務子選單 → 咖啡選單／咖啡豆選單／我的訂單／關於我們；
+        原站 tagline 圖檔 → 品牌文字標語（Noto Serif TC）。
+  2026-11-23 第二輪指示（4 項）：
+    ① 左上標語改為「它不僅僅是一家咖啡店。……」整段品牌敘述（.bc-sf__tagline-text）。
+    ② 移除右下角大字標（原 .bc-sf__logo，{ Between }／COFFEE）
+       ⇒ JS 也不再算 --bc-sf-off（該變數只為提 logo 而存在）。
+    ③ 「會員中心」「購物車」放大（.bc-sf__pill--lg，登入維持小顆）；
+       購物車連結原本指向 cart:cart_detail（會直接跳訂單確認頁）→ 改為開啟
+       滑出購物車面板（data-bc-cart-open，由 bc-slideout-cart.js 綁定；
+       href 仍留 cart:cart_detail 當無 JS 的後備）。
+    ④ 移除左下「Between Coffee／香港 · 咖啡外帶店／Hug in a Cup…」公司資訊。
+  樣式：static/css/bc-shop-footer.css（?v=20261124a）
+  腳本：static/js/bc-shop-footer.js（?v=20261124a）
+{% endcomment %}
+<footer class="bc-sf" data-bc-sf>
+    <!-- 被 sticky 釘住的一屏（原 .footer__container） -->
+    <div class="bc-sf__stage">
+        <div class="bc-sf__bg" aria-hidden="true">
+            <div class="bc-sf__bg-frame">
+                <img src="{% static 'images/who_01.jpg' %}" width="1280" height="1920" alt="" loading="lazy" decoding="async" />
+            </div>
+            <div class="bc-sf__bg-frame">
+                <img src="{% static 'images/who_02.jpg' %}" width="1920" height="2880" alt="" loading="lazy" decoding="async" />
+            </div>
+            <div class="bc-sf__bg-frame">
+                <img src="{% static 'images/who_03.jpg' %}" width="1080" height="1080" alt="" loading="lazy" decoding="async" />
+            </div>
+        </div>
+
+        <!-- 中央方框照片：DOM 順序 03→02→01 ⇒ p=0 顯示 who_01、p=1 顯示 who_03 -->
+        <div class="bc-sf__photos" aria-hidden="true">
+            <div class="bc-sf__photos-frame">
+                <img src="{% static 'images/who_03.jpg' %}" width="1080" height="1080" alt="" loading="lazy" decoding="async" />
+            </div>
+            <div class="bc-sf__photos-frame">
+                <img src="{% static 'images/who_02.jpg' %}" width="1920" height="2880" alt="" loading="lazy" decoding="async" />
+            </div>
+            <div class="bc-sf__photos-frame">
+                <img src="{% static 'images/who_01.jpg' %}" width="1280" height="1920" alt="" loading="lazy" decoding="async" />
+            </div>
+        </div>
+
+        <!-- 左上標語：2026-11-23 第二輪指示改為整段品牌敘述（原「一杯之間，／剛剛好的自由。」） -->
+        <div class="bc-sf__tagline">
+            <p class="bc-sf__tagline-text">它不僅僅是一家咖啡店。它是你日常生活的一部分，你的晨間儀式，它是短暫休憩。是邁步前的能量來源。咖啡，塑造接下來的一切。</p>
+        </div>
+    </div>
+
+    <!-- 資訊列（原 .footer__main／__small／__sns／__backtop）：最後一屏才捲進畫面 -->
+    <div class="bc-sf__info">
+        <div class="bc-sf__main">
+            <div class="bc-sf__nav">
+                {% if not user.is_authenticated %}
+                <a href="{% url 'account_login' %}" class="bc-btn bc-btn-secondary bc-btn-sm bc-sf__pill">
+                    <span class="bc-sf__roll"><span>登入</span><span aria-hidden="true">登入</span></span>
+                </a>
+                {% endif %}
+                <a href="{% url 'socialuser:profile' %}" class="bc-btn bc-btn-secondary bc-sf__pill bc-sf__pill--lg{% if not user.is_authenticated %} bc-sf__pill--register{% endif %}">
+                    <span class="bc-sf__roll"><span>會員中心</span><span aria-hidden="true">會員中心</span></span>
+                </a>
+                <a href="{% url 'cart:cart_detail' %}" data-bc-cart-open class="bc-btn bc-btn-primary bc-sf__pill bc-sf__pill--lg">
+                    <span class="icon icon-shopping-cart" aria-hidden="true"></span>
+                    <span class="bc-sf__roll"><span>購物車</span><span aria-hidden="true">購物車</span></span>
+                </a>
+            </div>
+
+            <nav class="bc-sf__subnav" aria-label="頁尾導覽">
+                <a href="{% url 'coffee_menu' %}" class="bc-sf__subnav-item"><span>咖啡選單</span></a>
+                <a href="{% url 'bean_menu' %}" class="bc-sf__subnav-item"><span>咖啡豆選單</span></a>
+                <a href="{% url 'socialuser:profile-orders' %}" class="bc-sf__subnav-item"><span>我的訂單</span></a>
+                <a href="{% url 'about' %}" class="bc-sf__subnav-item"><span>關於我們</span></a>
+            </nav>
+        </div>
+
+        <div class="bc-sf__bottom">
+            <small class="bc-sf__copyright">&copy; {% now "Y" %} BETWEEN COFFEE. ALL RIGHTS RESERVED.</small>
+
+            <div class="bc-sf__actions">
+                <div class="bc-sf__sns">
+                    <a href="#" target="_blank" rel="noopener" class="bc-sf__sns-link" aria-label="WhatsApp">
+                        <span class="icon icon-whatsapp" aria-hidden="true"></span>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener" class="bc-sf__sns-link" aria-label="Facebook">
+                        <span class="icon icon-facebook" aria-hidden="true"></span>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener" class="bc-sf__sns-link" aria-label="Instagram">
+                        <span class="icon icon-instagram" aria-hidden="true"></span>
+                    </a>
+                </div>
+                <a href="#" class="bc-sf__backtop" data-bc-sf-top aria-label="回到頁面頂端">
+                    <span class="icon icon-arrow-up" aria-hidden="true"></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>

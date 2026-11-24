@@ -226,22 +226,48 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        CSS .bc-lineup-page__title-ani 移除。
        ★ 2026-11-22 改以 <img class="bc-lineup-page__title-img"> 重新加上插畫
          （COFFEE → images/takeaway_cup.png、BEANS → images/search_img03.png，
-         皆 351×459 透明底黑線稿，CSS filter: invert(1) 轉白；高度 0.9em／
-         ≥64rem 0.78em，隨標題字級等比）。 -->
+         皆 351×459 透明底黑線稿，CSS filter: invert(1) 轉白；高度隨標題字級等比，
+         2026-11-22 兩度放大後為 1.404em／≥64rem 1.2168em；★ 2026-11-23 指示
+         「再放大 30%」⇒ 1.8252em／1.58184em，並以負 block margin 抵掉撐高量，
+         使插畫上下對稱外擴、文字位置不動，墨線中心仍與文字對齊）。
+       ★ 2026-11-23 第二項指示：takeaway_cup.png 再「放大 80%」並**移出標題**，
+         改放進 .bc-lineup-page__bg（卡片背景框，inset:0 覆蓋整張卡）內，
+         貼右下角、只露杯子上緣 40%（下方 60% 由 clip-path 裁掉；
+         樣式見 bc-lineup.css 的 .bc-lineup-page__bg-cup）。
+       ★ 2026-11-23 第三項指示：同一個杯子**再放大 80%**、裁切方式不變，
+         但橫向只露「左側 70%」（右 30% 裁掉並貼齊卡片右緣）⇒ 仍是同一支
+         .bc-lineup-page__bg-cup（clip-path: inset(0 30% 60% 0)），素材未換。
+         杯子放大後會碰到 hover 右滑的底部標籤 ⇒ COFFEE 卡加修飾類別
+         .bc-lineup__link--cup，由 CSS 給標籤預留杯子寬度（第五項指示後
+         BEANS 卡也掛同一個類別）。
+       ★ 2026-11-23 第四項指示：同一個杯子**再放大 40%**、縱向改成只露
+         「上緣 45%」（下方 55% 裁掉）⇒ 仍是 .bc-lineup-page__bg-cup
+         （clip-path: inset(0 30% 55% 0)），橫向維持左側 70%、素材未換。
+       ★ 2026-11-23 第五項指示：BEANS 卡的 search_img03.png **套用完全相同的
+         顯示／裁切方式**（移出標題右側 → 放進 .bc-lineup-page__bg、貼右下角、
+         同尺寸／同 clip／同樣 filter: invert(1)）⇒ 兩卡共用 .bc-lineup-page__bg-cup
+         （兩張素材皆 351×459 ⇒ 位置係數通用，不需分支）。
+         `.bc-lineup-page__title-img` 自此無任何使用者，規則已從 bc-lineup.css 移除；
+         底部標籤預留插畫寬度的修飾類別 .bc-lineup__link--cup 改成兩卡都掛。
+       ★ 2026-11-23 第六項指示：search_img03.png（只有 BEANS 卡）**再放大 15%**、
+         露出上緣 **55%**、露出左側 **85%** ⇒ BEANS 卡再加 .bc-lineup__link--bean，
+         由 CSS 覆寫 --bg-cup-h 與 --bg-cup-visible-x/y；COFFEE 卡完全不變。
+       ★ 2026-11-23 第七項指示：search_img03.png **縮小 8%**、露出上緣 **50%**、
+         露出左側 **80%** ⇒ 同一組變數改值（--bg-cup-h 227.74339／≥64rem
+         394.75165、x 0.8、y 0.5）；COFFEE 卡（45%／70%）與共用公式仍不動。 -->
 <aside class="bc-lineup" data-bc-lineup data-cols="2">
     <div class="bc-lineup__list">
-        <a href="{% url 'coffee_menu' %}" class="bc-lineup__link">
+        <a href="{% url 'coffee_menu' %}" class="bc-lineup__link bc-lineup__link--cup">
             <div class="bc-lineup-page__bg" aria-hidden="true">
                 <video class="bc-lineup-page__bg-video"
                        src="{% static 'images/recommended-pages/coffee_bg.webm' %}"
                        muted loop playsinline preload="none"
                        aria-hidden="true" tabindex="-1"></video>
-            </div>
-            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Coffee</span><img
-                     class="bc-lineup-page__title-img"
-                     src="{% static 'images/takeaway_cup.png' %}" alt=""
+                <img class="bc-lineup-page__bg-cup" src="{% static 'images/takeaway_cup.png' %}" alt=""
                      width="351" height="459"
-                     decoding="async" loading="lazy"></p>
+                     decoding="async" loading="lazy">
+            </div>
+            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Coffee</span></p>
             <div class="bc-lineup-page__clip">
                 <img src="{% static 'images/recommended-pages/clip-coffee-ani.png' %}" alt=""
                      width="332" height="332"
@@ -256,18 +282,17 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                 <span>擁抱餘韻悠長的咖啡</span>
             </p>
         </a>
-        <a href="{% url 'bean_menu' %}" class="bc-lineup__link">
+        <a href="{% url 'bean_menu' %}" class="bc-lineup__link bc-lineup__link--cup bc-lineup__link--bean">
             <div class="bc-lineup-page__bg" aria-hidden="true">
                 <video class="bc-lineup-page__bg-video"
                        src="{% static 'images/recommended-pages/bean_bg.webm' %}"
                        muted loop playsinline preload="none"
                        aria-hidden="true" tabindex="-1"></video>
-            </div>
-            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Beans</span><img
-                     class="bc-lineup-page__title-img"
-                     src="{% static 'images/search_img03.png' %}" alt=""
+                <img class="bc-lineup-page__bg-cup" src="{% static 'images/search_img03.png' %}" alt=""
                      width="351" height="459"
-                     decoding="async" loading="lazy"></p>
+                     decoding="async" loading="lazy">
+            </div>
+            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Beans</span></p>
             <div class="bc-lineup-page__clip">
                 <img src="{% static 'images/recommended-pages/clip-bean-ani.png' %}" alt=""
                      width="332" height="332"
@@ -279,7 +304,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                     <path d="M2.5476 0.189675C2.23431 0.0185048 1.80099 0 1.5 0C1.19901 0 0.765693 0.0185048 0.452396 0.189675C0.168348 0.344905 0 0.658749 0 1C0 1.34125 0.168348 1.65513 0.452396 1.81033C0.765693 1.9815 1.19901 2 1.5 2C1.80099 2 2.23431 1.9815 2.5476 1.81033C2.83165 1.65513 3 1.34125 3 1C3 0.658749 2.83165 0.344866 2.5476 0.189675Z"/>
                 </svg>
                 <span class="bc-lineup-page__label-spacer" aria-hidden="true"></span>
-                <span>用五感烘焙出具立體感咖啡豆</span>
+                <span>用五感烘焙具立體感咖啡豆</span>
             </p>
         </a>
     </div>
@@ -300,6 +325,8 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      - 黑底白字；SVG 手繪色 2026-11-22 由 #BFFF00 改品牌金（使用者指示「.who-content-text
        內全部綠色 svg 動畫效果顏色改為主題色」：3 支 SVG 的 fill 改 currentColor，
        顏色由 bc-who.css 檔尾 `color: var(--bc-gold)` 給）
+       ⇒ 2026-11-23（使用者指示「who-content flx 內全部 svg 動畫效果顏色改為第二主題色」）：
+         顏色改 `color: var(--bc-theme2)`（第二主題色；同日色值再改 #D97C12），選擇器上移到容器 `.who-content`
      ⇒ 2026-11-12（使用者指示「基於此排版修改文案」）：日文文案改為粵語小店自述，
        93 幀→82 幀；資產節點順序一併依指示重排（節點名稱不動，動畫鏈不變）：
          ⓐ「執著」外包 .sukima-anim-wwa → 手繪圓圈改圈這 2 個字（CSS 修飾子
@@ -1064,12 +1091,40 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      位置：2026-10-24 稍後改為品牌舞台（.bc-brand-stage-hero）下方（原為 .feed--video 下方）。
      互動 JS：bc-lineup.js。
      2026-11-22：檔名 bc-recommended-pages.css → bc-lineup.css（class 同步改名）；
-     版號 20261114b → 20261122a（改名＋標題右側插畫 .bc-lineup-page__title-img）→ 20261122b（插畫放大 30%）→ 20261122c（再放大 20%＋與文字墨線水平對齊）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261122c">
+     2026-11-23：標題右側插畫再放大 30%＋負 margin 防撐高（版號 20261122c → 20261123a）；
+                 同日第二項指示：takeaway_cup.png 再放大 80% 並移入 .bc-lineup-page__bg
+                 右下角、只露上緣 40%（加 .bc-lineup-page__bg-cup；20261123a → 20261123b
+                 → 20261123c，b 為 clip 版、c 改為 bg 版）；
+                 同日第三項指示：再放大 80%＋橫向只露左側 70%（20261123c → 20261123d）；
+                 同日第四項指示：再放大 40%＋縱向只露上緣 45%（20261123d → 20261123e）；
+                 同日第五項指示：BEANS 卡的 search_img03.png 套用相同顯示／裁切方式
+                 （兩卡共用 .bc-lineup-page__bg-cup、移除 .bc-lineup-page__title-img
+                 死碼；20261123e → 20261123f）；
+                 同日第六項指示：BEANS 卡 search_img03.png 再放大 15%＋露上緣 55%＋
+                 露左側 85%（改用 --bg-cup-visible-x/y 變數、BEANS 以
+                 .bc-lineup__link--bean 覆寫；20261123f → 20261123g）；
+                 同日第七項指示：BEANS 卡 search_img03.png 縮小 8%＋露上緣 50%＋
+                 露左側 80%（只改三個變數值；20261123g → 20261123h）；
+                 同日第九項指示：BEANS 文案「用五感烘焙出具立體感咖啡豆」→
+                 「用五感烘焙具立體感咖啡豆」、label 的 icon↔文字間距縮小
+                 （間距值 12 → 6）、未 hover 卡片的說明文字縮小字級
+                 （16 → 14）並固定行數（BEANS 3 行／COFFEE 1 行；20261123h → 20261123i）；
+                 同日第十項指示（更正第九項行數）：兩張卡的說明文字都維持 1 行、不換行
+                 （移除 3 行規則、改 nowrap，未 hover 狀態的插畫預留取 60%）
+                 ＋ takeaway_cup.png／search_img03.png 各縮小 5%（20261123i → 20261123j）；
+                 同日第十一項指示：search_img03.png 再縮小 10%（只改 BEANS 卡
+                 --bg-cup-h；20261123j → 20261123k）；同日第十二項指示：
+                 takeaway_cup.png 縮小 5%＋search_img03.png 放大 3%、露上緣 60%／左側 85%
+                 （20261123k → 20261123l）。
+
+     版號 20261114b → 20261122a（改名＋標題右側插畫 .bc-lineup-page__title-img）→ 20261122b（插畫放大 30%）→ 20261122c（再放大 20%＋與文字墨線水平對齊）→ 20261123g（兩卡插畫都置於卡框右下角；BEANS 再放大 15%、露上緣 55%／左側 85%）→ 20261123h（BEANS 縮小 8%、露上緣 50%／左側 80%）→ 20261123i（文案減字＋icon 間距縮小＋未 hover 卡片標籤縮字級）→ 20261123j（標籤一律 1 行不換行＋兩張插畫各縮小 5%）→ 20261123k（BEANS 插畫再縮小 10%）→ 20261123l（COFFEE 插畫再縮小 5%＋BEANS 放大 3%、露上緣 60%／左側 85%）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261123l">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
-     版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。 -->
-<link rel="stylesheet" href="{% static 'css/bc-who.css' %}?v=20261122a">
+     版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。
+     2026-11-23：`.who-content` 內 3 支手繪 SVG 顏色改第二主題色 var(--bc-theme2)
+     → 版號 20261122a → 20261123a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-who.css' %}?v=20261123a">
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源。
      版號 20260825b → 20261027a：模組整體放大＋頁面置中。 -->
@@ -1088,7 +1143,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-09-06：reviews 水平跑馬燈（首頁 feed 下方反向版） -->
 <!-- 2026-10-07：首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）→ 整個模組全端放大 15% -->
 <link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261113g">
-<link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261114b">
+<link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261123a">
+<!-- 2026-11-23（使用者指示「bc-yama-deco『按照之前落單?』文字顏色設定為第二主題色」）：
+     `.bc-yama .tax-nav a p > span:first-child` 的 #ba833a → var(--bc-theme2)
+     （桌機／手機兩處規則；登入前後共用 ⇒ 同步變色）→ 版號 20261114b → 20261123a。
+     第二主題色色值同日由 #FCFF4B 改為 #D97C12（bc-components.css :root 兩行）。 -->
 <!-- 2026-10-14（使用者指示）：環形照片列共用模組（GUNTE hero 的手套圓抽出）——
      首頁 hero 與其下方 BC 動態 hero 的照片格（#bc-stage-photo-ring）共用；
      必須排在 bc-gunte-hero.css 之前（同名變數/屬性以 hero 的規則為準）。
@@ -1142,6 +1201,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      必須排在 bc-brand-stage.css 之後：本檔對 #bc-brand-stage 補 isolation:isolate，
      讓 z-index:-1 的照片層留在 stage 內（機制與差異見該檔檔頭）。只有首頁載入。 -->
 <link rel="stylesheet" href="{% static 'css/bc-photoarea.css' %}?v=20261116a">
+<!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
+     .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
+     捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
+     JS 只寫 --bc-sf-p。掛載位置 = 本檔 bcc_footer block。
+     樣式／腳本彼此依賴，改動時版號一起升（現 ?v=20261124a）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261124a">
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1267,20 +1332,27 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      現況 6 支：hero_00 → hero_04 → hero_05 → hero_03 → hero_02 → hero_06；2026-11-14 追加後 3 支），照 DOM 順序循環、距結束 0.75s 交叉淡入下一支。
      機制與驗收見 docs/home-photoarea.md。 -->
 <script defer src="{% static 'js/bc-photoarea.js' %}?v=20261109c"></script>
+<!-- 2026-11-23（使用者指示）：首頁捲動式頁尾（移植 seiwaceramics 的
+     .shopify-section-footer）。依賴：#bc-shop-footer 的 markup（partials/bc_shop_footer.html）
+     ＋ static/css/bc-shop-footer.css。原生 JS，不需要 GSAP；找不到節點、或
+     prefers-reduced-motion:reduce 都直接跳過（版面停在第一組照片）。
+     版號與 CSS 同步：?v=20261124a。 -->
+<script defer src="{% static 'js/bc-shop-footer.js' %}?v=20261124a"></script>
 {% endblock %}
 
 {% block bcc_footer %}
 {% comment %}
-2026-10-09（使用者指示）：本頁不再需要「頁尾的」BC 動態模組 —— 該模組（#bc-brand-stage，
-Hug in a Cup 時鐘）已移到本頁最上方當第一個 hero（見上方 <!-- 2026-10-09 ... -->
-註解與 partials/bc_brand_stage_hero.html）。此處刻意覆寫為空，避免同一模組在頁面出現兩次
-（#bc-brand-stage 這個 id 重複時，bc-brand-stage.js 的 getElementById 只會綁到第一個，
- 第二個會停在未初始化的 [data-reveal] 隱藏狀態）。
-2026-10-13：曾調整為「第二塊 hero」（GUNTE hero 之後）；2026-10-18（使用者指示）已移回
-第一屏（GUNTE hero 改為 hidden）。本 block 的處置不變（仍覆寫為空）。
-也刻意「不」回退 base.html 的 .ftco-footer 靜態頁尾：#bc-brand-stage 已承接本頁
-全部的頁尾內容（社群、跑馬燈、© 版權），再放回 ftco 會變成兩套 footer 視覺並存。
-（若日後要恢復頁尾，把本 block 內容換回 include 'betweencoffee_delivery/partials/bc_brand_stage.html'
- 即可，但需同步處理 id 重複問題。）
+2026-11-23（使用者指示）：本頁頁尾改為移植 https://seiwaceramics.com/ja 的
+  .shopify-section-footer —— 捲動式頁尾：3 張滿版照片＋中央方框照片隨捲動換位，
+  公司資訊列（膠囊鈕／子選單／版權／社群／回頂端）在最後一屏才捲上來。
+  模組＝partials/bc_shop_footer.html（.bc-sf）；樣式 static/css/bc-shop-footer.css、
+  腳本 static/js/bc-shop-footer.js（版號 ?v=20261124a，三者要一起改）。
+  ※ 仍不回退 base.html 的 .ftco-footer 靜態頁尾：該頁尾的內容已由品牌舞台
+    （本頁首屏）＋本模組承接，兩套 footer 會視覺並存。
+  ※ 本頁的 <footer> 只有這一個 —— bc-yama-header.js 用
+    document.querySelector('footer')（DOM 第一個 footer）當「footer 交會」
+    觀察目標，所以 header-bot／tax-nav 會在接近頁尾時收起；原本沒有 footer 時
+    這段邏輯是 no-op，現在才真正生效。
 {% endcomment %}
+{% include 'betweencoffee_delivery/partials/bc_shop_footer.html' %}
 {% endblock %}

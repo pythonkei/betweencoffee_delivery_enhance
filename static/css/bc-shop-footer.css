@@ -1,0 +1,546 @@
+/* ============================================================
+   bc-shop-footer.css — 首頁（index.html）捲動式頁尾（.bc-sf）
+   2026-11-23 建立（使用者指示：移植 https://seiwaceramics.com/ja
+   .shopify-section-footer 的「同款版面 ＋ 互動」到首頁 footer）
+   ------------------------------------------------------------
+   原站結構（Chrome DevTools 實測 1440×900）：
+     .footer              height 300lvh／min-height 192rem
+                          border-radius 1rem／overflow hidden
+       .footer__container 100lvh，GSAP pin（pinSpacing:false）
+         .footer__bg      3 張滿版照片：frame translateY(-200% × p)
+                          每張 img 另有 40% × (2p - n) 的反向位移
+         .footer__img     中央 275×275 方框，3 張照片一條垂直軌道：
+                          frame translateY((-200% - 2rem) × (1 - p))
+                          ⇒ p 0→1 依序露出第 3／2／1 張
+        .footer__tagline 左上標語（198×204）
+        .footer__logo    右下大 logo，bottom 3rem，最後 80px 再往上提
+      .footer__main      左下公司資訊＋膠囊鈕＋子選單（bottom 11rem）
+      .footer__small／__sns／__backtop   底列（bottom 3rem／2.4rem）
+   捲動：p 0→1 ＝ footer 高度 - 1 屏；資訊列是 .footer 的絕對定位子元素
+        （不在 pinned container 內）⇒ 只有最後一屏才捲進畫面、疊在照片上。
+   ------------------------------------------------------------
+   2026-11-23 第二輪指示（本站與原站的差異）：
+     ① 左上標語改為整段品牌敘述（.bc-sf__tagline-text：小段落、非短句大字）
+     ② 右下大字標（原 .footer__logo）移除，連帶不再需要 --bc-sf-off
+        （該變數只是原站 ScrollTrigger #2 的 logo 上提量）
+     ③ 「會員中心」「購物車」放大（.bc-sf__pill--lg；「登入」維持小顆）
+     ④ 左下公司資訊（原 .footer__main 上方的名稱／地址）移除
+   ------------------------------------------------------------
+   本檔做法（不引入 GSAP，沿用 bc-mask-hero 的慣例）：
+     · pin    → .bc-sf__stage{position:sticky;top:0;height:100svh}
+                （footer 300svh ⇒ 等效 pin 住 2 屏；overflow:hidden 只放
+                  sticky 元素自己身上，放外層 .bc-sf 會讓 sticky 失效）
+     · 進度   → JS 只寫一個變數 --bc-sf-p（0~1），所有位移在 CSS 用
+                calc() 算 ⇒ 每次 rAF 只讀 1 次 rect
+     · 換圖   → 與原站同一條公式（背景 3 張＋中央 3 張），無 JS 時停在
+                p=0 的第一組（markup 直接看得到，不會空白）
+     · 資訊列 → 與原站一樣是 .bc-sf 的絕對定位子元素（非 stage 內），
+                所以最後一屏才捲上來；z-index 高於 stage
+     · 配色   → 原站是淺米 #f6f1eb＋黑字；本站依品牌規範改深色
+                （#0e0e0e 底＋白字＋金），滿版照片加 50% 純色黑遮罩維持
+                可讀性（無漸層），中央方框保持原亮度當視覺重點
+     · 素材   → 沿用 static/images/who_01~03.jpg；背景與中央用同一組
+                （中央＝同張照片的另一個裁切，像「放大鏡視窗」）
+   class 對照：.bc-sf＝.footer｜__stage＝__container｜__bg／__bg-frame＝
+   __bg／__bg__frame｜__photos／__photos-frame＝__img／__img__frame｜
+   __tagline／__info（__main＋__bottom）＝__tagline／__main＋__small＋
+   __sns＋__backtop（原 __logo 已於第二輪指示移除）
+   ============================================================ */
+
+.bc-sf {
+    --bc-sf-p: 0;                       /* 捲動進度 0~1（JS 寫入） */
+    --bc-sf-pad: 1rem;                  /* 四角留白（desktop 1.875rem） */
+    --bc-sf-ease: cubic-bezier(.19, 1, .22, 1);
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 300vh;                      /* 舊瀏覽器 fallback */
+    height: 300svh;
+    min-height: 90rem;
+    /* 面板底色＝品牌黑；上方圓角由 __stage 的 overflow:hidden 裁出來 */
+    background: var(--bc-bg, #0e0e0e);
+    color: var(--bc-text, rgba(255, 255, 255, .9));
+}
+
+/* ---------- 被 pin 住的舞台（原 .footer__container） ---------- */
+.bc-sf__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--bc-bg, #0e0e0e);
+    isolation: isolate;
+}
+
+/* ---------- 滿版照片（原 .footer__bg） ---------- */
+.bc-sf__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* 純色黑遮罩（非漸層）：白字壓在照片上仍可讀 */
+.bc-sf__bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 14, 14, .5);
+    pointer-events: none;
+}
+
+.bc-sf__bg-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    will-change: transform;
+    transform: translateY(calc(-200% * var(--bc-sf-p)));
+}
+
+.bc-sf__bg-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.bc-sf__bg-frame:nth-child(1) > img {
+    transform: translateY(calc(40% * var(--bc-sf-p) * 2));
+}
+
+.bc-sf__bg-frame:nth-child(2) > img {
+    transform: translateY(calc(40% * (var(--bc-sf-p) * 2 - 1)));
+}
+
+.bc-sf__bg-frame:nth-child(3) > img {
+    transform: translateY(calc(40% * (var(--bc-sf-p) * 2 - 2)));
+}
+
+/* ---------- 中央方框照片（原 .footer__img） ---------- */
+.bc-sf__photos {
+    position: absolute;
+    z-index: 1;
+    left: calc(50% - 3.7rem);
+    top: calc(50% - 3.7rem);
+    width: 7.4rem;
+    height: 7.4rem;
+    overflow: hidden;
+    border-radius: .5rem;
+}
+
+.bc-sf__photos-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: .5rem;
+    will-change: transform;
+    transform: translateY(calc((-200% - .5rem) * (1 - var(--bc-sf-p))));
+}
+
+.bc-sf__photos-frame + .bc-sf__photos-frame {
+    margin-top: .5rem;
+}
+
+.bc-sf__photos-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+}
+
+.bc-sf__photos-frame:nth-child(3) > img {
+    transform: translateY(calc(-40% * var(--bc-sf-p) * 2));
+}
+
+.bc-sf__photos-frame:nth-child(2) > img {
+    transform: translateY(calc(-40% * (var(--bc-sf-p) * 2 - 1)));
+}
+
+.bc-sf__photos-frame:nth-child(1) > img {
+    transform: translateY(calc(-40% * (var(--bc-sf-p) * 2 - 2)));
+}
+
+/* ---------- 左上標語（原 .footer__tagline 圖檔 → 本站用文字） ----------
+   2026-11-23 第二輪指示：內容改為整段品牌敘述（4 句），因此由「短句大字」
+   改為「小段落」——字級降為 0.82rem／行高 2，行數變多但不壓到中央方框
+   （方框垂直置中、標語貼左上，實測 390／1024／1440 皆不重疊）。 */
+.bc-sf__tagline {
+    position: absolute;
+    z-index: 1;
+    left: var(--bc-sf-pad);
+    /* 站上左上角有固定的品牌字（.bc-navbar-brand-fixed，手機 top 27px／字 28px）
+       ⇒ 標語往下讓開，不做重疊（原站 header 進頁尾會收起，本站品牌鈕常駐） */
+    top: calc(var(--bc-sf-pad) + 3.2rem);
+    width: 11rem;
+    color: rgba(255, 255, 255, .92);
+    pointer-events: none;
+}
+
+.bc-sf__tagline-text {
+    margin: 0;
+    font-family: "Noto Serif TC", Georgia, serif;
+    font-size: .82rem;
+    font-weight: 400;
+    letter-spacing: .04em;
+    line-height: 2;
+    text-align: justify;
+}
+
+/* ---------- 右下大字標（原 .footer__logo）：2026-11-23 第二輪指示移除 ---------- */
+
+/* ---------- 資訊列（原 __main／__small／__sns／__backtop） ----------
+   與原站相同：放在 .bc-sf（300svh）上、不是放進 stage
+   ⇒ 只有捲到最後一屏才會出現在照片上方。 */
+.bc-sf__info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 0 var(--bc-sf-pad) var(--bc-sf-pad);
+}
+
+.bc-sf__main {
+    margin-bottom: 2.4rem;
+}
+
+/* 2026-11-23 第二輪指示：公司資訊（.bc-sf__name／__desc）移除後，
+   .bc-sf__nav 成為資訊列第一排 ⇒ 取消原本用來與資訊隔開的 margin-top */
+.bc-sf__nav {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 0;
+}
+
+/* 膠囊鈕：沿用 .bc-btn／.bc-btn-sm，這裡只做尺寸與圓角微調 */
+.bc-sf__pill {
+    min-width: 3.75rem;
+    min-height: 1.55rem;
+    padding: .22rem .7rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+}
+
+.bc-sf__pill .icon {
+    font-size: .8rem;
+    line-height: 1;
+}
+
+/* 較大的膠囊鈕（2026-11-23 第二輪指示：「會員中心」「購物車」放大；
+   「登入」維持 .bc-sf__pill 的小顆尺寸） */
+.bc-sf__pill--lg {
+    min-width: 5.2rem;
+    min-height: 2.2rem;
+    padding: .42rem 1rem;
+    font-size: .84rem;
+    letter-spacing: .08em;
+}
+
+.bc-sf__pill--lg .icon {
+    font-size: 1rem;
+}
+
+.bc-sf__pill--register {
+    display: none;              /* 手機比照原站收起「會員中心」 */
+}
+
+/* hover 文字上滾（原站 hoverRoll）：純 CSS，雙層 span 互換 */
+.bc-sf__roll {
+    display: block;
+    position: relative;
+    height: 1.4em;
+    overflow: hidden;
+}
+
+.bc-sf__roll > span {
+    display: block;
+    height: 1.4em;
+    line-height: 1.4em;
+    transition: transform .55s var(--bc-sf-ease);
+}
+
+.bc-sf__roll > span + span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
+}
+
+@media (hover: hover) {
+    .bc-sf__pill:hover .bc-sf__roll > span:first-child {
+        transform: translateY(-100%);
+    }
+
+    .bc-sf__pill:hover .bc-sf__roll > span + span {
+        transform: translateY(0);
+    }
+}
+
+/* ---------- 子選單（原 .footer__subnav） ---------- */
+.bc-sf__subnav {
+    margin-top: 1.1rem;
+}
+
+.bc-sf__subnav-item {
+    position: relative;
+    display: block;
+    width: fit-content;
+    width: -moz-fit-content;
+    margin-left: -1rem;
+    padding-left: 1rem;
+    overflow: hidden;
+    font-size: .68rem;
+    line-height: 1.18;
+    color: var(--bc-text-muted, rgba(255, 255, 255, .5));
+    text-decoration: none;
+    transition: color .25s var(--bc-sf-ease);
+}
+
+.bc-sf__subnav-item + .bc-sf__subnav-item {
+    margin-top: .24rem;
+}
+
+.bc-sf__subnav-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - .19rem);
+    width: .38rem;
+    height: .38rem;
+    border-radius: 50%;
+    background: var(--bc-gold, #c49b63);
+    opacity: 0;
+    transition: opacity .1s linear;
+}
+
+.bc-sf__subnav-item:hover {
+    color: var(--bc-text, rgba(255, 255, 255, .9));
+}
+
+.bc-sf__subnav-item:hover::before {
+    opacity: 1;
+    transition-duration: 0s;
+}
+
+/* ---------- 底列：版權＋社群＋回頂端 ---------- */
+.bc-sf__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bc-sf__copyright {
+    font-family: "Noto Serif TC", Georgia, serif;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.45;
+    color: var(--bc-text-muted, rgba(255, 255, 255, .5));
+}
+
+.bc-sf__actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.bc-sf__sns {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.bc-sf__sns-link {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .88);
+    color: #0e0e0e;
+    font-size: .85rem;
+    text-decoration: none;
+    transition: background .25s var(--bc-sf-ease), transform .25s var(--bc-sf-ease);
+}
+
+.bc-sf__sns-link:hover {
+    background: var(--bc-gold, #c49b63);
+    color: #0e0e0e;
+    transform: translateY(-2px);
+}
+
+.bc-sf__backtop {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .88);
+    color: #0e0e0e;
+    font-size: .68rem;
+    text-decoration: none;
+    transition: background .25s var(--bc-sf-ease);
+}
+
+.bc-sf__backtop:hover {
+    background: var(--bc-gold, #c49b63);
+}
+
+@keyframes bc-sf-arrow {
+    0% {
+        transform: translateY(35%);
+    }
+
+    75%,
+    100% {
+        transform: translateY(-25%);
+    }
+}
+
+.bc-sf__backtop:hover .icon {
+    animation: bc-sf-arrow .9s var(--bc-sf-ease) infinite;
+}
+
+/* ---------- ≥768px：原站桌面尺寸（1440 寬實測值換算 16px rem） ---------- */
+@media (min-width: 768px) {
+    .bc-sf {
+        --bc-sf-pad: 1.875rem;
+        min-height: 120rem;
+    }
+
+    .bc-sf__stage {
+        min-height: 40rem;
+    }
+
+    .bc-sf__photos {
+        left: calc(50% - 8.6rem);
+        top: calc(50% - 8.6rem);
+        width: 17.2rem;
+        height: 17.2rem;
+    }
+
+    .bc-sf__photos-frame {
+        transform: translateY(calc((-200% - 1rem) * (1 - var(--bc-sf-p))));
+    }
+
+    .bc-sf__photos-frame + .bc-sf__photos-frame {
+        margin-top: 1rem;
+    }
+
+    .bc-sf__tagline {
+        width: 15rem;
+        top: calc(var(--bc-sf-pad) + 5.6rem);
+    }
+
+    .bc-sf__tagline-text {
+        font-size: .95rem;
+        letter-spacing: .05em;
+        line-height: 2.1;
+    }
+
+    .bc-sf__main {
+        margin-bottom: 3.6rem;
+    }
+
+    .bc-sf__nav {
+        gap: .6rem;
+    }
+
+    .bc-sf__pill {
+        min-height: 1.6rem;
+        padding: .24rem .8rem;
+        font-size: .72rem;
+    }
+
+    .bc-sf__pill--lg {
+        min-width: 7rem;
+        min-height: 2.45rem;
+        padding: .5rem 1.2rem;
+        font-size: .9rem;
+    }
+
+    .bc-sf__pill--lg .icon {
+        font-size: 1.05rem;
+    }
+
+    .bc-sf__pill--register {
+        display: inline-flex;
+    }
+
+    .bc-sf__subnav {
+        margin-top: 1.4rem;
+    }
+
+    .bc-sf__subnav-item {
+        font-size: .7rem;
+    }
+
+    .bc-sf__subnav-item + .bc-sf__subnav-item {
+        margin-top: .3rem;
+    }
+
+    .bc-sf__copyright {
+        font-size: .7rem;
+    }
+
+    .bc-sf__sns-link {
+        width: 2.06rem;
+        height: 2.06rem;
+        font-size: .95rem;
+    }
+
+    .bc-sf__backtop {
+        width: 2.2rem;
+        height: 2.06rem;
+        font-size: .7rem;
+    }
+}
+
+/* ---------- 減少動態：不 pin、不位移，資訊列回到一般流 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .bc-sf {
+        height: auto;
+        min-height: 0;
+    }
+
+    .bc-sf__stage {
+        position: relative;
+    }
+
+    .bc-sf__bg-frame,
+    .bc-sf__photos-frame,
+    .bc-sf__bg-frame > img,
+    .bc-sf__photos-frame > img {
+        transform: none;
+    }
+
+    .bc-sf__info {
+        position: static;
+        padding-top: 2.5rem;
+    }
+
+    .bc-sf__main {
+        margin-bottom: 2rem;
+    }
+
+    .bc-sf__roll > span,
+    .bc-sf__backtop:hover .icon {
+        animation: none;
+        transition: none;
+    }
+}
+

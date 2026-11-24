@@ -159,3 +159,11 @@ yarn-error.log*
 
 # Playwright MCP 截圖／快照輸出（本機驗證用，不入版控）
 .playwright-mcp/
+
+# 本機驗證截圖目錄／參考素材暫存（2026-11-24 盤點：_shot 為歷次 CDP 截圖、
+# tmp_gt 為外部站台 CSS/HTML 參考副本，皆非頁面資產）
+/_shot/
+/tmp_gt/
+# 底線結尾的暫存變體（頁面實際用同名無底線檔；僅本機留著比對尺寸）
+/static/images/photoarea/pa-3__.webp
+/static/media/hero_06_.webm
