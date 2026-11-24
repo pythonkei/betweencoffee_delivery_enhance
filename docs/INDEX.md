@@ -10,8 +10,8 @@
 | `.clinerules/project-core.md` | 專案核心規則（**已自動注入**） | 8.5K |
 | `docs/uiux-full-reference.md` | UI/UX 完整參考（設計流程、四角色分析、審查清單、SVG 範例）→ 只在做新 UI 元件時讀 | 34K |
 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` | 系統現況、DB 現況、部署版本 | 5.4K |
-| `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 4.5K |
-| `task_progress.md` | 當前任務進度（只留現況；歷史已封存） | 10.4K |
+| `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 10.2K |
+| `task_progress.md` | 當前任務進度（只留現況；歷史已封存） | 10.7K |
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV 實作細節（尺寸變數、地雷、`.mv-stage` 格位、驗證方式）→ 改這塊前必讀 | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 背景照片視差（`.bc-photoarea`；兩層 scrub、圖層/isolation、遠端素材換法、驗收清單）→ 改這塊前必讀 | 6K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
@@ -49,7 +49,7 @@
 | `docs/archive/task_progress_20261120_coffee_title_lineup.md` | `/coffee_menu/` 首屏標題定版（隱藏直排 `( Line Up )`／小標 `[Line up]: Featured`／banner 620／`__pin` 上內距／商品列表上緣 734；11-22 文案再改 `{ Line up : } Featured`、「插畫固定 0.86em ＋ `--bc-ct-fs` 33vw」單一比例尺）（2026-11-21 從 `task_progress.md` 移出） | 改 `bc-coffee-title.css` 首屏版面時比對舊值 |
 | `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge}.md` | 11-22 三則：品牌舞台時鐘冒號閃爍／字輪模組更名 `.bc-coffee-ring`＋字級上距／中心 hover 圓形徽章 （2026-11-22 從 `task_progress.md` 移出） | 改 `bc-brand-stage`／`bc-coffee-ring` 時比對舊值 |
 | `docs/archive/task_progress_20261122_price_who_spacing_scaleref.md` | 11-22 四則：`/coffee_menu/` 價格字級／首頁 who 區 SVG 改品牌金／產品卡間距＋小標花括號／首屏單一比例尺（2026-11-22 從 `task_progress.md` 移出） | 改 `bc-components`／`bc-who`／`bc-coffee-title` 時比對舊值 |
-| `docs/archive/task_progress_20261123_blob_reveal.md` | `/about/` 膠囊揭幕（`bc-blob-reveal`）完整記錄：結構／時序／三筆 commit／三次上線 smoke 實測（2026-11-23 移出） | 改該模組幾何／時序時比對 |
+| `docs/archive/task_progress_20261123_{blob_reveal,visual_regression_345,theme2_colors}.md` | 11-23：膠囊揭幕（結構／時序／commit／上線 smoke）＋視覺回歸 #3–#5 複驗＋yama／who SVG 改第二主題色＋`Hmmm...` 字級 | 改該模組幾何／時序／配色時比對 |
 
 | `docs/archive/task_progress_20261105_sticky_mv_details.md` | about 首屏 sticky 影片＋產品照輪播的完整細節（sticky 機制／輪播參數／踩雷） | 改 `bc-sticky-mv` 前先讀 |
 | `docs/archive/task_progress_20261105_weather_navbar.md` | navbar 天氣模組手機／平板位移的根因與舊值對照 | 再動 `bc-weather.css` 時比對 |

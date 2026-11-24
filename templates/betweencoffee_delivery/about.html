@@ -99,6 +99,15 @@
              為膠囊照（hs-4 由同一張原始 JPG 轉出，原始檔依規則不入版控）
      - 斷點沿用原站 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。 -->
 <link rel="stylesheet" href="{% static 'css/bc-blob-reveal.css' %}?v=20261122c">
+<!-- 2026-11-23（使用者指示）：seiwaceramics.com/ja 首頁 .index__hero 的
+     「遮罩開窗 ＋ 三層視差 ＋ 7s 換圖」整組移植 → 位置＝`.bc-search` 正下方
+     （`.bc-home-service` 之上）。
+     - markup：partials/bc_mask_hero.html（class 全部改為 .bc-mh__*）
+     - 樣式：本行；腳本：extra_scripts 的 bc-mask-hero.js（原生 JS，無 GSAP）
+     - 遮罩：images/mask-hero/bmh-mask-{1,2,3}.svg（自製，非原站素材）
+     - 素材：images/who_01.jpg、who_02.jpg（每張 slide 的底圖與三層同檔）
+     原站用 GSAP ScrollTrigger pin；此處改 position:sticky（見檔頭對照）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261123b">
 {% endblock %}
 
 
@@ -392,6 +401,17 @@
         </div>
     </a>
 </aside>
+
+<!-- 2026-11-23（使用者指示）：移植 seiwaceramics.com/ja 首頁 .index__hero
+     「同一張照片切成多個窗口（SVG 遮罩）＋ 三層不同速度視差 ＋ 7s 換圖」
+     → 位置＝`.bc-search` 正下方、`.bc-home-service` 之上。
+     - 高度：PC = clamp(100svh, 112.5vw, 1800px)（原站 112.5vw）；手機 = 100svh
+     - sticky（原站 GSAP pin）生效前提：祖先不得有 overflow/transform，
+       本頁 `.bc-page-content` 只有 position:relative ✓
+     - 靜止時窗內外是同一張照片（幾乎無縫），捲動時三層才分離；
+       每 7s 以 data-position 切換 slide，窗口塊狀滑移換圖
+     樣式 bc-mask-hero.css、腳本 bc-mask-hero.js（皆本頁 extra_css／extra_scripts）。 -->
+{% include 'betweencoffee_delivery/partials/bc_mask_hero.html' %}
 
 <!-- 2026-11-09（使用者指示）：咖啡豆製程捲動模組（.bc-home-service）自 index.html 移入，
      位置＝`.bc-search` 正下方、`.bc-product-real` 之前（原首頁 [2b-2]）。
@@ -1666,6 +1686,11 @@
      捲動／輪播腳本（原生 JS，無 Alpine／GSAP；不需 defer，自身用 rAF +
      getBoundingClientRect，且放最後可確保 DOM 已就位）。 -->
 <script src="{% static 'js/bc-blob-reveal.js' %}?v=20261122b"></script>
+<!-- 2026-11-23（使用者指示）：seiwaceramics.com/ja .index__hero 移植的
+     視差／換圖腳本（原生 JS，無 GSAP；不需 defer，自身用 rAF +
+     getBoundingClientRect，且放最後可確保 DOM 已就位）。
+     只寫 --bmh-p 一個變數，pin 交給 CSS position:sticky。 -->
+<script src="{% static 'js/bc-mask-hero.js' %}?v=20261123b"></script>
 {% endblock %}
 
 {% block bcc_footer %}

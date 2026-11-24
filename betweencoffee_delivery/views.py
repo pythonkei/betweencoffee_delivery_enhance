@@ -17,8 +17,12 @@ a = aardvark, b = baboon, c = cat
 import os
 import random
 
+import requests
+from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.core.cache import cache
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 
 # betweencoffee_delivery/views.py
 from django.shortcuts import get_object_or_404, render
@@ -32,6 +36,9 @@ from eshop.models import BeanItem, CoffeeItem
 # /about/ 首屏產品列（page-top__mv__product）要排除的咖啡 id。
 # 2026-11-04（使用者指示）：可在此增減；只影響首屏輪播，不影響下方 SERIES 滑桿／字輪。
 MV_EXCLUDE_IDS = {7}  # #7 Nice Step
+
+# Facebook Graph API 版本（頭像 URL 與代理共用；v3.0 已過舊，2026-11-23 升為 v22.0）
+FB_GRAPH_VERSION = "v22.0"
 
 # /about/ 首屏背景影片（.sticky-bg__bg）多層輪播設定。
 # 2026-11-06（使用者指示）：改成「可載入多支影片、依序輪播」→ 機制移植
@@ -370,8 +377,86 @@ def _get_last_order_link(user):
     return ""
 
 
+def _facebook_app_credentials():
+    """回傳 Facebook 的 (client_id, client_secret)；未設定時回傳 ("", "")。
+
+    `SOCIALACCOUNT_PROVIDERS` 是 settings.py 的惰性加載物件
+    （LazySocialAccountProviders，支援 .get()），只在執行期讀環境變數。
+    """
+    try:
+        providers = getattr(settings, "SOCIALACCOUNT_PROVIDERS", {}) or {}
+        app = (providers.get("facebook") or {}).get("APP") or {}
+        return app.get("client_id") or "", app.get("secret") or ""
+    except Exception:
+        return "", ""
+
+
+def _avatar_response(payload, content_type):
+    """頭像代理的統一回應（瀏覽器／CDN 快取一天）。"""
+    response = HttpResponse(payload, content_type=content_type)
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
+def facebook_avatar(request, uid):
+    """Facebook 頭像代理（2026-11-23）。
+
+    背景（bug）：`_get_user_avatar()` 原本把「使用者」的 Facebook access token 直接
+    寫進頭像 URL。token 有效期約 60 天，一旦過期 Graph 直接回 HTTP 400 JSON
+    （實測 fb_kei 的 token 於 2026-11-20 到期）⇒ 全站 nav 的 .bc-attract-profile
+    圓鈕變成破圖。附帶問題：使用者 token 也會出現在每一頁 HTML 原始碼中。
+
+    改法：改用「App access token」（client_id|client_secret，不會過期）由後端抓
+    /{uid}/picture 再回傳，前端只看到本站 URL（secret 不外露）。圖片放 Django
+    cache 24 小時（Render free 無 Redis ⇒ 預設 LocMemCache），回應另帶
+    Cache-Control 讓瀏覽器也快取一天。
+    """
+    if not uid or not uid.isdigit():
+        raise Http404("invalid facebook uid")
+
+    cache_key = f"fb_avatar_{uid}"
+    cached = cache.get(cache_key)
+    if cached:
+        return _avatar_response(*cached)
+
+    # 只代理站上真的存在的 Facebook 帳號（uid 為 App 範圍 ID，仍避免任意列舉）
+    try:
+        from allauth.socialaccount.models import SocialAccount
+
+        if not SocialAccount.objects.filter(provider="facebook", uid=uid).exists():
+            raise Http404("unknown facebook account")
+    except Http404:
+        raise
+    except Exception:
+        pass
+
+    base = f"https://graph.facebook.com/{FB_GRAPH_VERSION}/{uid}/picture?type=large"
+    app_id, app_secret = _facebook_app_credentials()
+    urls = []
+    if app_id and app_secret:
+        urls.append(f"{base}&access_token={app_id}|{app_secret}")
+    # 後備：不帶 token 的公開頭像（Facebook 一律回一張有效圖片，不會是 400）
+    urls.append(base)
+
+    for url in urls:
+        try:
+            upstream = requests.get(url, timeout=(4, 10))
+        except requests.RequestException:
+            continue
+        content_type = upstream.headers.get("Content-Type", "")
+        if upstream.status_code == 200 and content_type.startswith("image/"):
+            cache.set(cache_key, (upstream.content, content_type), 60 * 60 * 24)
+            return _avatar_response(upstream.content, content_type)
+
+    raise Http404("facebook avatar unavailable")
+
+
 def _get_user_avatar(user):
-    """優先取社交頭像（Facebook/Google），否則用 Profile 頭像"""
+    """優先取社交頭像（Facebook/Google），否則用 Profile 頭像
+
+    2026-11-23：Facebook 分支改走本站代理（見 facebook_avatar），不再把使用者
+    access token 寫進 HTML；token 過期時也就不會再出現 400 破圖。
+    """
     try:
         for account in user.socialaccount_set.all():
             extra = account.extra_data or {}
@@ -391,26 +476,17 @@ def _get_user_avatar(user):
                     if url:
                         return url
 
-            # Facebook：extra_data 無 picture 時用 Graph API 標準頭像 URL
-            # 需附帶 access token，否則 Facebook 只回傳預設/模糊頭像
+            # Facebook：extra_data 沒有 picture 時走本站頭像代理
+            # （App access token 抓圖，不依賴會過期的使用者 token）
             if account.provider == "facebook":
                 uid = extra.get("id") or account.uid
                 if uid:
-                    token = (
-                        account.socialtoken_set.first()
-                        if hasattr(account, "socialtoken_set")
-                        else None
-                    )
-                    token_str = token.token if token else ""
-                    if token_str:
-                        return (
-                            "https://graph.facebook.com/v3.0/"
-                            f"{uid}/picture?type=square&height=96&width=96"
-                            f"&access_token={token_str}"
-                        )
+                    app_id, app_secret = _facebook_app_credentials()
+                    if app_id and app_secret:
+                        return reverse("facebook_avatar", kwargs={"uid": uid})
                     return (
-                        "https://graph.facebook.com/v3.0/"
-                        f"{uid}/picture?type=square&height=96&width=96"
+                        f"https://graph.facebook.com/{FB_GRAPH_VERSION}/{uid}/picture"
+                        "?type=square&height=96&width=96"
                     )
     except Exception:
         pass

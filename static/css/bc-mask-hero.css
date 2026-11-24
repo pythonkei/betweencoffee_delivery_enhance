@@ -1,0 +1,369 @@
+/* ============================================================
+   bc-mask-hero.css — about 頁「窗口拼貼」主視覺（.bc-mh）
+   2026-11-23 建立（使用者指示：移植 seiwaceramics.com/ja 首頁 .index__hero
+   的「遮罩開窗 ＋ 多層位移」效果；位置＝about.html `.bc-search` 正下方）
+   ------------------------------------------------------------
+   原站實測（Chrome DevTools，1440×900）：
+     .index__hero            高度 1620px＝112.5vw
+       .index__hero__visual  絕對填滿整段（海報本體）
+         .slide-1／.slide-2  兩張，data-position 0/1 切換，opacity 0.9s 交叉
+           > img             底圖（無遮罩；同一張照片在 slide 內重複 4 次）
+           .layer-1／2／3    mask-image 三張 SVG，圖片遠大於視框
+                             ⇒ 遮罩只負責「開窗」，窗外看到的就是底圖
+     .index__hero__meta      100vh，GSAP ScrollTrigger pin
+     捲動：layer-1/2/3 的 img translateY＝-45.5rem／-36.45rem／-18.2rem
+           × progress（0→0.404 @ scrollY 700），meta 同步下移
+     換圖：每 7s 切 data-position；進場層由下往上（12.5rem→0）、
+           離場層往上離場（0→-12.5rem），2.5s cubic-bezier(.7,.1,0,1)
+   ------------------------------------------------------------
+   本檔做法（刻意不引入 GSAP）：
+     · pin       → .bc-mh__meta{position:sticky;top:0;height:100svh}
+                   （注意：overflow:hidden 只能放在 .bc-mh__visual，
+                     放 .bc-mh 會讓 sticky 失效）
+     · progress  → JS 寫 --bmh-p（0~1），位移用 calc()，只做合成層動畫
+     · 遮罩      → 自製 static/images/mask-hero/bmh-mask-{1,2,3}.svg，
+                   mask-size:100% 100% ⇒ 任何視框比例都貼邊、不被裁切
+     · 對位      → 底圖與三層共用同一個 box（top:-20%;height:140%）
+                   與同一個 object-fit/position ⇒ 靜止時無縫；
+                   一律歸零、不做靜態錯位 ⇒ 靜止時窗內外無縫，捲動時才顯形
+     · 素材      → images/who_01.jpg／who_02.jpg，每張 slide 的底圖與
+                   三層都用同一張（與原站手法一致）
+   ------------------------------------------------------------
+   class 對照：.bc-mh＝.index__hero｜__visual／__slide-1/2／__layer-1/2/3／
+   __meta／__tagline／__mark（原 __sclogo）／__scroll（原 pillbutton--down）
+   ============================================================ */
+
+.bc-mh {
+    --bmh-p: 0;             /* 捲動進度 0~1（由 JS 寫入） */
+    --bmh-pad: 1.25rem;     /* 四角留白 */
+    --bmh-ease: cubic-bezier(.7, .1, 0, 1);
+    position: relative;
+    z-index: 1;
+    height: 100vh;          /* 舊瀏覽器 fallback */
+    height: 100svh;         /* 手機：一屏，sticky 無位移 */
+    min-height: 34rem;
+    background: var(--bc-bg, #0e0e0e);
+    color: var(--bc-text, rgba(255, 255, 255, .9));
+    isolation: isolate;
+}
+
+@media (min-width: 768px) {
+    .bc-mh {
+        --bmh-pad: 1.875rem;
+        height: 100vh;
+        /* 原站 112.5vw；上限 1800px 避免超寬螢幕海報過長 */
+        height: clamp(100svh, 112.5vw, 1800px);
+    }
+}
+
+/* ---------------- 海報層 ---------------- */
+.bc-mh__visual {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;       /* 位移的頭尾裁切（不可上移到 .bc-mh） */
+    background: #171617;
+    pointer-events: none;
+}
+
+.bc-mh__slide {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity .9s linear;
+}
+
+.bc-mh[data-position="0"] .bc-mh__slide-1,
+.bc-mh[data-position="1"] .bc-mh__slide-2 {
+    z-index: 2;
+    opacity: 1;
+}
+
+/* 底圖與三層共用同一個 box → 靜止時完全對齊（窗外＝底圖，像一張完整照片） */
+.bc-mh__base,
+.bc-mh__layer-img {
+    position: absolute;
+    top: -20%;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 140%;
+    object-fit: cover;
+    object-position: center;
+    will-change: transform;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.bc-mh__base {
+    transform: translate3d(0, calc(var(--bmh-p) * -2%), 0);
+}
+
+.bc-mh__layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+}
+
+.bc-mh__layer-1 {
+    -webkit-mask-image: url("../images/mask-hero/bmh-mask-1.svg");
+    mask-image: url("../images/mask-hero/bmh-mask-1.svg");
+}
+
+.bc-mh__layer-2 {
+    -webkit-mask-image: url("../images/mask-hero/bmh-mask-2.svg");
+    mask-image: url("../images/mask-hero/bmh-mask-2.svg");
+}
+
+.bc-mh__layer-3 {
+    -webkit-mask-image: url("../images/mask-hero/bmh-mask-3.svg");
+    mask-image: url("../images/mask-hero/bmh-mask-3.svg");
+}
+
+/* 視差：位移量以圖片自身高度為單位（box 140% 高、top -20% ⇒ 上下各 20% 餘裕，
+   最大 10% ≈ 227px，永遠不會露出邊緣）
+   p=0 時底圖與三層全部歸零 ⇒ 窗外（底圖）與窗內（層）完全對齊，
+   看起來就是「一張完整照片」；只有捲動時窗口才顯形。 */
+.bc-mh__layer-1 .bc-mh__layer-img {
+    transform: translate3d(0, calc(var(--bmh-p) * -10%), 0);
+}
+
+.bc-mh__layer-2 .bc-mh__layer-img {
+    transform: translate3d(0, calc(var(--bmh-p) * -7.5%), 0);
+}
+
+.bc-mh__layer-3 .bc-mh__layer-img {
+    transform: translate3d(0, calc(var(--bmh-p) * -5%), 0);
+}
+
+/* ---------------- 換圖動畫 ---------------- */
+/* 用 translate 屬性（與視差的 transform 各自獨立，互不覆蓋） */
+@keyframes bmh-layer-in-1 { from { translate: 0 6%; } to { translate: 0 0; } }
+@keyframes bmh-layer-in-2 { from { translate: 0 4.5%; } to { translate: 0 0; } }
+@keyframes bmh-layer-in-3 { from { translate: 0 3%; } to { translate: 0 0; } }
+@keyframes bmh-layer-out-1 { from { translate: 0 0; } to { translate: 0 -6%; } }
+@keyframes bmh-layer-out-2 { from { translate: 0 0; } to { translate: 0 -4.5%; } }
+@keyframes bmh-layer-out-3 { from { translate: 0 0; } to { translate: 0 -3%; } }
+
+/* animation-name 走繼承的變數（層設定 → img 取用） */
+.bc-mh__layer-1 { --bmh-in: bmh-layer-in-1; --bmh-out: bmh-layer-out-1; --bmh-delay: 0s; }
+.bc-mh__layer-2 { --bmh-in: bmh-layer-in-2; --bmh-out: bmh-layer-out-2; --bmh-delay: .08s; }
+.bc-mh__layer-3 { --bmh-in: bmh-layer-in-3; --bmh-out: bmh-layer-out-3; --bmh-delay: .16s; }
+
+.bc-mh__slide .bc-mh__layer-img {
+    animation-duration: 2.5s;
+    animation-delay: var(--bmh-delay, 0s);
+    animation-timing-function: var(--bmh-ease);
+    animation-fill-mode: both;
+}
+
+/* 進場：作用中的那一張由下往上 */
+.bc-mh[data-position="0"] .bc-mh__slide-1 .bc-mh__layer-img,
+.bc-mh[data-position="1"] .bc-mh__slide-2 .bc-mh__layer-img {
+    animation-name: var(--bmh-in);
+}
+
+/* 離場：另一張往上離場（同時 .bc-mh__slide 以 0.9s 淡出） */
+.bc-mh[data-position="1"] .bc-mh__slide-1 .bc-mh__layer-img,
+.bc-mh[data-position="0"] .bc-mh__slide-2 .bc-mh__layer-img {
+    animation-name: var(--bmh-out);
+}
+
+/* ---------------- 圖說層（sticky 1 屏＝原站 GSAP pin） ---------------- */
+.bc-mh__meta {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 100vh;          /* fallback */
+    height: 100svh;
+    pointer-events: none;   /* 只有按鈕可點 */
+}
+
+.bc-mh__eyebrow,
+.bc-mh__mark,
+.bc-mh__tagline,
+.bc-mh__scroll {
+    position: absolute;
+}
+
+.bc-mh__eyebrow {
+    top: var(--bmh-pad);
+    left: var(--bmh-pad);
+    margin: 0;
+    font-size: .68rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .62);
+}
+
+.bc-mh__mark {
+    top: var(--bmh-pad);
+    right: var(--bmh-pad);
+    writing-mode: vertical-rl;
+    font-family: "Noto Serif TC", serif;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .42em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .75);
+}
+
+.bc-mh__mark span {
+    display: block;
+}
+
+/* ≥768px：右側是站方固定 UI（Order 膠囊＋購物袋，距右緣約 5.3rem）→ 直書 mark 往左讓開 */
+@media (min-width: 768px) {
+    .bc-mh__mark {
+        right: calc(var(--bmh-pad) + 4.5rem);
+    }
+}
+
+.bc-mh__tagline {
+    left: var(--bmh-pad);
+    bottom: var(--bmh-pad);
+    margin: 0;
+    max-width: 20em;
+    font-family: "Noto Serif TC", serif;
+    font-size: clamp(1.55rem, 3.1vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .95);
+    text-shadow: 0 2px 28px rgba(0, 0, 0, .55);
+}
+
+.bc-mh__tag {
+    display: block;
+    overflow: hidden;
+}
+
+.bc-mh__tag > span {
+    display: block;
+}
+
+/* ---------------- 進場（JS 掛 .is-armed → .is-in；JS 失效時文字仍可見） ---------------- */
+.bc-mh.is-armed .bc-mh__tag > span {
+    transform: translateY(115%);
+    transition: transform .95s cubic-bezier(.22, 1, .36, 1);
+}
+
+.bc-mh.is-armed.is-in .bc-mh__tag > span {
+    transform: translateY(0);
+}
+
+.bc-mh.is-armed.is-in .bc-mh__tag:nth-child(1) > span { transition-delay: .1s; }
+.bc-mh.is-armed.is-in .bc-mh__tag:nth-child(2) > span { transition-delay: .16s; }
+.bc-mh.is-armed.is-in .bc-mh__tag:nth-child(3) > span { transition-delay: .24s; }
+.bc-mh.is-armed.is-in .bc-mh__tag:nth-child(4) > span { transition-delay: .32s; }
+
+.bc-mh.is-armed .bc-mh__eyebrow,
+.bc-mh.is-armed .bc-mh__mark,
+.bc-mh.is-armed .bc-mh__scroll {
+    opacity: 0;
+    translate: 0 10px;
+    transition: opacity .8s ease, translate .8s cubic-bezier(.22, 1, .36, 1);
+}
+
+.bc-mh.is-armed.is-in .bc-mh__eyebrow,
+.bc-mh.is-armed.is-in .bc-mh__mark,
+.bc-mh.is-armed.is-in .bc-mh__scroll {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.bc-mh.is-armed.is-in .bc-mh__mark { transition-delay: .1s; }
+.bc-mh.is-armed.is-in .bc-mh__scroll { transition-delay: .25s; }
+
+/* ---------------- 右下 pill 按鈕（沿用 .bc-btn / .bc-btn-secondary） ---------------- */
+.bc-mh__scroll {
+    right: var(--bmh-pad);
+    bottom: var(--bmh-pad);
+    gap: .55rem;
+    padding: .72rem 1.15rem;
+    border-radius: 999px;
+    background: rgba(14, 14, 14, .3);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    pointer-events: auto;
+}
+
+.bc-mh__scroll:hover {
+    background: rgba(14, 14, 14, .45);
+    transform: translateY(-1px);
+}
+
+.bc-mh__scroll i {
+    font-size: .9rem;
+    letter-spacing: 0;
+    transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+}
+
+.bc-mh__scroll:hover i {
+    transform: translateY(2px);
+}
+
+.bc-mh__scroll:focus-visible {
+    outline: 2px solid var(--bc-gold, #c49b63);
+    outline-offset: 3px;
+}
+
+/* ---------------- 響應式 ---------------- */
+@media (max-width: 767.98px) {
+    .bc-mh__mark {
+        display: none;
+    }
+
+    .bc-mh__tagline {
+        font-size: clamp(1.5rem, 7vw, 2rem);
+        line-height: 1.2;
+    }
+
+    .bc-mh__scroll {
+        padding: .6rem .95rem;
+        font-size: .62rem;
+        letter-spacing: .24em;
+    }
+}
+
+/* ---------------- 減少動態 ---------------- */
+@media (prefers-reduced-motion: reduce) {
+    .bc-mh *,
+    .bc-mh *::before,
+    .bc-mh *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .bc-mh__base,
+    .bc-mh__layer-img {
+        transform: none !important;
+        translate: none !important;
+    }
+
+    .bc-mh.is-armed .bc-mh__tag > span {
+        transform: none;
+    }
+
+    .bc-mh.is-armed .bc-mh__eyebrow,
+    .bc-mh.is-armed .bc-mh__mark,
+    .bc-mh.is-armed .bc-mh__scroll {
+        opacity: 1;
+        translate: none;
+    }
+}

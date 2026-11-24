@@ -133,15 +133,19 @@
   /* 2026-11-18（使用者指示「'Hmmm...' 將字體變更為 logo 字體 and 文字縮小」）：
      字體改為 **Mogra**（＝左上角 logo／.bc-lineup-page__title 同一支，
      由 base.html 的 Google Fonts 載入）。Mogra 只有單一字重 400 ⇒ font-weight 500→400。
-     字級再縮一階：--gt-fs-scale 0.8 → 0.68（理由見下）。 */
+     字級再縮一階：--gt-fs-scale 0.8 → 0.68（理由見下）。
+     2026-11-23（使用者指示「bc-gtmv__line 文字 'Hmmm...' 縮小」）：0.68 → **0.60**
+     （@1440 由約 98.6px → 87px，再縮約 12%；照片欄仍由 293:380 決定高度 ⇒
+      模組總高與照片位置不變，只縮字）。 */
   font-family: "Mogra", "Akzidenz Grotesk Pro", Arial, sans-serif;
   /* 原站 _text-ja-heading-mxl（@1440 = 145px）× --gt-fs-scale
      · 2026-11-16 第五批（使用者指示「文字縮小」）：0.8 ⇒ @1440 = 116px
      · 2026-11-18 換 Mogra 後再縮：0.68 ⇒ @1440 ≈ 98.6px
+     · 2026-11-23 再縮：0.60 ⇒ @1440 = 87px
        （Mogra 字寬約為 Akzidenz 的 1.10 倍、capHeight 0.703em，同字級看起來
         更大一號，故同步下修以維持「文字比照片欄窄」的版面關係）
      要再調整只改這一個變數，其餘 em 值（裁切、位移、對齊補正）自動等比跟上。 */
-  --gt-fs-scale: 0.68;
+  --gt-fs-scale: 0.60;
   font-size: calc(var(--gt-fs-scale) * clamp(1.25rem, 10.0694444vw, 24.1666667rem));
   font-weight: 400;
   line-height: 94%;

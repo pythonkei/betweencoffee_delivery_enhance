@@ -1,0 +1,96 @@
+{% comment %}
+   ============================================================
+   bc_mask_hero.html — about 頁「窗口拼貼」主視覺模組（.bc-mh）
+   2026-11-23 建立（使用者指示：移植 https://seiwaceramics.com/ja 首頁
+                      .index__hero 的遮罩開窗＋多層位移效果）
+   ------------------------------------------------------------------
+   掛載位置：about.html（`/about/`）「SALON/STORE SEARCH 大區塊
+             （aside.bc-search）」正下方、bc_home_service 之前。
+             見 about.html 內容區註解。
+   樣式：static/css/bc-mask-hero.css（?v=20261123b）
+   腳本：static/js/bc-mask-hero.js（原生 JS，無 GSAP／Alpine／three.js）
+   素材：
+     · 照片  static/images/who_01.jpg（外帶窗口）、who_02.jpg（產地採收），
+             每張 slide 的底圖與三層遮罩都用「同一張」（與原站一致：
+             原站 fv_img_1 在 slide-1 內出現四次、slide-2 為 fv_img_2）
+     · 遮罩  static/images/mask-hero/bmh-mask-{1,2,3}.svg（自製，非原站素材；
+             1440×1620 網格：欄寬 252／列高 288／溝 30）
+   ------------------------------------------------------------------
+   結構對照（左 = 本檔 class，右 = 原站）：
+     .bc-mh                  .index__hero
+     .bc-mh__meta            .index__hero__meta（100vh，原站 GSAP pin）
+     .bc-mh__tagline         .index__hero__tagline（左下四行字）
+     .bc-mh__mark            .index__hero__sclogo（右上直書 logo）
+     .bc-mh__scroll          .index__hero__button.pillbutton--down
+     .bc-mh__visual          .index__hero__visual（整段海報）
+     .bc-mh__slide-1/2       .index__hero__visual__slide.slide-1/2
+     .bc-mh__layer-1/2/3     .index__hero__visual__slide__layer.layer-1/2/3
+   ------------------------------------------------------------------
+   注意：
+     · data-position="0" 寫在 markup：JS 未執行時仍固定顯示第一張，
+       不會出現兩張圖疊在一起。
+     · 海報層（.bc-mh__visual）與圖說層（.bc-mh__meta）順序照原站
+       相反：heading 先出現對讀屏較友善，靠 z-index 疊放。
+     · 圖片 alt 留空：照片是純裝飾，語意由 .bc-mh__tagline 承擔。
+   ============================================================
+{% endcomment %}
+{% load static %}
+<section class="bc-mh" data-bc-mh data-position="0" aria-label="Between Coffee 品牌主視覺">
+
+    {# ---- 圖說層：sticky 1 屏（原站 GSAP pin 的等價寫法） ---- #}
+    <div class="bc-mh__meta">
+        <p class="bc-mh__eyebrow">About Between Coffee</p>
+
+        <h2 class="bc-mh__tagline">
+            <span class="bc-mh__tag"><span>Between</span></span>
+            <span class="bc-mh__tag"><span>Coffee</span></span>
+            <span class="bc-mh__tag"><span>Brew the</span></span>
+            <span class="bc-mh__tag"><span>Moment</span></span>
+        </h2>
+
+        <div class="bc-mh__mark" aria-hidden="true"><span>Between Coffee</span></div>
+
+        <button type="button" class="bc-btn bc-btn-secondary bc-mh__scroll"
+                data-bmh-scroll aria-label="繼續往下瀏覽">
+            <span class="bc-mh__scroll-label">Scroll</span>
+            <i class="icon-arrow-down" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    {# ---- 海報層：兩張 slide ×（底圖 + 3 層遮罩） ---- #}
+    <div class="bc-mh__visual" aria-hidden="true">
+        <div class="bc-mh__slide bc-mh__slide-1">
+            <img class="bc-mh__base" src="{% static 'images/who_01.jpg' %}"
+                 alt="" loading="lazy" decoding="async">
+            <div class="bc-mh__layer bc-mh__layer-1">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_01.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="bc-mh__layer bc-mh__layer-2">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_01.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="bc-mh__layer bc-mh__layer-3">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_01.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+        </div>
+
+        <div class="bc-mh__slide bc-mh__slide-2">
+            <img class="bc-mh__base" src="{% static 'images/who_02.jpg' %}"
+                 alt="" loading="lazy" decoding="async">
+            <div class="bc-mh__layer bc-mh__layer-1">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="bc-mh__layer bc-mh__layer-2">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="bc-mh__layer bc-mh__layer-3">
+                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                     alt="" loading="lazy" decoding="async">
+            </div>
+        </div>
+    </div>
+</section>

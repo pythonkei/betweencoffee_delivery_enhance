@@ -148,7 +148,14 @@
                 <!-- 2026-09-06：登入後狀態替換內部圖示為 Facebook/Google 用戶頭像（user_avatar，邏輯同 bc-welcome-avatar）；
                      未登入/無頭像維持 person 圖示 -->
                 {% if user_avatar %}
-                <img src="{{ user_avatar }}" class="bc-attract-profile__avatar" alt="avatar">
+                <!-- 2026-11-23：頭像載入失敗（圖源 4xx／離線）→ 退回 person 圖示。
+                     用內嵌 onerror 而非 defer JS：圖片在解析階段就開始下載，
+                     defer 腳本可能晚一步，漏接已經觸發過的 error 事件。
+                     隱藏 img 後同時把圓鈕外框補回來（CSS 的 :has(頭像) 會取消外框）。 -->
+                <img src="{{ user_avatar }}" class="bc-attract-profile__avatar" alt="avatar"
+                     referrerpolicy="no-referrer"
+                     onerror="this.style.display='none';this.parentNode.style.border='1px solid #999';this.nextElementSibling.style.display='';">
+                <span class="icon icon-person c-icon" aria-hidden="true" style="display:none"></span>
                 {% else %}
                 <!-- 2026-10-19（首頁效能 P0）：material-icons person → icomoon icon-person -->
                 <span class="icon icon-person c-icon" aria-hidden="true"></span>

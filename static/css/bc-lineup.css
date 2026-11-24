@@ -50,6 +50,47 @@
        （@375 由 7.5px → 22.5px、@768 以上由 15.4px → 36px）；
        橫向排列（≥64rem）的 --gap 加 12px 下限（1024px 時原本只有 5.7px，
        iPad 橫向兩卡幾乎貼在一起）。卡片尺寸、clip 圖、label 皆未動。
+     · 2026-11-23（使用者指示）：takeaway_cup.png「放大 80%」並由標題右側移入
+       .bc-lineup-page__bg（卡片背景框）右下角，只露杯子上緣 40%（下方 60%
+       裁掉）→ 新增 .bc-lineup-page__bg-cup（高度變數 --bg-cup-h：
+       mobile 85.42、pc 148.06 spacing）；BEANS 的標題插畫 search_img03.png 不動。
+       連帶把 __bg 的 hover 淡入／縮放從容器搬到 __bg-video，杯子才不會跟著消失。
+     · 2026-11-23 同項追加「再放大 80%」＋「露出左側 70%」：--bg-cup-h ×1.8
+       ⇒ mobile 153.756、pc 266.508 spacing；橫向以 right 負 0.3×杯寬
+       （＝0.229412 × 杯高）把保留的左 70% 貼齊卡片右緣，
+       clip-path 改為 inset(0 30% 60% 0)。變數宣告從 __bg 上移到
+       .bc-lineup__link（卡片），底部標籤才能用同一條公式預留杯子寬度
+       （.bc-lineup__link--cup .bc-lineup-page__label 的 padding-right）。
+     · 2026-11-23 使用者指示「將 Bean card 內的 search_img03.png 採用 takeaway_cup.png
+       相同顯示及裁切方式」⇒ 兩張卡共用同一條 .bc-lineup-page__bg-cup（素材同為
+       351×459、長寬比相同 ⇒ 位置係數通用）；BEANS 卡的標題插畫標記
+       .bc-lineup-page__title-img 退場，規則已移除（只留歷史註解）。
+     · 2026-11-23 第六項指示「search_img03.png 並再次放大 15%，露出上緣 55%，
+       露出左側 85%」⇒ 把尺寸／露出比例抽成變數（--bg-cup-h、
+       --bg-cup-visible-x/y），BEANS 卡以 .bc-lineup__link--bean 覆寫，
+       COFFEE 卡的數值完全不變；底部標籤 padding-right 改吃
+       x × 351/459 ⇒ 兩卡各自預留正確寬度。
+     · 2026-11-23 第七項指示「search_img03.png 縮小 8%，露出上緣 50%，
+       露出左側 80%」⇒ 只改 .bc-lineup__link--bean 的三個變數
+       （高度 ×0.92、x 0.8、y 0.5）；共用公式與 COFFEE 皆不動。
+     · 2026-11-23 第九項指示（文案／標籤排版）：① BEANS 文案「用五感烘焙出具立體感
+       咖啡豆」→「用五感烘焙具立體感咖啡豆」（模板，12 字）；② `.bc-lineup-page__label`
+       的 icon↔文字間距縮小（gap 8 → 4 spacing；pc 12 → 6 ⇒ 實際距離 24px → 12px，
+       DOM 是 icon→spacer→文字所以 gap 算兩次）；③ 未 hover 的卡片
+       （`.is-hover-inactive`）說明文字縮小 16 → 14 spacing。
+     · 2026-11-23 第十項指示：③ 更正為「兩張卡的說明文字都維持 **1 行、不換行**」
+       （第九項的 `max-width: 4.2em` 3 行規則已移除，改 `white-space: nowrap`）；
+       1/3 寬的未 hover 卡片放不進完整插畫預留 ⇒ 該狀態預留只取 60%
+       （`--label-reserve` × 0.6）；④ `takeaway_cup.png`／`search_img03.png`
+       各縮小 5%（`--bg-cup-h` × 0.95，露出比例不變）。
+     · 2026-11-23 第十一項指示：`search_img03.png` 再縮小 10% ⇒ 只改
+       `.bc-lineup__link--bean` 的 `--bg-cup-h`（216.35622 → 194.720598；
+       ≥64rem 375.01407 → 337.512663），露出比例 x 0.8／y 0.5 與 COFFEE 卡不動。
+     · 2026-11-23 第十二項指示：`takeaway_cup.png` 縮小 5%（204.49548 → 194.270706；
+       ≥64rem 354.45564 → 336.732858，露出比例不動）；`search_img03.png` 放大 3%
+       （194.720598 → 200.562216；≥64rem 337.512663 → 347.638043）且「露出上緣 60%、
+       露出左側 85%」⇒ 只改 `.bc-lineup__link--bean` 的 x 0.8 → 0.85、y 0.5 → 0.6；
+       共用公式（right/bottom 負值、clip-path、`--label-reserve`）自動跟著變。
      · 標題結尾原本另加裝飾 APNG（2026-10-24 使用者指示，非常駐原站元素）：
        來源 static/images/ani_{coffee,bean}_apng.png，離線縮成 176×176 的
        static/images/recommended-pages/title-*-ani.png。
@@ -128,6 +169,39 @@
   /* z-index:-1 的背景圖層需相對於卡片堆疊，避免跑到祖先背景之下 */
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
+  /* 右下角插畫（2026-11-23）：把「尺寸」與「露出多少」都寫成變數，宣告在卡片
+     （__bg-cup 與底部標籤的共同祖先）上，讓兩者共用同一組公式：
+       --bg-cup-h         插畫顯示高度（寬度 auto ⇒ 依原圖 351:459 等比）
+       --bg-cup-visible-x 橫向露出比例（＝左側留多少；右側被裁）
+       --bg-cup-visible-y 縱向露出比例（＝上緣留多少；下方被裁）
+     · COFFEE（takeaway_cup.png）：×1.8 → ×1.8 → ×1.4 ⇒ 215.2584 spacing
+       （≥64rem 373.1112），露出上緣 45%／左側 70%。
+     · BEANS（search_img03.png）：在上述基準上再放大 15% 後，2026-11-23 第七項指示
+       「縮小 8%」⇒ ×1.15 → ×0.92；露出上緣 50%／左側 80%。
+       由 .bc-lineup__link--bean 覆寫（227.74339／≥64rem 394.75165）。
+     · 2026-11-23 第十項指示「search_img03.png 與 takeaway_cup.png 縮小 5%」：
+       兩張素材高度各 × 0.95（＝215.2584 → 204.49548、227.74339 → 216.35622；
+       ≥64rem 373.1112 → 354.45564、394.75165 → 375.01407）。露出比例不變，
+       寬度依原圖 351:459 等比跟著縮，標籤的插畫預留寬度（--label-reserve）
+       也是吃 --bg-cup-h 算的 ⇒ 自動同步。
+     · 2026-11-23 第十二項：COFFEE 再 × 0.95 ⇒ **194.270706** spacing
+       （≥64rem 336.732858），露出上緣 45%／左側 70% 不變。 */
+  --bg-cup-h: calc(var(--spacing) * 194.270706);
+  --bg-cup-visible-x: 0.7;
+  --bg-cup-visible-y: 0.45;
+}
+
+/* BEANS 卡的右下角插畫（2026-11-23 第七項指示：「search_img03.png 縮小 8%，
+   露出上緣 50%，露出左側 80%」＋第十項「再縮小 5%」＋第十一項「再縮小 10%」
+   ＋第十二項「放大 3%，露出上緣 60%，露出左側 85%」）。
+   只覆寫變數，位置／裁切公式仍是共用的那一條；≥64rem 的高度基準在下方 @media
+   內另外覆寫（避免被媒體查詢裡的卡片規則蓋掉）。
+   高度推導：第六項 247.54716 × 0.92 ＝ 227.74339 × 0.95 ＝ 216.35622
+   × 0.9 ＝ 194.720598 × 1.03 ＝ **200.562216** spacing。 */
+.bc-lineup__link--bean {
+  --bg-cup-h: calc(var(--spacing) * 200.562216);
+  --bg-cup-visible-x: 0.85;
+  --bg-cup-visible-y: 0.6;
 }
 
 /* ---------- 背景圖（hover 才淡入） ---------- */
@@ -135,6 +209,14 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* 2026-11-23（使用者指示，杯子入 __bg）：淡入／縮放**由容器移到 __bg-video**。
+     原本寫在這裡的 opacity:0 / transform:scale(1.2) 會連子元素一起作用 ⇒
+     杯子平常會跟著消失、hover 還會跟著放大，故只讓影片做動畫，
+     同樣的 hover 視覺（影片淡入＋慢速 zoom→1）完全保留，
+     ::after 黑色遮罩本來就有自己的 opacity 動畫，不受影響。 */
+}
+
+.bc-lineup-page__bg-video {
   opacity: 0;
   transform: scale(1.2);
   transition: opacity 0.5s var(--lineup-ease-2), transform 0.8s ease-in-out;
@@ -172,7 +254,7 @@
   object-fit: contain;
 }
 
-.bc-lineup__link.is-hover-active .bc-lineup-page__bg {
+.bc-lineup__link.is-hover-active .bc-lineup-page__bg-video {
   opacity: 1;
   transform: scale(1);
   transition: opacity 0.5s ease-in-out, transform 2s var(--lineup-ease-1);
@@ -224,32 +306,14 @@
    .bc-lineup-page__title-text 文字；上面的 flex + gap 對單一子元素等同
    block，保留以便日後再加裝飾元素時直接對齊。 */
 
-/* ---------- 標題右側插畫（2026-11-22 使用者指示） ----------
-   使用者指示：'COFFEE' 文字右側加 static/images/takeaway_cup.png、
-               'BEANS' 文字右側加 static/images/search_img03.png。
-   · markup：插畫放在 .bc-lineup-page__title（flex + gap 0.22em）內、
-     .bc-lineup-page__title-text 之後 ⇒ 自動接在文字右側，並隨該 <p> 的
-     hover inactive scale(.666) 一起縮放（與純文字標題行為一致）。
-   · 素材：兩張同為 351×459、RGBA 透明底＋黑墨線（四角 alpha=0，無白底方塊）。
-     卡片是深色（#0e0e0e 系底圖），黑墨線會看不見，故用 filter: invert(1)
-     反相成「白線稿」，與中央 clip 的白線稿、白色虛線邊框同一視覺語言
-     （不另產素材檔，維持原檔單一來源）。
-   · 高度寫 em（手機 1.404em／pc 1.217em，見下方 ≥64rem 覆寫）跟著標題字級等比：
-     手機 26px→約 36.5px、pc 52px→約 63.3px（2026-11-22 兩次指示：先「放大 30%」、
-     再「再放大 20%」⇒ 0.9em／0.78em × 1.3 × 1.2）；
-     寬度 auto（依原圖 351:459 ⇒ pc 約 48px 寬）。
-   · 水平對齊（同日第三項指示）：基準仍是 .bc-lineup-page__title 的 align-items: center，
-     再用 translateY 把「插畫實際墨線中心」對到「文字墨線中心」——原圖 351×459 上下留白
-     不對稱（杯身墨線自 3.3% 起、豆子自 7.4% 起），單靠 flex 置中會偏低 2~5px；
-     取四個斷點八筆量測的平均值 ⇒ translateY(-0.144em)（殘差 ≤1px；換字型／字級要重量）。
-   · alt=""（純裝飾）、loading="lazy"，不進 a11y 名稱。 */
-.bc-lineup-page__title-img {
-  flex-shrink: 0;
-  width: auto;
-  height: 1.404em;
-  filter: invert(1);
-  transform: translateY(-0.144em);
-}
+/* ---------- 標題右側插畫（2026-11-22 使用者指示；**2026-11-23 已廢止**） ----------
+   歷史：2026-11-22 依指示在 'COFFEE'／'BEANS' 文字右側各加一張 351×459 透明底
+   黑線稿（takeaway_cup.png／search_img03.png，class .bc-lineup-page__title-img，
+   filter: invert(1) 轉白、高度隨標題字級等比並以負 block margin 防撐高）。
+   2026-11-23 兩張圖先後被要求「移到卡片框右下角並裁切」，改由
+   .bc-lineup-page__bg-cup（見下方）呈現；BEANS 卡在第五項指示後也搬走
+   ⇒ .bc-lineup-page__title-img 已無任何使用者，規則（含 ≥64rem 的高度覆寫）
+   一併移除，避免死碼。 */
 
 /* ---------- 中央 clip 圖 ---------- */
 .bc-lineup-page__clip {
@@ -267,6 +331,61 @@
   transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
+/* ---------- 卡片右下角的插畫（2026-11-23 使用者指示） ----------
+   素材：COFFEE ＝ takeaway_cup.png、BEANS ＝ search_img03.png（皆 351×459 透明底黑線稿）。
+   指示歷程：「將 takeaway_cup.png 移至 bc-lineup-page__bg 容器框（不是膠囊），
+             貼右下角，只露出杯子上緣 40%，下方 60% 被裁」
+           →「並再次放大 80%，採用相同方式裁切顯示，露出杯子上緣 40%，
+              露出左側 70%」
+           →「並再次放大 40%，露出杯子上緣 45%」（橫向仍露左側 70%）
+           →「將 Bean card 內的 search_img03.png 採用 takeaway_cup.png 相同顯示
+              及裁切方式」⇒ 兩卡共用本規則（尺寸／位置係數相同，素材同尺寸）
+           →「search_img03.png 並再次放大 15%，露出上緣 55%，露出左側 85%」
+           →「search_img03.png 縮小 8%，露出上緣 50%，露出左側 80%」（BEANS 現值）。
+   · 尺寸：以「放大前標題插畫」為基準 ×1.8 → ×1.8 → ×1.4 ——
+     mobile 1.8252em × 26 spacing ＝ 47.455 ⇒ 85.42 ⇒ 153.756 ⇒
+     **215.2584 spacing**；pc 1.58184em × 52 spacing ＝ 82.256 ⇒ 148.06 ⇒
+     266.508 ⇒ **373.1112 spacing**（＝1440px 時 373.1 高、約 285.3 寬）。
+     寫在父層 .bc-lineup__link 的 --bg-cup-h（≥64rem 覆寫）；
+     寬度 auto ⇒ 依原圖 351:459 等比。
+     不用 em：此處 font-size 是卡片繼承值，與標題字級無關。
+   · 位置：__bg 是 inset:0（＝整張卡的 padding box）⇒ right/bottom 0 就是
+     「卡片框右下角」；卡片 overflow:hidden，超出框的部分自動裁掉。
+   · 垂直：負 bottom（＝(露出比例 − 1) × 插畫高）把「只留下的上緣」推回與卡片底邊
+     齊平 ⇒ 可見帶高 = 露出比例 × 插畫高（COFFEE pc 0.45 × 336.73＝151.5px；
+     BEANS pc 0.60 × 347.64＝208.6px）。變數 --bg-cup-visible-y 預設 0.45。
+   · 橫向：同理把「只留下的左側」推回與卡片右緣齊平 ⇒ right 負（1 − 露出比例） × 插畫寬；
+     插畫寬 = 插畫高 × 351/459 ＝ 0.764706 × 高 ⇒ COFFEE (1−0.7)×0.764706＝
+     **0.229412**；BEANS (1−0.85)×0.764706＝0.114706（由同一條公式自動算出）。
+   · 裁切：clip-path: inset(0 (1−x)% (1−y)% 0) —— COFFEE ＝ inset(0 30% 55% 0)、
+     BEANS ＝ inset(0 15% 40% 0)（右／下被裁掉的部分同時落在卡片框外，
+     由 overflow:hidden 再兜一層，兩者結果一致）。
+   · z-index: 1：蓋過 __bg::after 的 40% 黑遮罩（hover 時影片變暗、插畫線稿仍清楚）；
+     整層 __bg 仍是 z-index:-1 ⇒ 插畫在標題／膠囊／底部標籤之下，不搶文字。
+   · filter: invert(1)：素材是黑墨線＋透明底，與中央 APNG 白線稿同一視覺語言
+     （不另產素材；兩張素材同為黑線稿 ⇒ 同一條 filter 即可）。
+   · alt=""（純裝飾）、loading="lazy"，__bg 本身 aria-hidden ⇒ 不進 a11y 名稱。 */
+/* 選擇器帶父層：上面的 `.bc-lineup-page__bg img`（0,1,1）會把寬高設成 100%、
+   本規則需要更高特異度才吃得到（單一 class 只有 0,1,0）。 */
+.bc-lineup-page__bg .bc-lineup-page__bg-cup {
+  position: absolute;
+  /* −(1 − x) × 插畫寬：把「左側 x」那條貼到卡片右緣（右 1−x 落到框外） */
+  right: calc(
+    var(--bg-cup-h) * (var(--bg-cup-visible-x) - 1) * 0.764706
+  );
+  /* (y − 1) × 插畫高：把「上緣 y」那條帶貼到卡片底邊（下方 1−y 落到框外） */
+  bottom: calc(var(--bg-cup-h) * (var(--bg-cup-visible-y) - 1));
+  z-index: 1;
+  width: auto;
+  height: var(--bg-cup-h);
+  /* 只保留上緣 y、左側 x（其餘裁掉；COFFEE 45%／70%、BEANS 60%／85%） */
+  clip-path: inset(
+    0 calc((1 - var(--bg-cup-visible-x)) * 100%)
+      calc((1 - var(--bg-cup-visible-y)) * 100%) 0
+  );
+  filter: invert(1);
+}
+
 .bc-lineup__link.is-hover-active .bc-lineup-page__clip {
   clip-path: inset(0 0 0 0 round 16.3708% / 50%);
 }
@@ -275,7 +394,10 @@
 .bc-lineup-page__label {
   display: flex;
   align-items: center;
-  gap: calc(var(--spacing) * 8);
+  /* 2026-11-23（使用者指示）：「icon 與文字之間的間距縮小」8 → 4（pc 12 → 6）。
+     ⚠ DOM 是 icon → spacer → 文字，`gap` 會在「icon↔spacer」與「spacer↔文字」
+     各算一次 ⇒ 實際 icon 到文字的距離 = 2 × gap（pc @1440 由 24px → 12px）。 */
+  gap: calc(var(--spacing) * 4);
   width: 100%;
   margin: 0;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -347,12 +469,8 @@
     transition: transform 0.6s var(--lineup-ease-1), color 0.5s var(--lineup-ease-2);
   }
 
-  /* 標題右側插畫（2026-11-22）：pc 比手機小一點（1.404em → 1.2168em），
-     避免在 52px 標題旁過於搶眼；寬度仍依原圖比例 auto。
-     （原 0.78em ⇒ 指示「放大 30%」× 1.3 = 1.014em ⇒ 再「放大 20%」× 1.2 = 1.2168em。） */
-  .bc-lineup-page__title-img {
-    height: 1.2168em;
-  }
+  /* 標題右側插畫（2026-11-22／11-23）的 ≥64rem 高度覆寫已於 2026-11-23
+     第五項指示後移除（BEANS 卡也改用 .bc-lineup-page__bg-cup，該 class 已無人使用）。 */
 
   .bc-lineup__link.is-hover-inactive .bc-lineup-page__title {
     transform: scale(0.666);
@@ -363,13 +481,71 @@
     height: calc(var(--spacing) * 166);
   }
 
+  /* 右下角插畫：pc 為 1.58184em × 52 spacing ＝ 82.256，×1.8 ⇒ 148.06，
+     ×1.8 ⇒ 266.508，再 ×1.4 ⇒ 373.1112，2026-11-23 第十項再 ×0.95
+     ⇒ 354.45564，第十二項再 ×0.95 ⇒ **336.732858** spacing
+     （＝1440px 時 336.7 高、約 257.6 寬） */
+  .bc-lineup__link {
+    --bg-cup-h: calc(var(--spacing) * 336.732858);
+  }
+
+  /* BEANS 卡（第六項「放大 15%」→ 第七項「縮小 8%」→ 第十項「再縮小 5%」
+     → 第十一項「再縮小 10%」→ 第十二項「放大 3%」）：
+     373.1112 × 1.15 ＝ 429.07788，× 0.92 ＝ 394.75165，× 0.95 ＝ 375.01407，
+     × 0.9 ＝ 337.512663，× 1.03 ＝ **347.638043** spacing
+     （＝1440px 時 347.6 高、約 265.9 寬；露出上緣 60% ⇒ 帶高 208.6）。
+     必須寫在上面那條之後，同特異度靠順序覆寫。 */
+  .bc-lineup__link--bean {
+    --bg-cup-h: calc(var(--spacing) * 347.638043);
+  }
+
+  /* 有右下角插畫的卡片（COFFEE 杯子／BEANS 豆子，兩卡都掛 --cup）：
+     hover 時標籤會往右滑，預留插畫可見寬度（露出比例 x × 351/459 × 高度）
+     ＋ 12 spacing 視覺間隔，避免文字壓到白線稿。
+     COFFEE x = 0.7 ⇒ 0.535294；BEANS x = 0.85 ⇒ 0.65（自動跟著 --bg-cup-h 縮放）。
+     2026-11-23 第十項：抽成 --label-reserve，讓「未 hover 的卡片」可以只取 60%。 */
+  .bc-lineup__link--cup {
+    --label-reserve: calc(
+      var(--bg-cup-h) * var(--bg-cup-visible-x) * 0.764706 + var(--spacing) * 12
+    );
+  }
+
+  .bc-lineup__link--cup .bc-lineup-page__label {
+    padding-right: var(--label-reserve);
+  }
+
   .bc-lineup-page__label {
-    gap: calc(var(--spacing) * 12);
+    /* 2026-11-23（使用者指示）：icon↔文字間距縮小 12 → 6（實際距離 24px → 12px，
+       見基礎區塊的 gap 註解）。縮小後 1/3 寬的卡片（＝另一張卡被 hover）才有
+       足夠的行內寬度讓「擁抱餘韻悠長的咖啡」維持 1 行。 */
+    gap: calc(var(--spacing) * 6);
     font-size: calc(var(--spacing) * 16);
   }
 
   .bc-lineup-page__label-icon {
     width: calc(var(--spacing) * 9);
+  }
+
+  /* 2026-11-23（使用者指示）：被 hover 的另一張卡（is-hover-inactive）說明文字
+     16 → 14 spacing，且**兩張卡都必須維持 1 行、不可換行**（第十項指示更正第九項
+     的「3 行」寫法）。1/3 寬的卡片裡 12 字（BEANS）放不進完整插畫預留
+     （第十二項後 1440 只剩 105.2px、1024 只剩 82.9px，文字會溢出 66.2px／38.7px），
+     所以在這個狀態把預留縮成 60%：1440 可用 200.4px／文字 171.4px、
+     1024 可用 150.6px／文字 121.6px，仍留 29px 餘裕。
+     白線稿不會被壓到：第十二項插畫放大後實測「文字右緣 → 實際墨線」為
+     1440 11px／1280 9.2px／1024 6.3px（bbox 左緣本身有 15/351 的透明留白，
+     bbox 看似 0 相交其實沒有壓線）。
+     文字 `white-space: nowrap` 雙重保險；hover 中的卡片（is-hover-active）
+     與平常（idle，兩卡各 1 行）字級仍是 16，完全沒動。 */
+  .bc-lineup__link.is-hover-inactive .bc-lineup-page__label {
+    font-size: calc(var(--spacing) * 14);
+    padding-right: calc(var(--label-reserve, 0px) * 0.6);
+  }
+
+  .bc-lineup__link.is-hover-inactive
+    .bc-lineup-page__label
+    > span:last-child {
+    white-space: nowrap;
   }
 
   .bc-lineup-page__label-spacer {

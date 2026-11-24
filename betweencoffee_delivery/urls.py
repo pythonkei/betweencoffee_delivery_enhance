@@ -37,6 +37,7 @@ from .views import (
     CoffeeMenuSearch,
     Index,
     LandingNew,
+    facebook_avatar,
 )
 
 
@@ -47,6 +48,8 @@ def health_check(request):
 
 urlpatterns = [
     path("health/", health_check, name="health_check"),
+    # 2026-11-23：Facebook 頭像代理（後端用 App access token 抓圖，避免使用者 token 過期破圖）
+    path("avatar/facebook/<str:uid>/", facebook_avatar, name="facebook_avatar"),
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),
     path("", Index.as_view(), name="index"),  # find own app html file
