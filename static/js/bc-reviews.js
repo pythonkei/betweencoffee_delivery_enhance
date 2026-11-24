@@ -28,7 +28,7 @@
    ------------------------------------------------------------------
    同日把內文放大約 10%（bc-reviews.css：桌機 15→16.5px，768/480 斷點同步），
    文字變寬 → scrollWidth 改變。但 tween 的 half/duration 只在啟動時量一次，
-   因此 webfont（Noto Serif TC）晚載入、或視窗跨 768/480px 重排後，
+   因此 webfont（Noto Sans TC）晚載入、或視窗跨 768/480px 重排後，
    舊 half 會與實際寬度不符 → 接縫又會錯位。
    → 抽出 start()（kill 舊 tween 後依現況重量，並用 progress 保留播放進度），
      在 document.fonts.ready 與 resize（debounce 150ms）後對所有已初始化的
@@ -101,7 +101,7 @@
       start(inner);
     });
 
-    // 字型晚載入（Noto Serif TC）會改變文字寬度 → 重新量測循環距離
+    // 字型晚載入（Noto Sans TC）會改變文字寬度 → 重新量測循環距離
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refreshAll);
     }
