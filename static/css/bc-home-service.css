@@ -20,7 +20,7 @@
      mt-110→110 / pc:mt-212→212；pt-8/16；w-208→208 / pc:w-320→320；
      top-[max(68px,50%-162px)]；pc:top-142 pc:right-142；gap-40；pb-24；
      標籤字 24→64px、內縮 --x 25→51px、icon 9→19px
-   品牌映射：字型改用品牌字（Noto Serif TC 標題 / Noto Sans TC 內文）、
+   品牌映射：字型改用品牌字（Noto Sans TC，標題與內文同一套）、
              色票全用 --bc-*；bgCover 的 linear-gradient(#00000080) 改純色 rgba(0,0,0,.5)。
    斷點：模組沿用原站的 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。
    ============================================================ */
@@ -58,7 +58,7 @@
     font-weight: 600;
 }
 .bc-hs__heading-en {
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 2rem; /* 32px */
     line-height: 1.2;
     letter-spacing: 0.01em;
@@ -235,7 +235,7 @@
     flex-direction: column;
     gap: 8px;
     margin: 0;
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 1.5rem; /* 24px → pc 64px */
     line-height: 1.2;
     font-weight: 600;

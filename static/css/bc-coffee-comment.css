@@ -92,7 +92,7 @@
   position: absolute;
   display: inline-block;
   font-weight: 600;
-  font-family: "Noto Sans TC", "Noto Serif TC", sans-serif;
+  font-family: "Noto Sans TC", sans-serif;
 }
 /* ---- 氣泡位置：6 個落點（2026-09-15）-----------------------------------
    每顆氣泡在 Admin 選一個落點（模板輸出 data-pos）：
@@ -348,7 +348,7 @@
   color: #111;
   font-size: var(--bc-cb-fs);
   line-height: 1.8;
-  font-family: "Noto Sans TC", "Noto Serif TC", sans-serif;
+  font-family: "Noto Sans TC", sans-serif;
   text-orientation: upright;
   white-space: nowrap;
 }

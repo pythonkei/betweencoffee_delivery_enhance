@@ -118,7 +118,8 @@
 <div class="bc-attract-nav">
     <div class="bc-attract-buy">
         <div class="c-attract">
-            <a href="{% url 'coffee_menu' %}" class="bc-attract-buy__link c-attract__layer">
+            <a href="{% url 'coffee_menu' %}" class="bc-attract-buy__link c-attract__layer"
+               data-bc-menu-open aria-controls="bc-fullmenu" aria-expanded="false">
                 <!-- 2026-09-18：內部圖示改用 Material Icons（base.html 已載入，不新增圖示集）。
                      目前為 coffee（3 號：咖啡杯，有杯盤）。
                      以下 10 個候選皆已實測存在於 Material Icons 字型（字形寬 24px、不會退回文字），
@@ -137,7 +138,12 @@
                      換圖示＝只改下面那一行的文字。 -->
                 <!-- 2026-10-19（首頁效能 P0）：material-icons coffee → icomoon icon-coffee -->
                 <span class="icon icon-coffee c-icon" aria-hidden="true"></span>
-                <span lang="en">ORDER</span>
+                <!-- 2026-11-24（使用者指示）：ORDER → MENU，改為全站「全頁選單」覆蓋層的開關
+                     （原站 gekkan-nakazakicho 的漢堡鈕）。開選單時文字換成 CLOSE，
+                     提示「再按一次就是關閉」；交替規則在 css/bc-fullmenu.css（不新增樣式體系）。
+                     JS 失效時 href 仍指向咖啡選單頁（後備導覽）。 -->
+                <span lang="en" class="bc-attract-buy__label">MENU</span>
+                <span lang="en" class="bc-attract-buy__label bc-attract-buy__label--close" aria-hidden="true">CLOSE</span>
             </a>
         </div>
     </div>

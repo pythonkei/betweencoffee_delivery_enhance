@@ -157,14 +157,14 @@
   /* 2026-08-10：取代 SALON_SEARCH SVG 字樣，改用 branding Deco 文字（Between Say 風格） */
 }
 .bc-search-ttl-label {
-  font-family: 'Mogra', cursive;
+  font-family: 'Mogra', 'Noto Sans TC', cursive;
   font-size: 2.2rem;
   letter-spacing: -1px;
   line-height: 1;
   color: var(--bc-gold);
 }
 .bc-search-ttl-message {
-  font-family: 'Playfair', 'Noto Serif TC', serif;
+  font-family: 'Playfair', 'Noto Sans TC', serif;
   font-size: 3.4rem;
   letter-spacing: -2px;
   line-height: 1.05;

@@ -23,7 +23,7 @@
    [品牌映射]
      原站 --White #e9e6e4        → var(--bc-text)
      原站 --en_go "Ysabeau SC"   → var(--bc-font-trade-gothic)（static/css/bc-fonts.css）
-     原站 .lead (MFW-Koburina)   → Noto Serif TC（品牌標題字）
+     原站 .lead (MFW-Koburina)   → Noto Sans TC（品牌標題字）
      原站 .p-button              → .bc-btn.bc-btn-secondary（bc-components.css）
      原站背景壓暗 #3e3e3e × multiply × var(--value-op)[JS 漸變]
         → 固定 rgba(0,0,0,.7) 黑色覆蓋層（2026-11-06 使用者指定 70%；
@@ -185,7 +185,7 @@
 
 #bc-sticky-mv .lead {
     margin: 0;
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: clamp(1.15rem, 1.9vw, 1.6rem);
     font-weight: 400;
     line-height: 1.7;
@@ -455,7 +455,7 @@
 
 #bc-sticky-mv .mv-stage .h1 {
     margin: 0;
-    font-family: "Akzidenz Grotesk Pro", Arial, sans-serif;
+    font-family: "Akzidenz Grotesk Pro", "Noto Sans TC", Arial, sans-serif;
     font-size: calc(90vw / 14.4);
     font-weight: 500;
     line-height: 88%;
@@ -477,7 +477,7 @@
 
 #bc-sticky-mv .mv-stage .p1 {
     margin: 0;
-    font-family: "Akzidenz Grotesk Pro", Arial, sans-serif;
+    font-family: "Akzidenz Grotesk Pro", "Noto Sans TC", Arial, sans-serif;
     font-size: calc(14vw / 14.4);
     font-weight: 500;
     line-height: 107.143%;

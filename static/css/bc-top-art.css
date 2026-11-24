@@ -142,7 +142,7 @@
 
 .bc-top-art .top_art_item_name {
   /* 原站 din-2014（300）→ 本站以 Inter（已於 index.html 載入）代替 */
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
   font-weight: 300;
   font-size: 0.97vw;
   color: #fff;

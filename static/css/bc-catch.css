@@ -28,7 +28,7 @@
 
    與原站的刻意差異：
      1. 原站每行是 4 張事前描好邊的日文 SVG（字體是設計師自繪／商業字型），
-        本頁改用即時文字，只用全站已載入的字型（Noto Serif TC ／ Noto Sans TC）
+        本頁改用即時文字，只用全站已載入的字型（Noto Sans TC）
         與品牌色 var(--bc-gold)，不新增字型檔、圖片或第三方資源。
      2. 原站 ≤767px 會關閉輪播（animation:none，只留第一種字體）；本頁全斷點保留
         （輪播就是這個模組的重點），僅在 prefers-reduced-motion 時靜止於第一種字體。
@@ -135,13 +135,15 @@
 }
 
 /* ------------------------------------------------------------------
-   四種字體處理（同一句話、同一個字級，只換 family／weight／字距／顏色）
-   對應原站每行的 4 張 SVG：襯線體／細寬體／描邊體／極粗黑體
+   四種字體處理（同一句話、同一個字級，只換 weight／字距／描邊／顏色）
+   對應原站每行的 4 張 SVG：粗襯線／細寬體／描邊體／極粗黑體
+   （2026-11-24 使用者指示：全站中文統一 Noto Sans TC → 第一種改字重 700 的粗黑體，
+     不再使用襯線體，四種變體改由字重／字距／描邊／顏色區隔）
    ------------------------------------------------------------------ */
 
-/* 1) 品牌金・粗襯線 */
+/* 1) 品牌金・粗黑體（700） */
 .bc-catch__item--serif {
-  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--bc-gold, #c49b63);
@@ -156,9 +158,9 @@
 }
 
 /* 3) 空心描邊（金色細線 + 透明填色）；不支援 -webkit-text-stroke 的瀏覽器
-   退回實心細襯線，不會出現「空白行」 */
+   退回實心細黑體，不會出現「空白行」 */
 .bc-catch__item--outline {
-  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--bc-gold, #c49b63);

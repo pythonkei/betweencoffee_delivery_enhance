@@ -55,7 +55,7 @@
     /* 原站由 html 繼承：font-family BDO Grotesk / font-feature-settings cv02..cv11 /
        -webkit-font-smoothing antialiased；本機 html 為 Noto Sans TC，
        故於模組範圍內補回同一繼承值，確保字型渲染完全一致 */
-    font-family: "BDO Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: "BDO Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 16px;
     line-height: 24px;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -67,7 +67,7 @@
 .hero-description-wrapper .hero-description {
     margin: 0;                     /* 原站 Tailwind preflight；還原 Bootstrap 之 p{margin-bottom:1rem} */
     padding: 0;
-    font-family: "BDO Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: "BDO Grotesk", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 28px;
     font-weight: 400;
     line-height: 115%;

@@ -257,7 +257,7 @@
   width: var(--bc-cd-img-w);
   max-width: 100%;
   text-align: center;
-  font-family: var(--bc-font-akzidenz, "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--bc-font-akzidenz, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif);
   font-size: var(--bc-cd-name-fs);
   font-weight: 500;
   line-height: 1.5;

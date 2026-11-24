@@ -253,7 +253,7 @@
 #bc-brand-stage .weather.-font_en {
   font-weight: 600;
   line-height: 1;
-  font-family: SaansSemiBold, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: SaansSemiBold, "Helvetica Neue", "Noto Sans TC", Helvetica, Arial, sans-serif;
   letter-spacing: -.02em;
 }
 

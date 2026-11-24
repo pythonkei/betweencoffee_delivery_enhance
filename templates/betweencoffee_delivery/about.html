@@ -11,7 +11,7 @@
      → 位置＝.rotate-mau 之後、SERIES 之前
      結構：.sticky-bg__bg（影片 sticky 釘住一屏）＋ .sticky-bg__content（margin-top:-100vh 覆蓋）
      參數：Splide perPage3/gap10vw/padding14vw/autoplay4000/1750ms，斷點 680 → 1 張 -->
-<link rel="stylesheet" href="{% static 'css/bc-sticky-mv.css' %}?v=20261107a" />
+<link rel="stylesheet" href="{% static 'css/bc-sticky-mv.css' %}?v=20261124b" />
 <noscript>
     <!-- 產品列在 CSS 預設 opacity:0，等 bc-sticky-mv.js 定位完成才加 .is-mv-ready 淡入
          （避免 JS 執行前先畫出 translateY(-18%) 的錯誤位置 → 使用者回報的「往下移動」）。
@@ -29,7 +29,7 @@
 <!-- About 頁面 SERIES 滑桿 -->
 <link rel="stylesheet" href="{% static 'css/bc-series.css' %}?v=20261102b" />
 <!-- productFv/US 區塊的 blob 遮罩樣式 -->
-<link rel="stylesheet" href="{% static 'css/blobs.css' %}" />
+<link rel="stylesheet" href="{% static 'css/blobs.css' %}?v=20261124b" />
 <!-- hakujuji csBlock__leader 逐字亮起） -->
 <link rel="stylesheet" href="{% static 'css/bc-top-concept.css' %}?v=20260821ag" />
 <!-- 2026-08-28: ramenclub.jp #utsuwa SVG symbol（c-sec-product-real 標題 i-utsuwa 使用） -->
@@ -50,20 +50,20 @@
 <link rel="stylesheet" href="{% static 'css/bc-row-animation.css' %}?v=20260825a" />
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 整組（markup／CSS／JS）移至首頁
      index.html（位置＝<aside class="bc-lineup"> 正下方）；本頁不再載入其樣式。 -->
-<link rel="stylesheet" href="{% static 'css/bc-bean-product.css' %}?v=20260904d" />
+<link rel="stylesheet" href="{% static 'css/bc-bean-product.css' %}?v=20261124b" />
 <!-- 2026-08-28: special.hakujuji-g.co.jp/waffle/ .reviews 水平跑馬燈整合（黑底適配） -->
-<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261113g" />
+<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261124b" />
 <!-- 2026-10-31（使用者指示）：eightdesign.co.jp 首頁 Concept 區 .PZL1xq_catch 的
      「同一句話 × 4 種字體輪播」動畫（純 CSS keyframes、無 JS）→ 加在 .bc-reviews-section 正下方 -->
-<link rel="stylesheet" href="{% static 'css/bc-catch.css' %}?v=20261031a" />
+<link rel="stylesheet" href="{% static 'css/bc-catch.css' %}?v=20261124b" />
 <!-- 2026-08-31: sake-shirakiku.jp products/vibran 的 product-mv section（載入原站日文字型 + scoped CSS） -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp.css">
 <link rel="stylesheet" href="{% static 'css/bc-sake-mv.css' %}?v=20260914a" />
 <!-- 2026-09-01: fujiya-peko.co.jp/cakebrand #photo_area 鎖定頁面整合（700vh sticky + mask 揭示 + 逐字標語；白底 + #280901 文字適配） -->
-<link rel="stylesheet" href="{% static 'css/bc-fujiya-photo.css' %}?v=20260901k" />
+<link rel="stylesheet" href="{% static 'css/bc-fujiya-photo.css' %}?v=20261124b" />
 <!-- 2026-10-08: loogg.jp「.top_art」sticky 堆疊卡片模組樣式（11 張卡，UI 1:1；
      自 index.html 移入本頁，置於 .bc-fujiya-photo 區塊正下方） -->
-<link rel="stylesheet" href="{% static 'css/bc-top-art.css' %}?v=20261006a">
+<link rel="stylesheet" href="{% static 'css/bc-top-art.css' %}?v=20261124b">
 <!-- florporto 產品模組樣式（自 index 移入；wrapper 封裝 .bc-flor-menu） -->
 <link rel="stylesheet" href="{% static 'css/bc-flor-menu.css' %}?v=20260907h">
 <!-- 2026-10-07: BC 動態模組（移植自 bleibtgleich.dev Webflow footer；全樣式 scoped 於 #bc-brand-stage）
@@ -73,14 +73,14 @@
      → css ?v=20261019a。
      2026-11-10（使用者指示）：class 層 footer* → bc-stage-*（對照見該檔檔頭）
      → css ?v=20261110b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261120b" />
+<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261124b" />
 <!-- 2026-10-12: bkkdw26.greydientlab.com .hero-description-wrapper 模組（含 @font-face 自架
      BDO Grotesk / Geist Mono、Tailwind utility 1:1 scoped 重建 + 768/1024 斷點） -->
-<link rel="stylesheet" href="{% static 'css/bc-hero-description.css' %}?v=20261110a" />
+<link rel="stylesheet" href="{% static 'css/bc-hero-description.css' %}?v=20261124b" />
 <!-- 2026-10-25（使用者指示）：四步咖啡旅程 Rive 圖示列（.bc-steps）自 index.html 移入本頁 -->
 <link rel="stylesheet" href="{% static 'css/bc-steps.css' %}?v=20261023a">
 <!-- 2026-10-25（使用者指示）：SALON/STORE SEARCH 大區塊（.bc-search）自 index.html 移入本頁 -->
-<link rel="stylesheet" href="{% static 'css/bc-search.css' %}?v=20260918a">
+<link rel="stylesheet" href="{% static 'css/bc-search.css' %}?v=20261124b">
 <!-- 2026-11-09（使用者指示）：咖啡豆製程捲動模組（.bc-home-service，移植 union-tec
      homeService）自 index.html 整組移入本頁 → 位置＝`.bc-search` 正下方
      （原首頁位置 [2b-2]：推薦雙卡與 capabilities 之間）。
@@ -88,7 +88,7 @@
      - 樣式：本行；腳本：extra_scripts 的 bc-home-service.js（原生 JS，無 GSAP／Alpine）
      - 素材：static/images/home-service/hs-{1..4}{,-sp,-blur,-clip}.webp
      版號 20261030a → 20261109a：檔頭註解改記「about 頁」，CSS 規則未變。 -->
-<link rel="stylesheet" href="{% static 'css/bc-home-service.css' %}?v=20261109a">
+<link rel="stylesheet" href="{% static 'css/bc-home-service.css' %}?v=20261124b">
 <!-- 2026-11-22（使用者指示）：union-tec.jp 首頁 .homeCompanyOfficeRecruit
      「膠囊 clip-path 收合 ＋ 兩顆巨型膠囊連結 ＋ 膠囊照輪播」整組移植
      → 位置＝`.bc-fujiya-photo` 正上方（boxBottomLine 之後）。
@@ -98,7 +98,7 @@
              為揭幕背景；images/who_01.jpg、who_02.jpg、clarocafe-coffee-6487101_1920.jpg
              為膠囊照（hs-4 由同一張原始 JPG 轉出，原始檔依規則不入版控）
      - 斷點沿用原站 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-blob-reveal.css' %}?v=20261122c">
+<link rel="stylesheet" href="{% static 'css/bc-blob-reveal.css' %}?v=20261124b">
 <!-- 2026-11-23（使用者指示）：seiwaceramics.com/ja 首頁 .index__hero 的
      「遮罩開窗 ＋ 三層視差 ＋ 7s 換圖」整組移植 → 位置＝`.bc-search` 正下方
      （`.bc-home-service` 之上）。
@@ -107,7 +107,7 @@
      - 遮罩：images/mask-hero/bmh-mask-{1,2,3}.svg（自製，非原站素材）
      - 素材：images/who_01.jpg、who_02.jpg（每張 slide 的底圖與三層同檔）
      原站用 GSAP ScrollTrigger pin；此處改 position:sticky（見檔頭對照）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261123b">
+<link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261124b">
 {% endblock %}
 
 
@@ -987,7 +987,7 @@
        CSS keyframes 以 step-end 每 185ms（.74s ÷ 4）硬切換一種字體，行與行相位
        錯開 0.09s / 0.18s，且三行從不同字體起步 → 任一時刻三行必為三種不同字體。
        無 JS、無圖片、無新增字型檔。
-     · 樣式：static/css/bc-catch.css（本頁 extra_css，?v=20261031a）。
+     · 樣式：static/css/bc-catch.css（本頁 extra_css，?v=20261124b）。
      · 文案在這裡改：每行 4 個 span 的文字要相同，class 依序套
        --serif（金粗襯線）→ --light（白細寬字距）→ --outline（金空心）→ --black（白極粗黑），
        四種的順序可自由輪替（本頁刻意讓三行從不同字體起步，畫面才有變化）。

@@ -1,0 +1,76 @@
+{% comment %}
+============================================================
+  betweencoffee_delivery/partials/bc_fullmenu.html
+  全站「全頁 MENU」覆蓋層（2026-11-24 建立）
+  ※ 注意：Django 的 {# #} 不支援跨行，內文可能出現 } 或 #，故一律用 comment 區塊。
+  ------------------------------------------------------------
+  移植來源：https://gekkan-nakazakicho.com/ 的 .design-canvas__modal
+  （Chrome DevTools 實測 1440×900／1024×768／390×844，數值見下方 CSS 檔頭）
+  版面色系依使用者決定改為「C. 混合」：
+    黑面板（#0e0e0e）＋ 中央白色紙框（menu 卡）＋ 白字標籤
+  ------------------------------------------------------------
+  結構：
+    .bc-fm                 固定覆蓋層（z-index 99995，低於 .bc-attract-buy 99999
+                           → 右側 MENU 長條永遠浮在最上面，兼作關閉鈕）
+      .bc-fm__paper        中央白紙框（純裝飾，pointer-events:none）
+      .bc-fm__list         6 個絕對定位標籤（% 定位、部分直書）
+      .bc-fm__close        右上 45×45 圓形關閉鈕
+  ------------------------------------------------------------
+  標籤用 mix-blend-mode: difference：
+    黑底 → 白字、壓到白紙框 → 自動變黑字（白紙上仍可讀），
+    與 .bc-navbar-brand-fixed 同一手法（見 bc-components.css）。
+  ------------------------------------------------------------
+  使用方式：{% include 'betweencoffee_delivery/partials/bc_fullmenu.html' %}
+            （base.html 於 cart/slideout_cart.html 之後 include）
+            開關鈕＝templates/layouts/nav.html 的 .bc-attract-buy__link
+            （標了 data-bc-menu-open）。JS 失效時該鈕仍可回首頁選單（href 後備）。
+============================================================
+{% endcomment %}
+{% load static %}
+<div id="bc-fullmenu" class="bc-fm" role="dialog" aria-modal="true"
+     aria-label="全站選單" aria-hidden="true" tabindex="-1" hidden>
+
+    <!-- 中央白紙框（menu 卡）：內容純裝飾，點擊穿透到 .bc-fm（點空白處可關閉） -->
+    <div class="bc-fm__paper" aria-hidden="true">
+        <span class="bc-fm__mark">&#65371; Between &#65373;</span>
+        <span class="bc-fm__mark-sub" lang="en">Hong Kong &middot; Coffee Stand</span>
+    </div>
+
+    <nav class="bc-fm__list" aria-label="全站導覽">
+        <a class="bc-fm__item bc-fm__item--1" href="{% url 'coffee_menu' %}">
+            <span class="bc-fm__item-zh">咖啡選單</span>
+            <span class="bc-fm__item-en" lang="en">Coffee</span>
+        </a>
+
+        <a class="bc-fm__item bc-fm__item--2 bc-fm__item--vert" href="{% url 'bean_menu' %}">
+            <span class="bc-fm__item-zh">咖啡豆選單</span>
+            <span class="bc-fm__item-en" lang="en">Beans</span>
+        </a>
+
+        <a class="bc-fm__item bc-fm__item--3 bc-fm__item--outline" href="{% url 'about' %}">
+            <span class="bc-fm__item-zh">品牌故事</span>
+            <span class="bc-fm__item-en" lang="en">About</span>
+        </a>
+
+        <a class="bc-fm__item bc-fm__item--4 bc-fm__item--vert" href="{% url 'socialuser:profile' %}">
+            <span class="bc-fm__item-zh">會員中心</span>
+            <span class="bc-fm__item-en" lang="en">Member</span>
+        </a>
+
+        <a class="bc-fm__item bc-fm__item--5" href="{% url 'socialuser:profile-orders' %}">
+            <span class="bc-fm__item-zh">我的訂單</span>
+            <span class="bc-fm__item-en" lang="en">Orders</span>
+        </a>
+
+        <!-- 購物車：href 留 cart:cart_detail 當無 JS 後備；data-bc-cart-open
+             由 bc-slideout-cart.js 攔截成「開抽屜」、本檔 JS 負責先關 menu -->
+        <a class="bc-fm__item bc-fm__item--6" href="{% url 'cart:cart_detail' %}" data-bc-cart-open>
+            <span class="bc-fm__item-zh">購物車</span>
+            <span class="bc-fm__item-en" lang="en">Cart</span>
+        </a>
+    </nav>
+
+    <button type="button" class="bc-fm__close" aria-label="關閉選單">
+        <span class="icon icon-close" aria-hidden="true"></span>
+    </button>
+</div>

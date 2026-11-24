@@ -132,7 +132,7 @@ body {
   left: 37px;
   z-index: 9990;
   display: block;
-  font-family: "Mogra", Arial, sans-serif;
+  font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
   font-size: 48px;   /* 2026-11-11：40 → 46 → 48（+6px 後再 +2px，使用者指示） */
   line-height: 1;
   letter-spacing: -2px;
@@ -428,7 +428,7 @@ body {
 }
 /* 與第二/第三 Slider（.slider-text）一致的子元素字體樣式 */
 .owl-carousel.home-slider .slider-item .slider-first-text .subheading {
-  font-family: "Mogra", cursive;
+  font-family: "Mogra", "Noto Sans TC", cursive;
   font-size: 28px;
   letter-spacing: -2px;
   color: var(--brand-primary);
@@ -4148,7 +4148,7 @@ a.member-nav-item span { overflow: hidden; text-overflow: ellipsis; }
 .bc-marquee {
   overflow: hidden;
   white-space: nowrap;
-  font-family: 'Mogra', cursive;
+  font-family: 'Mogra', 'Noto Sans TC', cursive;
   font-size: 20px;
   color: #fff;
   padding-block: 0.75rem;

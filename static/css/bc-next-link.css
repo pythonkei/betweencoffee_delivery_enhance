@@ -54,7 +54,7 @@
      clamp(0.875rem, 0.8125rem + 0.3vw, 1.0625rem)（約 13.1px＠390／16.8px＠≥1280）；
      字型 Akzidenz Grotesk Pro（--bc-font-akzidenz）、字重 500、字距 .1em。
    品牌化（.clinerules/uiux-core）：黑底 #0e0e0e、白字／金字 --bc-gold、
-   黑色 45% 單色遮罩（不用漸變）、標題 Noto Serif TC、不新增樣式體系。
+   黑色 45% 單色遮罩（不用漸變）、標題 Noto Sans TC、不新增樣式體系。
    素材（2026-11-11 使用者指示：不用影片）：靜態照片
      static/images/bean_menu.jpg（1920×1280），
      <img loading="lazy" decoding="async"> ＋ object-fit: cover。
@@ -163,7 +163,7 @@
 .bc-next-link__label {
   overflow: hidden;
   margin: 0;
-  font-family: var(--bc-font-akzidenz, "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--bc-font-akzidenz, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif);
   font-size: clamp(0.875rem, 0.8125rem + 0.3vw, 1.0625rem);
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -200,7 +200,7 @@
 /* 主標（原站 .-lg） */
 .bc-next-link__title {
   margin: 0;
-  font-family: "Noto Serif TC", "Songti TC", serif;
+  font-family: "Noto Sans TC", sans-serif;
   font-size: clamp(2rem, 1.503rem + 2.12vw, 3.625rem);
   font-weight: 400;
   line-height: 1.15;

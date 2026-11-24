@@ -1217,7 +1217,7 @@ $sp-pad:$sp-pad-num/$design-num-sp*100vw; */
 .articleStyle_08 .inner .content .subheading  { 
   display: block;
   margin-bottom: 0;
-  font-family: "Mogra", cursive;
+  font-family: "Mogra", "Noto Sans TC", cursive;
   font-size: 58px;
   letter-spacing: -4px;
   color: var(--brand-primary);
@@ -1582,7 +1582,7 @@ $sp-pad:$sp-pad-num/$design-num-sp*100vw; */
   .articleStyle_08 .subheading  { 
     display: block;
     margin-bottom: 0;
-    font-family: "Mogra", cursive;
+    font-family: "Mogra", "Noto Sans TC", cursive;
     font-size: 58px;
     letter-spacing: -4px;
     color: var(--brand-primary);
@@ -1612,7 +1612,7 @@ $sp-pad:$sp-pad-num/$design-num-sp*100vw; */
 }
 
 .morphing {
-  font-family: 'Noto Serif TC', serif;
+  font-family: 'Noto Sans TC', sans-serif;
   position: relative;
   font-size: 1.1em;
   color: #fff;

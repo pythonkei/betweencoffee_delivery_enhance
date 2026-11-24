@@ -104,7 +104,7 @@
 .bc-reviews .reviewsBox__text {
   display: block;
   margin: 0;
-  font-family: "Noto Serif JP", "Noto Serif TC", "Noto Sans TC", serif;
+  font-family: "Noto Sans TC", sans-serif;
   font-size: calc(16.5px * var(--rv-scale, 1));
   font-weight: 600;
   line-height: calc(23px * var(--rv-scale, 1));

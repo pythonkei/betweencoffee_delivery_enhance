@@ -137,7 +137,7 @@
      2026-11-23（使用者指示「bc-gtmv__line 文字 'Hmmm...' 縮小」）：0.68 → **0.60**
      （@1440 由約 98.6px → 87px，再縮約 12%；照片欄仍由 293:380 決定高度 ⇒
       模組總高與照片位置不變，只縮字）。 */
-  font-family: "Mogra", "Akzidenz Grotesk Pro", Arial, sans-serif;
+  font-family: "Mogra", "Akzidenz Grotesk Pro", "Noto Sans TC", Arial, sans-serif;
   /* 原站 _text-ja-heading-mxl（@1440 = 145px）× --gt-fs-scale
      · 2026-11-16 第五批（使用者指示「文字縮小」）：0.8 ⇒ @1440 = 116px
      · 2026-11-18 換 Mogra 後再縮：0.68 ⇒ @1440 ≈ 98.6px

@@ -138,7 +138,7 @@
   .heading-section .subheading  { 
     display: block;
     margin-bottom: 0;
-    font-family: "Mogra", cursive;
+    font-family: "Mogra", "Noto Sans TC", cursive;
     font-size: 58px;
     letter-spacing: -4px;
     color: var(--brand-primary);
@@ -510,7 +510,7 @@
 
 .mid-banner span  { 
   font-size: 48px;
-  font-family: "Mogra", cursive;
+  font-family: "Mogra", "Noto Sans TC", cursive;
   letter-spacing: -3px;
   color: var(--brand-primary);
   line-height: 1;
@@ -518,7 +518,7 @@
 
 
 .playfair_deco {
-  font-family: "Playfair", serif;
+  font-family: "Playfair", "Noto Sans TC", serif;
   font-optical-sizing: auto; /* 保留，新属性 */
   font-style: normal;
   width: 100%;
@@ -578,7 +578,7 @@
   font-size: 54px;
   display: block;
   margin-bottom: 0;
-  font-family: "Great Vibes", cursive;
+  font-family: "Great Vibes", "Noto Sans TC", cursive;
   color: var(--brand-primary);
   line-height: 1;
   margin-bottom: -21px;
@@ -984,7 +984,7 @@ optgroup  {
   font-size: 64px;
   display: block;
   margin-bottom: 0;
-  font-family: "Great Vibes", cursive;
+  font-family: "Great Vibes", "Noto Sans TC", cursive;
   color: var(--brand-primary);
   line-height: 1;
   /* margin-bottom: -21px; */
@@ -1344,7 +1344,7 @@ optgroup  {
   color: #fff;
   font-size: 0.75em;
   text-transform: uppercase;
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Montserrat', 'Noto Sans TC', sans-serif;
   font-weight: 700;
 }
 

@@ -34,7 +34,7 @@
      a[data-scroll-trigger="manual"]     → .bc-br__link（JS 逐顆加 .is-in）
      .home-recruit__image（.pile 疊圖）   → .bc-br__media
      #home-recruit-clip                  → #bc-br-media-clip
-   品牌映射：字型改 Noto Serif TC／Noto Sans TC、色票全用 --bc-*；
+   品牌映射：字型改 Noto Sans TC、色票全用 --bc-*；
              原站白底＋黑遮罩改本站黑底 rgba(14,14,14,.7)；
              連結 hover 依 uiux 規範（translateY(-1px)＋陰影＋金色）。
    斷點：沿用原站 pc: = 64rem = 1024px（與本站 768/1200 不同，勿混用）。
@@ -157,7 +157,7 @@
 .bc-br__link-label {
     flex: 1 1 auto;
     text-align: center;
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
@@ -258,7 +258,7 @@
     margin: 0;
 }
 .bc-br__eyebrow-en {
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 32px;
     font-weight: 600;
     line-height: 1.2;
@@ -275,7 +275,7 @@
 /* 原站 ja-24-160-db → pc:ja-48-150-db */
 .bc-br__heading {
     margin: 40px 0 0;
-    font-family: "Noto Serif TC", serif;
+    font-family: "Noto Sans TC", sans-serif;
     font-size: 24px;
     font-weight: 600;
     line-height: 1.6;

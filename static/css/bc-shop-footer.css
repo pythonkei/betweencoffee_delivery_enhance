@@ -188,7 +188,7 @@
 
 .bc-sf__tagline-text {
     margin: 0;
-    font-family: "Noto Serif TC", Georgia, serif;
+    font-family: "Noto Sans TC", Georgia, serif;
     font-size: .82rem;
     font-weight: 400;
     letter-spacing: .04em;
@@ -344,7 +344,7 @@
 }
 
 .bc-sf__copyright {
-    font-family: "Noto Serif TC", Georgia, serif;
+    font-family: "Noto Sans TC", Georgia, serif;
     font-size: .62rem;
     font-weight: 700;
     letter-spacing: .04em;

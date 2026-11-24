@@ -271,7 +271,7 @@
   align-items: center;
   gap: 0.22em;
   margin: 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Helvetica Neue", "Noto Sans TC", Helvetica, Arial, sans-serif;
   font-size: calc(var(--spacing) * 26);
   font-weight: 700;
   line-height: 1.2;
@@ -295,7 +295,7 @@
    · 2026-11-13 後續指示：**移除 ｛ ｝ 全角括號**（原寫法抄 nav.html:112 的 logo），
      標題只剩 Mogra 文字，故也不再需要「Mogra 缺括號 → Arial 補字」的後備處理。 */
 .bc-lineup-page__title {
-  font-family: "Mogra", Arial, sans-serif;
+  font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -0.04167em;

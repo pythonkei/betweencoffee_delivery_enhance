@@ -173,9 +173,13 @@
 ## 四、字型系統
 
 ### 4.1 字型家族
-- **標題/裝飾**: `Noto Serif TC`（weight: 400, 600, 700）
-- **內文**: `Noto Sans TC`（weight: 300, 400, 500, 700）
+- **中文（標題／段落／按鈕一律）**: `Noto Sans TC`（weight: 300, 400, 500, 700, 900）
+- **英文／裝飾**: `Josefin Sans`、`trade-gothic`、`Akzidenz Grotesk Pro`（皆無 CJK 字形 →
+  堆疊末端必須保留 `"Noto Sans TC"` 後備）
 - **Logo**: `Mogra`
+- **2026-11-24 使用者指示**：全站中文文字與段落統一 `Noto Sans TC`；
+  `Noto Serif TC`／`Noto Serif JP` 不再使用（原襯線標題、`/about/` 字體輪播、
+  MENU 標籤皆已改黑體，四種變體改由字重／字距／描邊／顏色區隔）。
 
 ### 4.2 字型大小原則
 | 元素 | 大小 | 備註 |
@@ -354,7 +358,7 @@
 ### 13.2 風格統一性
 所有 UI 元素必須保持以下五個面向的統一：
 1. **元素元件** — 卡片、按鈕、輸入框、列表等元件風格一致
-2. **字體** — 嚴格遵循字型系統規範（Noto Serif TC / Noto Sans TC / Mogra）
+2. **字體** — 嚴格遵循字型系統規範（中文一律 `Noto Sans TC`／英文 `Josefin Sans`・`trade-gothic`・`Akzidenz Grotesk Pro`／Logo `Mogra`）
 3. **按鈕** — 統一使用 `.bc-btn` 系列樣式，不自行定義新按鈕風格
 4. **色彩** — 嚴格使用品牌色系統中的顏色值，不引入新色
 5. **圖標** — 優先使用 icomoon 字型圖標，不引入新圖標集

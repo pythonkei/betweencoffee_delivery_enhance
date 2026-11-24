@@ -1118,7 +1118,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                  （20261123k → 20261123l）。
 
      版號 20261114b → 20261122a（改名＋標題右側插畫 .bc-lineup-page__title-img）→ 20261122b（插畫放大 30%）→ 20261122c（再放大 20%＋與文字墨線水平對齊）→ 20261123g（兩卡插畫都置於卡框右下角；BEANS 再放大 15%、露上緣 55%／左側 85%）→ 20261123h（BEANS 縮小 8%、露上緣 50%／左側 80%）→ 20261123i（文案減字＋icon 間距縮小＋未 hover 卡片標籤縮字級）→ 20261123j（標籤一律 1 行不換行＋兩張插畫各縮小 5%）→ 20261123k（BEANS 插畫再縮小 10%）→ 20261123l（COFFEE 插畫再縮小 5%＋BEANS 放大 3%、露上緣 60%／左側 85%）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261123l">
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261124b">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
      版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。
@@ -1136,13 +1136,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-10-25（使用者指示）：SALON/STORE SEARCH 大區塊（.bc-search）整組移至 about 頁
      （markup → about.html；bc-search.css／bc-search.js 改由 about.html 載入）。 -->
 <!-- 2026-08-11：首頁輪播 morph 影片動畫樣式（僅首頁需，從 base 移出條件載入） -->
-<link rel="stylesheet" href="{% static 'css/blobs.css' %}">
+<link rel="stylesheet" href="{% static 'css/blobs.css' %}?v=20261124b">
 <!-- 2026-09-04：yama-beer header-bot(_pc) + tax-nav 整合樣式（僅首頁需；fixed 右下、PC 專用）
      2026-09-21：header-bot「購物車 [ n ]」列改為隱藏（改由全站浮動購物車取代）、
                  並移除原本讓浮動購物車避讓到左側的規則（新位置＝Buy 按鈕正上方） -->
 <!-- 2026-09-06：reviews 水平跑馬燈（首頁 feed 下方反向版） -->
 <!-- 2026-10-07：首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）→ 整個模組全端放大 15% -->
-<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261113g">
+<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261124b">
 <link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261123a">
 <!-- 2026-11-23（使用者指示「bc-yama-deco『按照之前落單?』文字顏色設定為第二主題色」）：
      `.bc-yama .tax-nav a p > span:first-child` 的 #ba833a → var(--bc-theme2)
@@ -1181,7 +1181,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-10-19 稍後（首頁效能 P0）：新增 [data-reveal] 的 1.5s bc-reveal-guard 保險
      ⇒ 版號再升為 ?v=20261019b。
      2026-11-10（使用者指示）：class 層 footer* → bc-stage-*（對照見檔頭）⇒ ?v=20261110b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261120b" />
+<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261124b" />
 <!-- 2026-10-25（使用者指示）：原本緊接在本行之後的 500+ 行內聯 <style>（品牌舞台 hero 的
      逐斷點覆寫）已整段移入 static/css/bc-brand-stage.css 檔尾（「首頁專用覆寫」區段）。
      該檔是 extra_css 的最後一支 <link>，串接位置與原本的內聯樣式相同（同特異度仍勝過
@@ -1206,7 +1206,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
      JS 只寫 --bc-sf-p。掛載位置 = 本檔 bcc_footer block。
      樣式／腳本彼此依賴，改動時版號一起升（現 ?v=20261124a）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261124a">
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261124b">
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1346,7 +1346,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
   .shopify-section-footer —— 捲動式頁尾：3 張滿版照片＋中央方框照片隨捲動換位，
   公司資訊列（膠囊鈕／子選單／版權／社群／回頂端）在最後一屏才捲上來。
   模組＝partials/bc_shop_footer.html（.bc-sf）；樣式 static/css/bc-shop-footer.css、
-  腳本 static/js/bc-shop-footer.js（版號 ?v=20261124a，三者要一起改）。
+  腳本 static/js/bc-shop-footer.js（版號 ?v=20261124b，三者要一起改）。
   ※ 仍不回退 base.html 的 .ftco-footer 靜態頁尾：該頁尾的內容已由品牌舞台
     （本頁首屏）＋本模組承接，兩套 footer 會視覺並存。
   ※ 本頁的 <footer> 只有這一個 —— bc-yama-header.js 用

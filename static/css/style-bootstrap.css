@@ -45,7 +45,7 @@
   --brand-text-muted: rgba(255, 255, 255, 0.5);
   --brand-border: rgba(255, 255, 255, 0.1);
   --brand-border-light: rgba(255, 255, 255, 0.06);
-  --font-heading: 'Noto Serif TC', serif;
+  --font-heading: 'Noto Sans TC', sans-serif;
   --font-body: 'Noto Sans TC', sans-serif;
   --card-radius: 12px;
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
@@ -1632,7 +1632,7 @@ input[type="button"].btn-block  {
   margin-right: 1rem;
   font-size: 1.25rem;
   line-height: inherit;
-  font-family: "Mogra", cursive;
+  font-family: "Mogra", "Noto Sans TC", cursive;
   white-space: nowrap; }
 
   .navbar-brand:hover, .navbar-brand:focus  { 
@@ -3149,7 +3149,7 @@ h1, h2, h3, h4, h5,
   line-height: 1.4;
   color: #fff;
   font-weight: 400;
-  font-family: "Josefin Sans", Arial, sans-serif; }
+  font-family: "Josefin Sans", "Noto Sans TC", Arial, sans-serif; }
 
 
 .ftco-navbar-light  { 
@@ -3170,7 +3170,7 @@ h1, h2, h3, h4, h5,
 
   .ftco-navbar-light .navbar-brand  {
     color: #fff;
-    font-family: "Mogra", Arial, sans-serif;
+    font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
     }
 
     @media (min-width: 768px)  { 
@@ -3609,7 +3609,7 @@ h1, h2, h3, h4, h5,
 
 
         .owl-carousel.home-slider .slider-item .slider-text .subheading  { 
-          font-family: "Mogra", cursive;
+          font-family: "Mogra", "Noto Sans TC", cursive;
           font-size: 28px;
           letter-spacing: -2px;
           color: var(--brand-primary);
@@ -3625,7 +3625,7 @@ h1, h2, h3, h4, h5,
 
           .owl-carousel.home-slider .slider-item .slider-text h1 strong  { 
             color: #fff;
-            font-family: "Josefin Sans", Arial, sans-serif;
+            font-family: "Josefin Sans", "Noto Sans TC", Arial, sans-serif;
             font-size: 50px; }
 
           @media (max-width: 991.98px)  { 

@@ -22,7 +22,7 @@
 | 次文 | `rgba(255,255,255,.5)` | `--bc-text-muted` |
 
 ## 三、字型
-- Noto Serif TC（標題 400/600/700）、Noto Sans TC（內文 300/400/500/700）、Mogra（Logo）。
+- 中文（標題／段落／按鈕）一律 `Noto Sans TC`（`Noto Serif TC`／`Noto Serif JP` 已停用，2026-11-24 使用者指示）；英文用 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro`（無 CJK 字形 → 堆疊末端必留 `"Noto Sans TC"` 後備）、Logo 用 `Mogra`。
 - 主鍵：主要按鈕 1rem 白字、商品價 1.15rem 金粗體、頁標題 1.2–1.3rem、欄位標籤 .9rem。
 
 ## 四、間距 & 圓角

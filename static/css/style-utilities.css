@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Mogra';
+  font-family: 'Mogra', 'Noto Sans TC';
   letter-spacing: -0.5px;
 }
 
@@ -906,7 +906,7 @@ button.alert:hover {
   z-index: -2;
   max-width: 100%;
   opacity: .045;
-  font-family: 'Mogra';
+  font-family: 'Mogra', 'Noto Sans TC';
   letter-spacing: -0.04em;   /* 2026-08-11：-10px 固定 → em 隨字體縮放（行動端 78px 時 -3px，桌面 256px 時 -10px） */
 }
 
@@ -928,7 +928,7 @@ button.alert:hover {
   position: absolute;
   top: 0;
   left: -12vw;
-  font-family: 'Mogra';
+  font-family: 'Mogra', 'Noto Sans TC';
   font-size: 20vw;
   font-weight: 700;
   line-height: 1.1;
@@ -976,7 +976,7 @@ button.alert:hover {
   max-width: 100%;
   justify-content: flex-start;
   opacity: .03;
-  font-family: 'Mogra';
+  font-family: 'Mogra', 'Noto Sans TC';
   letter-spacing: -0.04em;   /* 2026-08-11：-10px 固定 → em 隨字體縮放 */
 }
 
@@ -998,7 +998,7 @@ button.alert:hover {
   z-index: -2;
   max-width: 100%;
   opacity: .03;
-  font-family: 'Mogra';
+  font-family: 'Mogra', 'Noto Sans TC';
   letter-spacing: -0.04em;   /* 2026-08-11：-10px 固定 → em 隨字體縮放 */
 }
 
