@@ -1206,7 +1206,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
      JS 只寫 --bc-sf-p。掛載位置 = 本檔 bcc_footer block。
      樣式／腳本彼此依賴，改動時版號一起升（現 ?v=20261124a）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261124b">
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261125a">
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1346,7 +1346,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
   .shopify-section-footer —— 捲動式頁尾：3 張滿版照片＋中央方框照片隨捲動換位，
   公司資訊列（膠囊鈕／子選單／版權／社群／回頂端）在最後一屏才捲上來。
   模組＝partials/bc_shop_footer.html（.bc-sf）；樣式 static/css/bc-shop-footer.css、
-  腳本 static/js/bc-shop-footer.js（版號 ?v=20261124b，三者要一起改）。
+  腳本 static/js/bc-shop-footer.js（版號 ?v=20261125a，三者要一起改）。
   ※ 仍不回退 base.html 的 .ftco-footer 靜態頁尾：該頁尾的內容已由品牌舞台
     （本頁首屏）＋本模組承接，兩套 footer 會視覺並存。
   ※ 本頁的 <footer> 只有這一個 —— bc-yama-header.js 用

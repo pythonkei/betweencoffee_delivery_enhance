@@ -172,8 +172,12 @@
 
 /* ---------- 左上標語（原 .footer__tagline 圖檔 → 本站用文字） ----------
    2026-11-23 第二輪指示：內容改為整段品牌敘述（4 句），因此由「短句大字」
-   改為「小段落」——字級降為 0.82rem／行高 2，行數變多但不壓到中央方框
-   （方框垂直置中、標語貼左上，實測 390／1024／1440 皆不重疊）。 */
+   改為「小段落」——字級 0.82rem／行高 2，行數變多但不壓到中央方框
+   （方框垂直置中、標語貼左上，實測 390／1024／1440 皆不重疊）。
+   2026-11-25 第三輪指示（使用者）：文字放大 ＋ 行距縮小
+   ⇒ 手機 1rem／行高 1.7、桌機 1.15rem／行高 1.65；欄寬同步放大
+   （11→12.5rem、15→16.5rem）以維持每行字數，實測 390／768／1024／1440
+   仍不與中央方框重疊。 */
 .bc-sf__tagline {
     position: absolute;
     z-index: 1;
@@ -181,7 +185,7 @@
     /* 站上左上角有固定的品牌字（.bc-navbar-brand-fixed，手機 top 27px／字 28px）
        ⇒ 標語往下讓開，不做重疊（原站 header 進頁尾會收起，本站品牌鈕常駐） */
     top: calc(var(--bc-sf-pad) + 3.2rem);
-    width: 11rem;
+    width: 12.5rem;
     color: rgba(255, 255, 255, .92);
     pointer-events: none;
 }
@@ -189,10 +193,10 @@
 .bc-sf__tagline-text {
     margin: 0;
     font-family: "Noto Sans TC", Georgia, serif;
-    font-size: .82rem;
+    font-size: 1rem;
     font-weight: 400;
     letter-spacing: .04em;
-    line-height: 2;
+    line-height: 1.7;
     text-align: justify;
 }
 
@@ -442,14 +446,14 @@
     }
 
     .bc-sf__tagline {
-        width: 15rem;
+        width: 16.5rem;
         top: calc(var(--bc-sf-pad) + 5.6rem);
     }
 
     .bc-sf__tagline-text {
-        font-size: .95rem;
-        letter-spacing: .05em;
-        line-height: 2.1;
+        font-size: 1.15rem;
+        letter-spacing: .04em;
+        line-height: 1.65;
     }
 
     .bc-sf__main {
