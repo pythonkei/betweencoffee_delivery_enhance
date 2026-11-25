@@ -114,24 +114,28 @@ BC 品牌舞台（#bc-brand-stage）共享片段 —— about 頁的「真頁尾
               </a>
             </div>
           </div>
-          <!-- 2026-10-20（使用者指示）：社群列尾端加一顆「會動的 PNG」裝飾。
-               檔案是 APNG（Animated PNG：PNG 內含 acTL/fcTL 區塊，<img> 會自動播放、自動循環，
-               不需要 JS，副檔名仍是 .png）。
-               2026-10-23 更新：使用者換了新版母檔 static/images/deco_hospitality_static.png
-               （1320×1320 / 90 幀 / 4.5 MB）。母檔只當「來源」，不要直接掛在頁面上——
-               頁面用的小檔由 `python3 scripts/make_deco_hospitality_assets.py` 產生：
-                 deco_hospitality_apng.png     96×96 / 90 幀 / 33ms（≈3.0s）/ 361KB
-                 _deco_hospitality_static.png  96×96 單張（reduced-motion 用，4KB）
-               顯示 64px（與 .social-item 同尺寸），96px 檔供視網膜螢幕；
-               prefers-reduced-motion 時改用單張靜態 PNG（<picture> 只會下載被選中的那一個）。
-               純裝飾 → aria-hidden，不進無障礙樹、不影響 role="list" 的子項結構。 -->
-          <div class="social-item is-deco" data-reveal="div" aria-hidden="true">
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)"
-                      srcset="{% static 'images/_deco_hospitality_static.png' %}?v=20261023b" />
-              <img src="{% static 'images/deco_hospitality_apng.png' %}?v=20261023b"
-                   width="96" height="96" alt="" loading="lazy" decoding="async" />
-            </picture>
+          <!-- 2026-11-25（使用者指示）：社群列尾端「會動的裝飾」由 APNG 手部插畫改為
+               deltacafes.com 品飲頁「第五款」Decaffeinated（The light one／30ml）的 Rive 杯子。
+               素材：static/animations/rive/consumo-mobile.riv（175,728 B，md5 2fffa188…，
+                     17 artboards，本站只取 artboard="descafeinado"）
+               驅動：static/js/bc-deco-rive.js — 入場播一次 "Timeline hover"（約 0.3s 微動），
+                     持續動態交給 CSS 的 bc-deco-float（8s 緩慢上下 2px，translate 獨立屬性）。
+               · runtime 用自架 static/library/rive-canvas-2.35.2/，與本頁四步圖示共用；
+                 IntersectionObserver 接近視口才注入，首屏不付 2MB wasm。
+               · canvas 由 CSS 隱藏到 data-riv-ready="1"；載入失敗或
+                 prefers-reduced-motion 時顯示 .bc-deco__fallback（單張 PNG）。
+               · 兩個子元素都絕對定位疊在同一格（.social-item 是 flex，否則會被並排）。
+               · 純裝飾 → aria-hidden，不進無障礙樹、不影響 role="list" 的子項結構。
+               首頁（partials/bc_brand_stage_hero.html）維持原 APNG，本次未同步改。 -->
+          <div class="social-item is-deco" data-bc-deco data-reveal="div" aria-hidden="true"
+               data-rive-runtime="{% static 'library/rive-canvas-2.35.2/rive.js' %}"
+               data-rive-wasm="{% static 'library/rive-canvas-2.35.2/rive.wasm' %}">
+            <canvas class="bc-deco__canvas" width="96" height="96"
+                    data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
+                    data-artboard="descafeinado"
+                    data-animations="Timeline hover"></canvas>
+            <img class="bc-deco__fallback" src="{% static 'images/_deco_decaf_static.png' %}?v=20261125a"
+                 width="96" height="96" alt="" loading="lazy" decoding="async" />
           </div>
         </div>
       </div>

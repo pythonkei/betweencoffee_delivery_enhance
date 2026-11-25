@@ -209,10 +209,21 @@
 #bc-brand-stage .link-button.left-offset{margin-left:calc(var(--_units---u-6)*-1);min-width:max-content;}
 #bc-brand-stage .social-list{grid-column-gap:var(--_units---u-8);grid-row-gap:var(--_units---u-8);flex-flow:row;display:flex;}
 #bc-brand-stage .socials-list-wrap{grid-column-gap:var(--_units---u-8);justify-content:center;align-items:center;display:flex;}
-#bc-brand-stage .social-item.is-deco{background:none;border:0;cursor:default;}
+#bc-brand-stage .social-item.is-deco{background:none;border:0;cursor:default;position:relative;}
 #bc-brand-stage .social-item.is-deco:hover{background:none;}
 #bc-brand-stage .social-item.is-deco picture{width:100%;height:100%;display:block;}
 #bc-brand-stage .social-item.is-deco img{width:100%;height:100%;display:block;object-fit:contain;}
+/* 2026-11-25（使用者指示）：about 頁裝飾位改用 Rive 杯子（artboard=descafeinado）＋靜態 fallback。
+   canvas 與 fallback 必須疊在同一格——.social-item 是 flex，兩個 100% 子項會被並排。
+   杯子在 artboard 內偏右下（實測 bbox 佔 63.7%×65.2%、中心 x+11/y+35 of 256），
+   故以 scale(1.1) translateY(-9%) 校正；持續浮動用 CSS translate 獨立屬性（8s／2px），
+   與 transform 各自合成、互不覆蓋。.social-item 本身隨 --64px 縮放（1440→64px、390→約63px）。 */
+#bc-brand-stage .social-item.is-deco canvas.bc-deco__canvas,#bc-brand-stage .social-item.is-deco img.bc-deco__fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;transform:scale(1.1) translateY(-9%);}
+#bc-brand-stage .social-item.is-deco .bc-deco__canvas:not([data-riv-ready="1"]){visibility:hidden;}
+#bc-brand-stage .social-item.is-deco[data-bc-deco-ready="1"] .bc-deco__fallback{display:none;}
+#bc-brand-stage .social-item.is-deco[data-bc-deco-ready="1"] .bc-deco__canvas{animation:bc-deco-float 8s ease-in-out infinite;}
+@keyframes bc-deco-float{0%,100%{translate:0 0;}50%{translate:0 -2px;}}
+@media (prefers-reduced-motion:reduce){#bc-brand-stage .social-item.is-deco .bc-deco__canvas{animation:none;}}
 #bc-brand-stage .social-item{width:var(--_units---u-64);height:var(--64px);border:var(--_special-units---stroke)solid var(--_colors---border--100);cursor:pointer;border-radius:50%;flex:none;justify-content:center;align-items:center;display:flex;}
 #bc-brand-stage .social-item:hover{background-color:var(--_colors---fill--primary);}
 #bc-brand-stage .link-inner{flex:none;display:block;position:relative;}
