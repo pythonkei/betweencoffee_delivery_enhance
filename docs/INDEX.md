@@ -40,16 +40,18 @@
 | `docs/archive/memory_bank_05_full_20261017.md` | 舊 `05_PRIORITY_TASKS.md` 全文（100K，已完成項目明細） | 追查舊任務 |
 | `docs/archive/04_SYSTEM_STATE_history_202607-202609.md` | 2026-07~09 系統狀態歷史（195K） | 同上 |
 | `docs/archive/task_progress_20261024_issue59_bean_bubbles.md` | #59 咖啡豆詳情頁氣泡文字完整記錄（2026-10-25 從 `task_progress.md` 移出） | 追查氣泡欄位／migration `0081`–`0083` 細節 |
-| `docs/archive/task_progress_20261104_done_rows.md` | 2026-10-24 ~ 10-28 一行式完成紀錄（2026-11-04 從 `task_progress.md` 移出，控制 11.7K 預算） | 追查 #58~#61／SERIES 字型等舊項目 |
+| `docs/archive/task_progress_20261104_done_rows.md` | 2026-10-24 ~ 10-28 一行式完成紀錄 | 追查 #58~#61／SERIES 字型等舊項目 |
 | `docs/archive/task_progress_20261105_pushed_batches.md` | about 首屏 sticky MV／首頁製程 `[2b-2]`／#61 推薦雙卡／#59–#60 摘要（2026-11-05 從 `task_progress.md` 移出） | 追查已 push 批次參數與驗證值 |
-| `docs/archive/task_progress_20261114_recent_entries.md` | 2026-11-11 ~ 11-14 who／reviews／next-link 等舊任務段（2026-11-14 從 `task_progress.md` 移出，控制 11.7K 預算） | 追查 who 版面／reviews 跑馬燈／字體舊值 |
-| `docs/archive/task_progress_20261116_who_gtmv_rounds.md` | 首頁 who section 主視覺 global-tree 移植（需求①／②、11-14 ~ 11-16 各批指示、逐值實測）（2026-11-16 從 `task_progress.md` 移出） | 改 `bc-gt-mv.css/.js`／who 內文時比對舊值 |
-| `docs/archive/task_progress_20261119_coffee_dirs_band.md` | `/coffee/<id>/` 上一杯／下一杯帶 v1–v9（逐版參數與實測值）（2026-11-20 從 `task_progress.md` 移出） | 改 `bc-coffee-dirs` 時比對舊值 |
-| `docs/archive/task_progress_20261118_featured_kicker.md` | `/coffee_menu/` COFFEE 上方「Featured」小標首版（48px／8.1px 行距／與 kicker、'C' 同步出場）（2026-11-20 從 `task_progress.md` 移出，已被 11-20 定版覆蓋） | 改 `bc-coffee-title__featured` 定位時比對舊值 |
-| `docs/archive/task_progress_20261120_coffee_title_lineup.md` | `/coffee_menu/` 首屏標題定版（隱藏直排 `( Line Up )`／小標 `[Line up]: Featured`／banner 620／`__pin` 上內距／商品列表上緣 734；11-22 文案再改 `{ Line up : } Featured`、「插畫固定 0.86em ＋ `--bc-ct-fs` 33vw」單一比例尺）（2026-11-21 從 `task_progress.md` 移出） | 改 `bc-coffee-title.css` 首屏版面時比對舊值 |
-| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge}.md` | 11-22 三則：品牌舞台時鐘冒號閃爍／字輪模組更名 `.bc-coffee-ring`＋字級上距／中心 hover 圓形徽章 （2026-11-22 從 `task_progress.md` 移出） | 改 `bc-brand-stage`／`bc-coffee-ring` 時比對舊值 |
-| `docs/archive/task_progress_20261122_price_who_spacing_scaleref.md` | 11-22 四則：`/coffee_menu/` 價格字級／首頁 who 區 SVG 改品牌金／產品卡間距＋小標花括號／首屏單一比例尺（2026-11-22 從 `task_progress.md` 移出） | 改 `bc-components`／`bc-who`／`bc-coffee-title` 時比對舊值 |
+| `docs/archive/task_progress_20261114_recent_entries.md` | 2026-11-11 ~ 11-14 who／reviews／next-link 等舊任務段 | 追查 who 版面／reviews 跑馬燈／字體舊值 |
+| `docs/archive/task_progress_20261116_who_gtmv_rounds.md` | 首頁 who section 主視覺 global-tree 移植（需求①／②、11-14 ~ 11-16 各批指示、逐值實測） | 改 `bc-gt-mv.css/.js`／who 內文時比對舊值 |
+| `docs/archive/task_progress_20261119_coffee_dirs_band.md` | `/coffee/<id>/` 上一杯／下一杯帶 v1–v9（逐版參數與實測值） | 改 `bc-coffee-dirs` 時比對舊值 |
+| `docs/archive/task_progress_20261118_featured_kicker.md` | `/coffee_menu/` COFFEE 上方「Featured」小標首版（48px／8.1px 行距／與 kicker、'C' 同步出場；已被 11-20 定版覆蓋） | 改 `bc-coffee-title__featured` 定位時比對 |
+| `docs/archive/task_progress_20261120_coffee_title_lineup.md` | `/coffee_menu/` 首屏標題定版（隱藏直排 `( Line Up )`／小標 `{ Line up : } Featured`／banner 620／`__pin` 上內距／商品列表上緣 734／插畫 0.86em＋`--bc-ct-fs` 33vw 單一比例尺） | 改 `bc-coffee-title.css` 首屏版面時比對舊值 |
+| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge}.md` | 11-22 三則：品牌舞台時鐘冒號閃爍／字輪模組更名 `.bc-coffee-ring`＋字級上距／中心 hover 圓形徽章 | 改 `bc-brand-stage`／`bc-coffee-ring` 時比對舊值 |
+| `docs/archive/task_progress_20261122_price_who_spacing_scaleref.md` | 11-22 四則：`/coffee_menu/` 價格字級／首頁 who 區 SVG 改品牌金／產品卡間距＋小標花括號／首屏單一比例尺 | 改 `bc-components`／`bc-who`／`bc-coffee-title` 時比對舊值 |
 | `docs/archive/task_progress_20261123_{blob_reveal,visual_regression_345,theme2_colors}.md` | 11-23：膠囊揭幕（結構／時序／commit／上線 smoke）＋視覺回歸 #3–#5 複驗＋yama／who SVG 改第二主題色＋`Hmmm...` 字級 | 改該模組幾何／時序／配色時比對 |
+| `docs/archive/task_progress_20261124_{bc_sf,fullmenu}.md` | 11-24：`.bc-sf` 捲動頁尾（300svh＋sticky pin）／`.bc-fm` 全頁 MENU（白紙框 62%×45%、`difference`） | 比對舊值 |
+| `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo` 放大版、黑縫三道成因、逐列量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
 
 | `docs/archive/task_progress_20261105_sticky_mv_details.md` | about 首屏 sticky 影片＋產品照輪播的完整細節（sticky 機制／輪播參數／踩雷） | 改 `bc-sticky-mv` 前先讀 |
 | `docs/archive/task_progress_20261105_weather_navbar.md` | navbar 天氣模組手機／平板位移的根因與舊值對照 | 再動 `bc-weather.css` 時比對 |

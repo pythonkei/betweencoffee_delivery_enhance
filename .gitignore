@@ -167,3 +167,9 @@ yarn-error.log*
 # 底線結尾的暫存變體（頁面實際用同名無底線檔；僅本機留著比對尺寸）
 /static/images/photoarea/pa-3__.webp
 /static/media/hero_06_.webm
+
+# 外部站台參考素材（2026-11-26：deltacafes 頁面副本與其 deco SVG 原型，頁面無引用；
+# 留在本機比對用，不入版控 → 避免被當成靜態資產一起部署）
+/deltacafes.com/
+/static/images/deco_template-*.svg
+/static/images/deco_11.svg

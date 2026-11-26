@@ -209,21 +209,75 @@
 #bc-brand-stage .link-button.left-offset{margin-left:calc(var(--_units---u-6)*-1);min-width:max-content;}
 #bc-brand-stage .social-list{grid-column-gap:var(--_units---u-8);grid-row-gap:var(--_units---u-8);flex-flow:row;display:flex;}
 #bc-brand-stage .socials-list-wrap{grid-column-gap:var(--_units---u-8);justify-content:center;align-items:center;display:flex;}
+/* 首頁 hero 變體（partials/bc_brand_stage_hero.html:333）仍用 APNG <picture> 裝飾位
+   → 這 4 條必須保留，本輪只把 about 頁那兩格搬去 .bc-deco-duo。 */
 #bc-brand-stage .social-item.is-deco{background:none;border:0;cursor:default;position:relative;}
 #bc-brand-stage .social-item.is-deco:hover{background:none;}
 #bc-brand-stage .social-item.is-deco picture{width:100%;height:100%;display:block;}
 #bc-brand-stage .social-item.is-deco img{width:100%;height:100%;display:block;object-fit:contain;}
-/* 2026-11-25（使用者指示）：about 頁裝飾位改用 Rive 杯子（artboard=descafeinado）＋靜態 fallback。
+/* 2026-11-26（使用者指示）：兩支咖啡液動畫改放在獨立的 .bc-deco-duo「左右各 50%」區塊並放大，
+   社群列的兩格已移除 → 選擇器一律改用容器屬性 [data-bc-deco]（canvas / fallback / 濾鏡 /
+   ready 狀態 / 浮動動畫四組規則兩種容器共用，未來換位置只需改 HTML）。 */
+#bc-brand-stage [data-bc-deco]{position:relative;display:block;background:none;border:0;cursor:default;}
+#bc-brand-stage [data-bc-deco] picture{width:100%;height:100%;display:block;}
+#bc-brand-stage [data-bc-deco] img{width:100%;height:100%;display:block;object-fit:contain;}
+/* 2026-11-25（使用者指示）：about 頁裝飾位改用 Rive 杯子＋靜態 fallback。
+   2026-11-25 第三次（使用者指示）：裝飾位改為「兩格」，杯款取 deltacafes 品飲頁
+   description-list 第 3 個（artboard="cheio"／Long）與第 6 個（artboard="pingado"／Pingado）；
+   兩格都由 [data-deco-variant] 各自給 transform，其餘 3 格社群圖示不變。
    canvas 與 fallback 必須疊在同一格——.social-item 是 flex，兩個 100% 子項會被並排。
-   杯子在 artboard 內偏右下（實測 bbox 佔 63.7%×65.2%、中心 x+11/y+35 of 256），
-   故以 scale(1.1) translateY(-9%) 校正；持續浮動用 CSS translate 獨立屬性（8s／2px），
-   與 transform 各自合成、互不覆蓋。.social-item 本身隨 --64px 縮放（1440→64px、390→約63px）。 */
-#bc-brand-stage .social-item.is-deco canvas.bc-deco__canvas,#bc-brand-stage .social-item.is-deco img.bc-deco__fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;transform:scale(1.1) translateY(-9%);}
-#bc-brand-stage .social-item.is-deco .bc-deco__canvas:not([data-riv-ready="1"]){visibility:hidden;}
-#bc-brand-stage .social-item.is-deco[data-bc-deco-ready="1"] .bc-deco__fallback{display:none;}
-#bc-brand-stage .social-item.is-deco[data-bc-deco-ready="1"] .bc-deco__canvas{animation:bc-deco-float 8s ease-in-out infinite;}
+    2026-11-25 第二次～第四次（使用者指示）：「只保留液體」的反覆修正。
+    ⇒ 彩度 key 濾鏡（定義在 partials/bc_brand_stage.html）：
+       Long（#bc-deco-liquid-key）＝「暗」AND「帶紅」；Pingado（#bc-deco-liquid-key-milk）
+       再加上「亮」AND「中性」的白色奶泡。
+       舊版只用亮度 key + feMorphology erode：60px 畫面會殘留一塊「杯身描邊＋杯耳」的
+       深色輪廓（半透明邊緣疊在黑底上＝看起來像黑色外杯線），奶泡又被亮度整片濾掉。
+       600×600 實測：咖啡液 luma .161 / R−B .157、crema .243 / .173、描邊 .066 / .016（中性）、
+       奶泡 1.000 / 0（中性）、奶白杯身 .833 / .188 ⇒ 用 R−B 就能把描邊與奶泡各自分開。
+       濾鏡末端把 alpha 硬切（discrete 0/1），邊界只剩「液體／透明」，再用 feColorMatrix
+       把 RGB 壓成同一個啡色 rgb(62,34,25)（crema 亮頂面／杯底亮線一併消失）。
+       濾鏡只套在 canvas；fallback PNG 由 scripts/bake_deco_flat_png.py 預先烘焙成同樣的平塗結果。
+   位置（新遮罩、480px 取樣換算成盒內比例；液體 bbox 中心 cx .4625 兩款相同）：
+       cheio   w .383 / h .533 / cy .658；pingado w .350 / h .460 / cy .695（含白色奶泡）。
+   持續浮動仍用 CSS translate 獨立屬性（8s／2px），與 transform 各自合成、互不覆蓋。
+   2026-11-26：改放 .bc-deco-duo 之後，每格高度改由 clamp() 決定（不再綁 64px 圓框）。
+   2026-11-26（使用者指示「放大後邊緣像素化」）：放大倍率不再交給 transform:scale()。
+   ⚠ 原因：CSS 濾鏡是在「元素佈局尺寸」上點陣化（每格 384px），scale(1.5) 再把它拉成 576px
+   → 等於丟掉 1/3 的細節後再放大，邊界就出現像素感（實測放大版邊緣 ramp 40% 是 2px 以上）。
+   改法：佈局盒本身放大（canvas/img height:150%），transform 只留 translate → 濾鏡與顯示 1:1。
+   等效位移由 1280px 視窗實測換算（盒 576px）：cheio +3.733% / −15.937%、pingado +3.733% / −19.601%
+   （原 scale(1.5) 條件的 translate +5.6% / −23.7%・−29.2% 已作廢，勿再混用）。 */
+/* 兩格液體位置不同 → 由 data-deco-variant 各自給 transform（數值見上方註解） */
+#bc-brand-stage [data-bc-deco][data-deco-variant="cheio"]{--bc-deco-xform:translate(3.733%,-15.937%);}
+#bc-brand-stage [data-bc-deco][data-deco-variant="pingado"]{--bc-deco-xform:translate(3.733%,-19.601%);}
+#bc-brand-stage [data-bc-deco] canvas.bc-deco__canvas,#bc-brand-stage [data-bc-deco] img.bc-deco__fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;transform:var(--bc-deco-xform);}
+/* 濾鏡只套在 Rive canvas。fallback PNG 已由 scripts/bake_deco_flat_png.py 預先烘焙成平塗，
+   不可再過濾鏡——縮放後奶泡／咖啡交界會混出中間色，被遮罩判成「非液體」而露出黑縫。 */
+#bc-brand-stage [data-bc-deco] canvas.bc-deco__canvas{filter:url(#bc-deco-liquid-key);}
+/* Pingado 要多留一層白色奶泡 → 換第二組濾鏡（其餘設定不變） */
+#bc-brand-stage [data-bc-deco][data-deco-variant="pingado"] canvas.bc-deco__canvas{filter:url(#bc-deco-liquid-key-milk);}
+/* 濾鏡定義用的 SVG 容器：不佔版面、不擋點擊（0×0 且 absolute，否則會在 flex 列吃一格） */
+#bc-brand-stage .bc-deco-keydef{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;}
+#bc-brand-stage [data-bc-deco] .bc-deco__canvas:not([data-riv-ready="1"]){visibility:hidden;}
+#bc-brand-stage [data-bc-deco][data-bc-deco-ready="1"] .bc-deco__fallback{display:none;}
+#bc-brand-stage [data-bc-deco][data-bc-deco-ready="1"] .bc-deco__canvas{animation:bc-deco-float 8s ease-in-out infinite;}
 @keyframes bc-deco-float{0%,100%{translate:0 0;}50%{translate:0 -2px;}}
-@media (prefers-reduced-motion:reduce){#bc-brand-stage .social-item.is-deco .bc-deco__canvas{animation:none;}}
+@media (prefers-reduced-motion:reduce){#bc-brand-stage [data-bc-deco] .bc-deco__canvas{animation:none;}}
+/* ---- 2026-11-26（使用者指示）：左右各 50% 的放大版雙格 ---- */
+#bc-brand-stage .bc-deco-duo{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--_units---u-16);margin-top:var(--_units---u-64);}
+#bc-brand-stage .bc-deco-duo__half{position:relative;height:clamp(180px,30vw,480px);overflow:hidden;}
+/* ⚠ 每格內的 canvas／img 必須保持正方形（見 partial 註解：translate 百分比以 artboard 邊長換算）。
+   2026-11-26：height:150%＝放大倍率改由「佈局盒」承擔（原本是 transform scale(1.5)）。
+   定位改用 left/top:50% ＋ transform 內的 translate(-50%,-50%) 做「幾何置中」，
+   不用 margin:auto——盒寬超過格寬時（手機每格 171px vs 盒 269px）auto margin 會被歸零，
+   盒體靠左、液體右緣被裁掉（實測 390px 會裁 15px）；translate 百分比不受自由空間正負影響。
+   順序固定：先 translate(-50%,-50%) 置中，再套 --bc-deco-xform 的位移（兩者都是元素自身尺寸的百分比）。
+   不可寫成 width:100% 撐滿長方形——fit:Contain 會左右留白，--bc-deco-xform 的位移就會偏掉。 */
+#bc-brand-stage .bc-deco-duo__half canvas.bc-deco__canvas,
+#bc-brand-stage .bc-deco-duo__half img.bc-deco__fallback{left:50%;top:50%;right:auto;bottom:auto;width:auto;height:150%;max-width:none;margin:0;transform:translate(-50%,-50%) var(--bc-deco-xform);}
+@media (max-width:767px){
+  #bc-brand-stage .bc-deco-duo__half{height:clamp(140px,46vw,260px);}
+}
 #bc-brand-stage .social-item{width:var(--_units---u-64);height:var(--64px);border:var(--_special-units---stroke)solid var(--_colors---border--100);cursor:pointer;border-radius:50%;flex:none;justify-content:center;align-items:center;display:flex;}
 #bc-brand-stage .social-item:hover{background-color:var(--_colors---fill--primary);}
 #bc-brand-stage .link-inner{flex:none;display:block;position:relative;}
