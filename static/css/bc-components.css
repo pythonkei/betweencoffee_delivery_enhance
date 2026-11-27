@@ -938,7 +938,8 @@ body {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 540px;
+  /* 2026-11-27（使用者指示）：抽屜 540 → 500px，寬度讓給左側推薦側欄（280 → 320），總佔 820 不變 */
+  width: 500px;
   max-width: 100vw;
   background: #0e0e0e;
   border-left: 1px solid var(--bc-border);
@@ -987,7 +988,8 @@ body {
   background: none;
   border: none;
   color: var(--bc-text-muted);
-  font-size: 0.85rem;
+  /* 2026-11-27（使用者指示）：移除左側圖示、字級 0.85 → 0.95rem */
+  font-size: 0.95rem;
   cursor: pointer;
   padding: 4px 8px;
   transition: color var(--bc-transition);
@@ -1077,7 +1079,7 @@ body {
 
 /* ===== 購物車「推薦商品」（2026-11-27，比照 WatchHouse .cart-recommendations） =====
    <992px：商品列表下方的橫向捲動卡片列（原站 <768 的設計）
-   ≥992px：抽屜左緣 280px 側欄，開啟時以 translateX(-100%) 從抽屜後方滑出 */
+   ≥992px：抽屜左緣 320px 側欄，開啟時以 translateX(-100%) 從抽屜後方滑出 */
 .bc-cart-reco {
   display: none; /* 由 JS 在車內有商品時掛 .is-active */
   flex: 0 0 auto;
@@ -1276,12 +1278,13 @@ body {
 .bc-cart-reco-options__header:first-child {
   padding-top: 0;
 }
-/* 選項 chips：重量（200g／500g）、研磨（免／細／中／粗）
-   2026-11-27（使用者指示）：標題不要白色底框；改成 2 欄 grid，兩組排列整齊不殘尾 */
+/* 選項文字按鈕（重量／研磨）
+   2026-11-27（使用者指示）：不要邊框 → 比照 WatchHouse .quick-add-options 的純文字樣式，
+   一行一項（左＝選項名、右＝價格），未選 muted／hover 白／選中金色，不加框線與底色 */
 .bc-cart-reco-options__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1290,54 +1293,58 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  padding: 7px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 0;
+  border: 0;
   background: none;
-  color: var(--bc-text);
+  color: var(--bc-text-muted);
   font-family: inherit;
-  font-size: 0.8125rem;
-  line-height: 1.2;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
-  transition: color var(--bc-transition), border-color var(--bc-transition);
+  transition: color var(--bc-transition);
 }
 .bc-cart-reco-chip:hover {
-  border-color: rgba(255, 255, 255, 0.32);
-  color: var(--bc-gold-hover);
+  color: var(--bc-text);
 }
 .bc-cart-reco-chip[aria-pressed='true'] {
-  border-color: var(--bc-gold);
   color: var(--bc-gold);
 }
 .bc-cart-reco-chip__price {
   font-variant-numeric: tabular-nums;
 }
-/* 第二階段確認鈕：選好重量／研磨後才加入（右側顯示目前重量價格） */
+/* 第二階段確認鈕：選好重量／研磨後才加入（右側顯示目前重量價格）
+   2026-11-27（使用者指示）：不要白色邊框 → 純文字列（比 chips 亮一階），價格金色 */
 .bc-cart-reco-add {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  margin-top: 14px;
-  padding: 11px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  margin-top: 16px;
+  padding: 6px 0;
+  border: 0;
   background: none;
   color: var(--bc-text);
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
-  transition: color var(--bc-transition), border-color var(--bc-transition);
+  transition: color var(--bc-transition);
 }
 .bc-cart-reco-add:hover {
-  border-color: var(--bc-gold);
-  color: var(--bc-gold);
+  color: var(--bc-gold-hover);
 }
 .bc-cart-reco-add__price {
+  color: var(--bc-gold);
   font-variant-numeric: tabular-nums;
+}
+.bc-cart-reco-add:hover .bc-cart-reco-add__price {
+  color: var(--bc-gold-hover);
 }
 .bc-cart-reco-chip:disabled,
 .bc-cart-reco-add:disabled,
@@ -1359,7 +1366,7 @@ body {
   }
 }
 
-/* ≥992（桌機）：抽屜左緣 280px 側欄，從抽屜後方滑出 */
+/* ≥992（桌機）：抽屜左緣 320px 側欄，從抽屜後方滑出 */
 @media (min-width: 992px) {
   .bc-cart-body {
     overflow: visible;
@@ -1373,7 +1380,7 @@ body {
     position: absolute;
     top: 0;
     left: 0;
-    width: 280px;
+    width: 320px;
     height: 100%;
     padding-bottom: 20px;
     background: #0e0e0e;
