@@ -499,6 +499,17 @@ class SlideoutCart {
 
     if (open) this._recoOpenKey = key;
     else if (this._recoOpenKey === key) this._recoOpenKey = null;
+
+    // 2026-11-27（第四輪）：字級加大後，展開的第二階段確認鈕可能落到可視範圍外
+    // → 展開動畫結束後把它捲進視野（桌機捲推薦側欄、手機捲 .bc-cart-body）；收合時側欄回頂
+    if (open) {
+      window.setTimeout(() => {
+        card.querySelector('.bc-cart-reco-add')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 300);
+    } else if (window.matchMedia?.('(min-width: 992px)').matches) {
+      const panel = document.getElementById('bc-cart-reco');
+      if (panel && panel.scrollTop > 0) panel.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   /** 第二階段按下確認鈕 → 依目前選取重量／研磨加入購物車並刷新抽屜 */

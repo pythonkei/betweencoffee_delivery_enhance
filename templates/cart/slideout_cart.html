@@ -36,7 +36,7 @@
 
     <!-- 推薦咖啡豆（比照 WatchHouse .cart-recommendations ＋ .quick-add 兩段式加購）
          2026-11-27：只推咖啡豆；卡片第一段「加入購物車」→ 第二段展開選重量（200g／500g）
-         <992px：商品下方的橫向捲動卡片列；≥992px：抽屜左緣 280px 側欄，開啟時從抽屜後方滑出 -->
+         <992px：商品下方的橫向捲動卡片列；≥992px：抽屜左緣 320px 側欄，開啟時從抽屜後方滑出 -->
     <aside id="bc-cart-reco" class="bc-cart-reco" aria-label="推薦咖啡豆" aria-hidden="true" inert>
       <div class="bc-cart-reco__container">
         <div class="bc-cart-reco__header">
@@ -54,7 +54,8 @@
       <span id="bc-cart-total" class="bc-cart-total-amount">$0</span>
     </div>
     <a href="{% url 'eshop:order_confirm' %}" class="bc-btn bc-btn-primary bc-btn-block bc-btn-lg">
-      前往結帳 <i class="icon-arrow-right"></i>
+      <!-- 2026-11-27（第四輪，使用者指示）：移除右側 → 圖示，按鈕加高（見 .bc-cart-footer .bc-btn-lg） -->
+      前往結帳
     </a>
     <button class="bc-btn bc-btn-secondary bc-btn-block bc-cart-close" >
       繼續購物
