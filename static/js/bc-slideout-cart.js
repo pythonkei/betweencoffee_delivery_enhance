@@ -333,7 +333,7 @@ class SlideoutCart {
 
   /**
    * 推薦卡片（比照 WatchHouse .product-card + .quick-add 兩段式）
-   * 第一段＝「加入購物車」文字鈕（右側價格＋方框 +），第二段＝重量選項列
+   * 第一段＝「加入購物車」文字鈕（右側價格＋方框 +），第二段＝重量／研磨選項 chips ＋確認鈕
    * 2026-11-27（使用者指示）：卡名下方不再顯示「咖啡豆」角標、按鈕與標題都不帶句點
    */
   _renderRecoCard(item) {
@@ -341,6 +341,9 @@ class SlideoutCart {
       Array.isArray(item.weights) && item.weights.length
         ? item.weights
         : [{ value: '200g', label: '200g', price: item.price }];
+    // 2026-11-27（使用者指示）：第二階段加入既有「研磨」選項（來源＝BeanItem.grinding_level）
+    const grinds = Array.isArray(item.grinds) ? item.grinds : [];
+    const defaultGrind = item.grind || (grinds[0] && grinds[0].value) || '';
 
     const infoRows = [
       item.flavor
@@ -350,6 +353,35 @@ class SlideoutCart {
         ? `<div class="bc-cart-reco-info__row"><dt>產地.</dt><dd>${this._escapeHtml(item.origin)}</dd></div>`
         : ''
     ].join('');
+
+    const weightChips = weights
+      .map(
+        (w, i) => `
+                  <li>
+                    <button type="button" class="bc-cart-reco-chip" data-reco-weight="${this._escapeHtml(w.value)}" aria-pressed="${i === 0 ? 'true' : 'false'}">
+                      <span>${this._escapeHtml(w.label)}</span>
+                      <span class="bc-cart-reco-chip__price">$${w.price}</span>
+                    </button>
+                  </li>`
+      )
+      .join('');
+
+    const grindChips = grinds.length
+      ? `
+                <p class="bc-cart-reco-options__header">研磨</p>
+                <ul class="bc-cart-reco-options__list" role="group" aria-label="研磨">
+                  ${grinds
+                    .map(
+                      g => `
+                  <li>
+                    <button type="button" class="bc-cart-reco-chip" data-reco-grind="${this._escapeHtml(g.value)}" aria-pressed="${g.value === defaultGrind ? 'true' : 'false'}">
+                      <span>${this._escapeHtml(g.label)}</span>
+                    </button>
+                  </li>`
+                    )
+                    .join('')}
+                </ul>`
+      : '';
 
     return `
       <article class="bc-cart-reco-card" data-reco-key="${item.type}:${item.id}">
@@ -369,20 +401,13 @@ class SlideoutCart {
             </button>
             <div class="bc-cart-reco-options" id="bc-reco-opt-${item.id}" inert>
               <div class="bc-cart-reco-options__inner">
-                <p class="bc-cart-reco-options__header">選擇重量</p>
-                <ul class="bc-cart-reco-options__list">
-                  ${weights
-                    .map(
-                      w => `
-                    <li>
-                      <button type="button" class="bc-cart-reco-variant" data-reco-add="${item.id}" data-weight="${this._escapeHtml(w.value)}">
-                        <span>${this._escapeHtml(w.label)}</span>
-                        <span class="bc-cart-reco-variant__price">$${w.price}</span>
-                      </button>
-                    </li>`
-                    )
-                    .join('')}
-                </ul>
+                <ul class="bc-cart-reco-options__list" role="group" aria-label="重量">
+                  ${weightChips}
+                </ul>${grindChips}
+                <button type="button" class="bc-cart-reco-add" data-reco-add="${item.id}">
+                  <span>加入購物車</span>
+                  <span class="bc-cart-reco-add__price" data-reco-add-price>$${item.price}</span>
+                </button>
                 <p class="bc-cart-reco-quick__msg" role="status"></p>
               </div>
             </div>
@@ -410,10 +435,41 @@ class SlideoutCart {
       return;
     }
 
+    // 2026-11-27（使用者指示）：第二階段的重量／研磨只是「選擇」，按下方加入鈕才真的加購
+    const weightChip = e.target.closest('[data-reco-weight]');
+    if (weightChip) {
+      e.preventDefault();
+      this._selectRecoChip(weightChip, '[data-reco-weight]');
+      return;
+    }
+
+    const grindChip = e.target.closest('[data-reco-grind]');
+    if (grindChip) {
+      e.preventDefault();
+      this._selectRecoChip(grindChip, '[data-reco-grind]');
+      return;
+    }
+
     const addBtn = e.target.closest('[data-reco-add]');
     if (addBtn) {
       e.preventDefault();
       this._addRecoToCart(addBtn);
+    }
+  }
+
+  /** 選項 chip 單選（同群組同時只有一個 aria-pressed="true"）；重量變更同步按鈕價格 */
+  _selectRecoChip(chip, selector) {
+    const card = chip.closest('.bc-cart-reco-card');
+    if (!card) return;
+
+    card.querySelectorAll(selector).forEach(el => {
+      el.setAttribute('aria-pressed', el === chip ? 'true' : 'false');
+    });
+
+    if (selector === '[data-reco-weight]') {
+      const price = card.querySelector('[data-reco-add-price]');
+      const chipPrice = chip.querySelector('.bc-cart-reco-chip__price');
+      if (price && chipPrice) price.textContent = chipPrice.textContent;
     }
   }
 
@@ -431,26 +487,36 @@ class SlideoutCart {
     const toggle = card.querySelector('[data-reco-toggle]');
     const options = card.querySelector('.bc-cart-reco-options');
     const label = card.querySelector('.bc-cart-reco-quick__label');
+    const icon = card.querySelector('.bc-cart-reco-quick__icon');
 
     card.classList.toggle('is-open', open);
     options?.classList.toggle('is-open', open);
     if (options) options.inert = !open;
     toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (label) label.textContent = open ? '選擇重量' : '加入購物車';
+    // 2026-11-27（使用者指示）：展開不旋轉方框，只把字元換成「×」
+    if (label) label.textContent = open ? '重量' : '加入購物車';
+    if (icon) icon.textContent = open ? '×' : '+';
 
     if (open) this._recoOpenKey = key;
     else if (this._recoOpenKey === key) this._recoOpenKey = null;
   }
 
-  /** 第二階段選定重量 → 直接加入購物車並刷新抽屜 */
+  /** 第二階段按下確認鈕 → 依目前選取重量／研磨加入購物車並刷新抽屜 */
   async _addRecoToCart(btn) {
     const card = btn.closest('.bc-cart-reco-card');
+    if (!card) return;
+
     const beanId = btn.dataset.recoAdd;
-    const weight = btn.dataset.weight || '200g';
-    if (!card || !beanId || this._recoBusy) return;
+    const weightChip = card.querySelector('[data-reco-weight][aria-pressed="true"]');
+    const grindChip = card.querySelector('[data-reco-grind][aria-pressed="true"]');
+    const weight = (weightChip && weightChip.dataset.recoWeight) || '200g';
+    const grind = (grindChip && grindChip.dataset.recoGrind) || '';
+    if (!beanId || this._recoBusy) return;
 
     const msg = card.querySelector('.bc-cart-reco-quick__msg');
-    const controls = card.querySelectorAll('[data-reco-toggle], [data-reco-add]');
+    const controls = card.querySelectorAll(
+      '[data-reco-toggle], [data-reco-add], [data-reco-weight], [data-reco-grind]'
+    );
     this._recoBusy = beanId;
     controls.forEach(el => {
       el.disabled = true;
@@ -461,6 +527,8 @@ class SlideoutCart {
       const body = new FormData();
       body.append('weight', weight);
       body.append('quantity', '1');
+      // 研磨沿用詳情頁同一欄位名（add_to_cart 會寫入 grinding_level）
+      if (grind) body.append('option_grinding_level', grind);
 
       const response = await fetch(`/cart/add/${beanId}/bean/`, {
         method: 'POST',

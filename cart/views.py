@@ -471,7 +471,7 @@ def format_price(value):
 # ===== 滑出購物車「推薦商品」 =====
 # 2026-11-27：比照 WatchHouse 購物車推薦面板（.cart-recommendations）。
 # 2026-11-27（使用者指示）：推薦改為「只推咖啡豆」，且卡片本身可兩段式直接加購
-#   （第一段＝加入購物車文字鈕，第二段＝選重量 200g／500g）。
+#   （第一段＝加入購物車文字鈕，第二段＝選重量 200g／500g ＋研磨）。
 #   卡片不再顯示品類角標，故回傳資料不含 kind。
 # 規則：
 #   1. 只取 BeanItem（is_published=True）
@@ -484,6 +484,21 @@ def _recommend_entry(bean):
 
     origin_group = next((g for g in BEAN_OPTION_GROUPS if g["key"] == "origin"), None)
     origin = bean_option_display_value(bean, origin_group) if origin_group else ""
+
+    # 第二階段研磨選項（2026-11-27 使用者指示）：
+    #   沿用既有選項組定義（key 同 BeanItem.grinding_level），該豆未勾選研磨組就不回傳，
+    #   避免客人選了卻在購物車／訂單看得到「該豆沒有的研磨」。
+    grinding_group = next(
+        (g for g in BEAN_OPTION_GROUPS if g["key"] == "grinding_level"), None
+    )
+    grinds = []
+    grind_default = ""
+    if grinding_group and getattr(bean, "option_grinding_level", False):
+        grinds = [
+            {"value": value, "label": label}
+            for value, label, *_ in grinding_group["choices"]
+        ]
+        grind_default = bean.grinding_level or grinding_group.get("default", "")
 
     # 第二階段重量選項：500g 未定價（0）時不列出，避免出現 $0
     weights = [
@@ -511,6 +526,8 @@ def _recommend_entry(bean):
         "origin": origin,
         "price": format_price(price),
         "weights": weights,
+        "grinds": grinds,
+        "grind": grind_default,
         "image": bean.get_index_image(),
         "url": reverse("bean", args=[bean.id]),
     }

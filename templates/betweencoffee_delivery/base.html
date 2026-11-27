@@ -47,8 +47,9 @@
                     「還有 N 項 ＋」展開；取代 4 行 icon 清單與 chip 列）
                     ＋卡片內距 18→22px、數量列 margin-top 12px、移除鈕靠右置中 → 升版號
           2026-11-23：第二主題色 --bc-theme2 色值 #FCFF4B → #D97C12（:root 兩行）→ 升版號
-          2026-11-27：滑出購物車新增「推薦商品」面板（.bc-cart-body／.bc-cart-reco*）→ 升版號 -->
-    <link rel="stylesheet" href={% static "css/bc-components.css" %}?v=20261127c />
+          2026-11-27：滑出購物車新增「推薦商品」面板（.bc-cart-body／.bc-cart-reco*）→ 升版號
+          2026-11-27（第二輪）：抽屜／推薦標題放大、徽章 22px、展開不旋轉、選項改 chips＋研磨 → 升版號 -->
+    <link rel="stylesheet" href={% static "css/bc-components.css" %}?v=20261127e />
 
     <!-- 2026-08-09: 全域響應式設計尺度系統（最後載入，覆蓋既有固定尺寸） -->
     <link rel="stylesheet" href={% static "css/responsive-system.css" %}?v=20260809l />
@@ -382,8 +383,9 @@
          必須早於 bc-slideout-cart.js（後者會呼叫 window.bcAttractPlace.anchorTop()） -->
     <script src={% static "js/bc-attract-place.js" %}?v=20261111a></script>
     <!-- 滑出購物車（2026-11-13：選項改可收合清單、關閉抽屜改靜默恢復浮動鈕 → 升版號）
-         2026-11-27：新增推薦商品面板載入／快取（/cart/recommendations/）→ 升版號 -->
-    <script src={% static "js/bc-slideout-cart.js" %}?v=20261127c></script>
+         2026-11-27：新增推薦商品面板載入／快取（/cart/recommendations/）→ 升版號
+         2026-11-27（第二輪）：選項 chips（重量／研磨）＋確認鈕、× 不旋轉 → 升版號 -->
+    <script src={% static "js/bc-slideout-cart.js" %}?v=20261127e></script>
     <!-- 2026-11-24: 全頁 MENU 覆蓋層行為（開關、Esc、點擊關閉、焦點圈、滾動鎖、
          與購物車互斥）。必須在 bc-slideout-cart.js 之後 —— 會讀 window.bcCart.isOpen。 -->
     <script src={% static "js/bc-fullmenu.js" %}?v=20261124a></script>

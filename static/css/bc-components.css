@@ -961,12 +961,22 @@ body {
   flex-shrink: 0;
 }
 .bc-cart-title {
-  font-size: 1.2rem;
+  /* 2026-11-27（使用者指示）：1.2rem → 1.5rem；數量徽章同步放大 */
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--bc-text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+/* 只有抽屜標題的數量徽章放大（全站 .bc-badge 不動） */
+.bc-cart-header .bc-cart-count {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+  line-height: 1;
 }
 .bc-cart-header-actions {
   display: flex;
@@ -1086,7 +1096,8 @@ body {
 }
 .bc-cart-reco__title {
   margin: 0;
-  font-size: 1.125rem;
+  /* 2026-11-27（使用者指示）：1.125rem → 1.5rem，與抽屜「購物車」同級 */
+  font-size: 1.5rem;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--bc-text);
@@ -1235,11 +1246,9 @@ body {
   font-weight: 400;
   line-height: 1;
   background: rgba(255, 255, 255, 0.08);
-  transition: rotate var(--bc-transition);
 }
-.bc-cart-reco-quick__toggle[aria-expanded='true'] .bc-cart-reco-quick__icon {
-  rotate: 45deg;
-}
+/* 2026-11-27（使用者指示）：展開時不要旋轉（旋轉會讓方框變成歪的菱形）
+   → 方框固定不轉，字元由 JS 換成「×」（_toggleRecoCard） */
 
 /* 第二段：重量選項（原站 .quick-add-options；本站 inline 展開，非底部彈層）
    grid-template-rows 0fr→1fr 不需 JS 量高；收合時由 JS 掛 inert 擋焦點 */
@@ -1255,47 +1264,83 @@ body {
   overflow: hidden;
   min-height: 0;
 }
+/* 選項組標題（重量／研磨）
+   2026-11-27（使用者指示）：不要白色底框 → 只留標題文字，靠間距分組 */
 .bc-cart-reco-options__header {
   margin: 0;
-  padding: 12px 0;
-  font-size: 0.875rem;
+  padding: 14px 0 8px;
+  font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--bc-text);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--bc-text-muted);
 }
+.bc-cart-reco-options__header:first-child {
+  padding-top: 0;
+}
+/* 選項 chips：重量（200g／500g）、研磨（免／細／中／粗）
+   2026-11-27（使用者指示）：標題不要白色底框；改成 2 欄 grid，兩組排列整齊不殘尾 */
 .bc-cart-reco-options__list {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
-  padding: 12px 0 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0;
+  list-style: none;
 }
-.bc-cart-reco-variant {
+.bc-cart-reco-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: none;
+  color: var(--bc-text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--bc-transition), border-color var(--bc-transition);
+}
+.bc-cart-reco-chip:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  color: var(--bc-gold-hover);
+}
+.bc-cart-reco-chip[aria-pressed='true'] {
+  border-color: var(--bc-gold);
+  color: var(--bc-gold);
+}
+.bc-cart-reco-chip__price {
+  font-variant-numeric: tabular-nums;
+}
+/* 第二階段確認鈕：選好重量／研磨後才加入（右側顯示目前重量價格） */
+.bc-cart-reco-add {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 0 0 6px;
-  border: 0;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   background: none;
   color: var(--bc-text);
   font-family: inherit;
   font-size: 0.875rem;
-  text-align: left;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
-  transition: opacity var(--bc-transition), color var(--bc-transition);
+  transition: color var(--bc-transition), border-color var(--bc-transition);
 }
-.bc-cart-reco-variant:hover {
+.bc-cart-reco-add:hover {
+  border-color: var(--bc-gold);
   color: var(--bc-gold);
 }
-/* hover 某一列時，其餘列淡出（原站 .quick-add__variant 的行為） */
-.bc-cart-reco-options__list:has(:hover) .bc-cart-reco-variant:not(:hover) {
-  opacity: 0.4;
-}
-.bc-cart-reco-variant__price {
+.bc-cart-reco-add__price {
   font-variant-numeric: tabular-nums;
 }
-.bc-cart-reco-variant:disabled,
+.bc-cart-reco-chip:disabled,
+.bc-cart-reco-add:disabled,
 .bc-cart-reco-quick__toggle:disabled {
   opacity: 0.4;
   cursor: default;
@@ -1369,9 +1414,9 @@ body {
   .bc-cart-reco-card__img,
   .bc-cart-reco-card__name,
   .bc-cart-reco-quick__toggle,
-  .bc-cart-reco-quick__icon,
   .bc-cart-reco-options,
-  .bc-cart-reco-variant {
+  .bc-cart-reco-chip,
+  .bc-cart-reco-add {
     transition: none;
   }
 }
