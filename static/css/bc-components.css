@@ -1005,25 +1005,39 @@ body {
   color: var(--bc-text);
 }
 
-.bc-cart-items {
+/* 2026-11-27：`.bc-cart-body`＝<992px 的捲動容器（商品＋推薦一起捲）。
+   ≥992px 由下方 media query 把捲動還給 #bc-cart-items，推薦面板才能掛到抽屜左緣外。 */
+.bc-cart-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.bc-cart-items {
+  flex: 0 0 auto;
+  overflow: visible;
   padding: 16px 24px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
-.bc-cart-items::-webkit-scrollbar {
-  width: 5px;
+/* 空車：撐滿可視高度，維持原本垂直置中 */
+.bc-cart-items.is-empty {
+  flex: 1;
 }
-.bc-cart-items::-webkit-scrollbar-track {
-  background: transparent;
+
+/* 2026-11-27（使用者指示）：抽屜右側垂直捲軸不顯示（仍可正常捲動） */
+.bc-cart-body,
+.bc-cart-items,
+.bc-cart-reco {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.bc-cart-items::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-}
-.bc-cart-items::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+.bc-cart-body::-webkit-scrollbar,
+.bc-cart-items::-webkit-scrollbar,
+.bc-cart-reco::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 .bc-cart-empty {
   display: flex;
@@ -1049,6 +1063,317 @@ body {
   font-size: 1.1rem;
   color: var(--bc-text);
   margin: 0;
+}
+
+/* ===== 購物車「推薦商品」（2026-11-27，比照 WatchHouse .cart-recommendations） =====
+   <992px：商品列表下方的橫向捲動卡片列（原站 <768 的設計）
+   ≥992px：抽屜左緣 280px 側欄，開啟時以 translateX(-100%) 從抽屜後方滑出 */
+.bc-cart-reco {
+  display: none; /* 由 JS 在車內有商品時掛 .is-active */
+  flex: 0 0 auto;
+}
+.bc-cart-reco.is-active {
+  display: block;
+}
+.bc-cart-reco__container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 30px;
+}
+.bc-cart-reco__header {
+  padding-inline: 24px;
+}
+.bc-cart-reco__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--bc-text);
+}
+.bc-cart-reco__products {
+  display: flex;
+  gap: 12px;
+  padding-inline: 24px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* 有 padding 的橫向 snap 列：snapport 也要內縮，否則第一張會被吸附到 padding 之外（文字被切） */
+  scroll-padding-inline: 24px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bc-cart-reco__products::-webkit-scrollbar {
+  display: none;
+}
+
+/* 卡片（對應原站 .product-card：媒體 260/350 → 名稱／資訊列 → 文字加購鈕 → 重量選項）
+   2026-11-27：改為 WatchHouse 風（無外框、無圓角、1px 細分隔線、純文字按鈕） */
+.bc-cart-reco-card {
+  flex: 0 0 60%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+/* 2026-11-27（使用者指示）：媒體不給底色（原本 var(--bc-bg-card)） */
+.bc-cart-reco-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 260 / 350;
+  overflow: hidden;
+}
+.bc-cart-reco-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  /* 2026-11-27（使用者指示）：豆圖再縮小 15%。用 scale 保留 hover 基準（0.85 × 1.05） */
+  scale: 0.85;
+  transition: scale 0.5s ease-out;
+}
+.bc-cart-reco-card__media:hover .bc-cart-reco-card__img {
+  scale: 0.8925;
+}
+.bc-cart-reco-card__footer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bc-cart-reco-card__name {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--bc-text);
+  text-decoration: none;
+  transition: color var(--bc-transition);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bc-cart-reco-card__name:hover {
+  color: var(--bc-gold);
+}
+
+/* 資訊列（原站 .product-card-info）：2 欄 grid、label 12px/500、值 12px */
+.bc-cart-reco-info {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 8px 12px;
+  min-height: 34px;
+  margin: 0;
+}
+.bc-cart-reco-info__row {
+  display: contents;
+}
+.bc-cart-reco-info dt {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--bc-text-muted);
+}
+.bc-cart-reco-info dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--bc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 第一段：文字加購鈕（原站 .quick-add-button：滿版、上緣 hairline、右側價格＋「+」） */
+.bc-cart-reco-quick {
+  /* 手機並排時把加購列壓到卡片底部（資訊列有無不影響），價格／圖示才會跨卡對齊 */
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+.bc-cart-reco-quick__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: none;
+  color: var(--bc-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--bc-transition);
+}
+.bc-cart-reco-quick__toggle:hover {
+  color: var(--bc-gold);
+}
+/* 2026-11-27（使用者指示）：價格與「+」靠「加入購物車」右側成一組，字與圖示水平對齊 */
+.bc-cart-reco-quick__meta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.bc-cart-reco-quick__price {
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.bc-cart-reco-quick__icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.08);
+  transition: rotate var(--bc-transition);
+}
+.bc-cart-reco-quick__toggle[aria-expanded='true'] .bc-cart-reco-quick__icon {
+  rotate: 45deg;
+}
+
+/* 第二段：重量選項（原站 .quick-add-options；本站 inline 展開，非底部彈層）
+   grid-template-rows 0fr→1fr 不需 JS 量高；收合時由 JS 掛 inert 擋焦點 */
+.bc-cart-reco-options {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bc-cart-reco-options.is-open {
+  grid-template-rows: 1fr;
+}
+.bc-cart-reco-options__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.bc-cart-reco-options__header {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bc-text);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.bc-cart-reco-options__list {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.bc-cart-reco-variant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--bc-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity var(--bc-transition), color var(--bc-transition);
+}
+.bc-cart-reco-variant:hover {
+  color: var(--bc-gold);
+}
+/* hover 某一列時，其餘列淡出（原站 .quick-add__variant 的行為） */
+.bc-cart-reco-options__list:has(:hover) .bc-cart-reco-variant:not(:hover) {
+  opacity: 0.4;
+}
+.bc-cart-reco-variant__price {
+  font-variant-numeric: tabular-nums;
+}
+.bc-cart-reco-variant:disabled,
+.bc-cart-reco-quick__toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bc-cart-reco-quick__msg {
+  min-height: 1em;
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--bc-gold-hover);
+}
+
+/* 768–991（平板）：抽屜內橫向捲動，一屏約兩張卡 */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .bc-cart-reco-card {
+    flex: 0 0 calc(50% - 6px);
+  }
+}
+
+/* ≥992（桌機）：抽屜左緣 280px 側欄，從抽屜後方滑出 */
+@media (min-width: 992px) {
+  .bc-cart-body {
+    overflow: visible;
+  }
+  .bc-cart-items {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .bc-cart-reco {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100%;
+    padding-bottom: 20px;
+    background: #0e0e0e;
+    border-right: 1px solid var(--bc-border);
+    overflow-y: auto;
+    opacity: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity var(--bc-transition), transform var(--bc-transition);
+  }
+  .bc-cart-drawer.open .bc-cart-reco.is-active {
+    opacity: 1;
+    transform: translateX(-100%);
+    pointer-events: auto;
+    transition-delay: 0.125s;
+  }
+  .bc-cart-reco__container {
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+    padding-inline: 24px;
+  }
+  .bc-cart-reco__header,
+  .bc-cart-reco__products {
+    padding-inline: 0;
+  }
+  .bc-cart-reco__products {
+    flex-direction: column;
+    gap: 40px;
+    overflow: visible;
+  }
+  .bc-cart-reco-card {
+    flex: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-cart-reco,
+  .bc-cart-reco-card__img,
+  .bc-cart-reco-card__name,
+  .bc-cart-reco-quick__toggle,
+  .bc-cart-reco-quick__icon,
+  .bc-cart-reco-options,
+  .bc-cart-reco-variant {
+    transition: none;
+  }
 }
 
 .bc-cart-item {

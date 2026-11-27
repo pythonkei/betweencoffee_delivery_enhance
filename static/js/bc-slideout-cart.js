@@ -18,6 +18,9 @@ class SlideoutCart {
       itemsSelector: '#bc-cart-items',
       totalSelector: '#bc-cart-total',
       badgeSelector: '.bc-cart-count',
+      // 2026-11-27：推薦商品面板（WatchHouse 式 .cart-recommendations）
+      recoSelector: '#bc-cart-reco',
+      recoProductsSelector: '#bc-cart-reco-products',
       ...options
     };
 
@@ -25,10 +28,18 @@ class SlideoutCart {
     this.drawer = document.querySelector(this.options.drawerSelector);
     this.itemsContainer = document.querySelector(this.options.itemsSelector);
     this.totalEl = document.querySelector(this.options.totalSelector);
+    this.reco = document.querySelector(this.options.recoSelector);
+    this.recoProducts = document.querySelector(this.options.recoProductsSelector);
 
     if (!this.drawer) return;
 
     this.isOpen = false;
+    // 2026-11-27：推薦商品快取簽章（＝車內 item_id 集合；變動才重打 API）
+    this._recoSignature = '';
+    // 2026-11-27：推薦卡片「第二階段：選重量」展開狀態（一次只開一張）
+    this._recoOpenKey = null;
+    // 2026-11-27：進行中的推薦卡加購請求（防連點）
+    this._recoBusy = null;
     // 2026-11-13：已展開選項的卡片 key（收合式選項清單用；重新渲染時保留展開狀態）
     this._expandedOptions = new Set();
     this.csrfToken = this._getCSRF();
@@ -136,6 +147,9 @@ class SlideoutCart {
     // 監聽自定義事件：加入購物車後刷新（不自動打開面板）
     document.addEventListener('cart:updated', () => this._loadItems());
 
+    // 2026-11-27：推薦卡片兩段式加購（事件委派；推薦清單每次都會整批重繪）
+    this.recoProducts?.addEventListener('click', (e) => this._handleRecoClick(e));
+
     // 滾動監聽：導覽列購物車不可見時顯示浮動按鈕
     this._initFloatingCartScrollListener();
 
@@ -162,6 +176,8 @@ class SlideoutCart {
       if (data.success) {
         this._renderItems(data);
         this._updateBadge(data.cart_total_items);
+        // 2026-11-27：推薦商品（有商品才顯示；依車內品項快取，避免每次開啟都打 API）
+        this._syncRecommendations(data);
       } else {
         this._renderEmpty();
       }
@@ -179,6 +195,9 @@ class SlideoutCart {
       this._renderEmpty();
       return;
     }
+
+    // 2026-11-27：有商品 → 解除「空車撐滿高度」（.bc-cart-items.is-empty）
+    this.itemsContainer.classList.remove('is-empty');
 
     let html = '';
     items.forEach(item => {
@@ -225,6 +244,8 @@ class SlideoutCart {
 
   _renderEmpty() {
     if (!this.itemsContainer) return;
+    // 2026-11-27：空車撐滿可視高度（推薦面板同時隱藏）
+    this.itemsContainer.classList.add('is-empty');
     this.itemsContainer.innerHTML = `
       <div class="bc-cart-empty">
         <div class="bc-cart-empty-icon"><i class="icon-shopping-cart" style="font-size:3rem;"></i></div>
@@ -232,6 +253,257 @@ class SlideoutCart {
       </div>
     `;
     if (this.totalEl) this.totalEl.textContent = '$0';
+    this._hideRecommendations();
+  }
+
+  // ===== 推薦商品（2026-11-27，比照 WatchHouse .cart-recommendations） =====
+
+  /**
+   * 購物車有商品才顯示推薦；以「車內 item_id 集合」為簽章快取，
+   * 同一組商品重複開關抽屜不會重打 API。
+   */
+  _syncRecommendations(data) {
+    const count =
+      (data && (data.cart_total_items ?? (data.items || []).length)) || 0;
+    if (!this.reco || !this.recoProducts || !count) {
+      this._hideRecommendations();
+      return;
+    }
+
+    const signature = (data.items || [])
+      .map(item => item.item_id)
+      .sort()
+      .join('|');
+
+    if (signature === this._recoSignature && this.recoProducts.childElementCount) {
+      this._showRecommendations();
+      return;
+    }
+
+    this._recoSignature = signature;
+    this._loadRecommendations(signature);
+  }
+
+  async _loadRecommendations(signature) {
+    try {
+      const response = await fetch('/cart/recommendations/?limit=4', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await response.json();
+
+      // 期間購物車已變動 → 丟棄這次結果（新的請求會接手）
+      if (signature !== this._recoSignature) return;
+
+      const items = (data && data.items) || [];
+      if (!data.success || items.length === 0) {
+        this._renderRecommendations([]);
+        this._hideRecommendations();
+        return;
+      }
+
+      this._renderRecommendations(items);
+      this._showRecommendations();
+    } catch (err) {
+      console.error('推薦商品載入失敗:', err);
+      this._hideRecommendations();
+    }
+  }
+
+  _renderRecommendations(items) {
+    if (!this.recoProducts) return;
+    if (items.length === 0) {
+      this.recoProducts.innerHTML = '';
+      this._recoOpenKey = null;
+      return;
+    }
+
+    this.recoProducts.innerHTML = items
+      .map(item => this._renderRecoCard(item))
+      .join('');
+
+    // 重繪前開著的那張，若還在清單裡就還原展開狀態
+    if (this._recoOpenKey) {
+      const card = this.recoProducts.querySelector(
+        `.bc-cart-reco-card[data-reco-key="${this._recoOpenKey}"]`
+      );
+      if (card) this._toggleRecoCard(card, true);
+      else this._recoOpenKey = null;
+    }
+  }
+
+  /**
+   * 推薦卡片（比照 WatchHouse .product-card + .quick-add 兩段式）
+   * 第一段＝「加入購物車」文字鈕（右側價格＋方框 +），第二段＝重量選項列
+   * 2026-11-27（使用者指示）：卡名下方不再顯示「咖啡豆」角標、按鈕與標題都不帶句點
+   */
+  _renderRecoCard(item) {
+    const weights =
+      Array.isArray(item.weights) && item.weights.length
+        ? item.weights
+        : [{ value: '200g', label: '200g', price: item.price }];
+
+    const infoRows = [
+      item.flavor
+        ? `<div class="bc-cart-reco-info__row"><dt>風味.</dt><dd>${this._escapeHtml(item.flavor)}</dd></div>`
+        : '',
+      item.origin
+        ? `<div class="bc-cart-reco-info__row"><dt>產地.</dt><dd>${this._escapeHtml(item.origin)}</dd></div>`
+        : ''
+    ].join('');
+
+    return `
+      <article class="bc-cart-reco-card" data-reco-key="${item.type}:${item.id}">
+        <a class="bc-cart-reco-card__media" href="${item.url}" data-reco-link>
+          <img class="bc-cart-reco-card__img" src="${item.image}" alt="${this._escapeHtml(item.name)}" loading="lazy" decoding="async">
+        </a>
+        <div class="bc-cart-reco-card__footer">
+          <a class="bc-cart-reco-card__name" href="${item.url}" data-reco-link>${this._escapeHtml(item.name)}</a>
+          ${infoRows ? `<dl class="bc-cart-reco-info">${infoRows}</dl>` : ''}
+          <div class="bc-cart-reco-quick">
+            <button type="button" class="bc-cart-reco-quick__toggle" aria-expanded="false" aria-controls="bc-reco-opt-${item.id}" data-reco-toggle>
+              <span class="bc-cart-reco-quick__label">加入購物車</span>
+              <span class="bc-cart-reco-quick__meta">
+                <span class="bc-cart-reco-quick__price">$${item.price}</span>
+                <span class="bc-cart-reco-quick__icon" aria-hidden="true">+</span>
+              </span>
+            </button>
+            <div class="bc-cart-reco-options" id="bc-reco-opt-${item.id}" inert>
+              <div class="bc-cart-reco-options__inner">
+                <p class="bc-cart-reco-options__header">選擇重量</p>
+                <ul class="bc-cart-reco-options__list">
+                  ${weights
+                    .map(
+                      w => `
+                    <li>
+                      <button type="button" class="bc-cart-reco-variant" data-reco-add="${item.id}" data-weight="${this._escapeHtml(w.value)}">
+                        <span>${this._escapeHtml(w.label)}</span>
+                        <span class="bc-cart-reco-variant__price">$${w.price}</span>
+                      </button>
+                    </li>`
+                    )
+                    .join('')}
+                </ul>
+                <p class="bc-cart-reco-quick__msg" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  /** 推薦卡片點擊（委派）：商品連結 / 展開重量 / 選重量加購 */
+  _handleRecoClick(e) {
+    const link = e.target.closest('[data-reco-link]');
+    if (link) {
+      // 點圖或名稱即離開頁面：先關面板，避免返回時抽屜仍開著蓋住內頁
+      this.close();
+      return;
+    }
+
+    const toggle = e.target.closest('[data-reco-toggle]');
+    if (toggle) {
+      e.preventDefault();
+      const card = toggle.closest('.bc-cart-reco-card');
+      if (!card) return;
+      this._toggleRecoCard(card, toggle.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
+
+    const addBtn = e.target.closest('[data-reco-add]');
+    if (addBtn) {
+      e.preventDefault();
+      this._addRecoToCart(addBtn);
+    }
+  }
+
+  /** 展開／收合某張推薦卡的第二階段（一次只開一張） */
+  _toggleRecoCard(card, open) {
+    if (!card) return;
+
+    if (open) {
+      this.recoProducts?.querySelectorAll('.bc-cart-reco-card').forEach(other => {
+        if (other !== card) this._toggleRecoCard(other, false);
+      });
+    }
+
+    const key = card.dataset.recoKey;
+    const toggle = card.querySelector('[data-reco-toggle]');
+    const options = card.querySelector('.bc-cart-reco-options');
+    const label = card.querySelector('.bc-cart-reco-quick__label');
+
+    card.classList.toggle('is-open', open);
+    options?.classList.toggle('is-open', open);
+    if (options) options.inert = !open;
+    toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (label) label.textContent = open ? '選擇重量' : '加入購物車';
+
+    if (open) this._recoOpenKey = key;
+    else if (this._recoOpenKey === key) this._recoOpenKey = null;
+  }
+
+  /** 第二階段選定重量 → 直接加入購物車並刷新抽屜 */
+  async _addRecoToCart(btn) {
+    const card = btn.closest('.bc-cart-reco-card');
+    const beanId = btn.dataset.recoAdd;
+    const weight = btn.dataset.weight || '200g';
+    if (!card || !beanId || this._recoBusy) return;
+
+    const msg = card.querySelector('.bc-cart-reco-quick__msg');
+    const controls = card.querySelectorAll('[data-reco-toggle], [data-reco-add]');
+    this._recoBusy = beanId;
+    controls.forEach(el => {
+      el.disabled = true;
+    });
+    if (msg) msg.textContent = '';
+
+    try {
+      const body = new FormData();
+      body.append('weight', weight);
+      body.append('quantity', '1');
+
+      const response = await fetch(`/cart/add/${beanId}/bean/`, {
+        method: 'POST',
+        body,
+        headers: {
+          'X-CSRFToken': this.csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || '加入購物車失敗');
+      }
+
+      // 成功：收合第二階段、清掉推薦快取簽章，讓 _loadItems 重算推薦
+      this._recoOpenKey = null;
+      this._recoSignature = '';
+      await this._loadItems();
+    } catch (err) {
+      console.error('推薦商品加入購物車失敗:', err);
+      if (msg) msg.textContent = '加入失敗，請再試一次';
+      controls.forEach(el => {
+        el.disabled = false;
+      });
+    } finally {
+      this._recoBusy = null;
+    }
+  }
+
+
+  _showRecommendations() {
+    if (!this.reco) return;
+    this.reco.classList.add('is-active');
+    this.reco.removeAttribute('inert');
+    this.reco.setAttribute('aria-hidden', 'false');
+  }
+
+  _hideRecommendations() {
+    if (!this.reco) return;
+    this.reco.classList.remove('is-active');
+    this.reco.setAttribute('inert', '');
+    this.reco.setAttribute('aria-hidden', 'true');
   }
 
   async _updateQuantity(key, delta) {

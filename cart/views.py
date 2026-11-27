@@ -6,9 +6,14 @@ from decimal import Decimal
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from eshop.models import BeanItem, CoffeeItem
+from eshop.models.option_definitions import (
+    BEAN_OPTION_GROUPS,
+    bean_option_display_value,
+)
 from eshop.view_utils import handle_cart_error
 
 from .cart import Cart
@@ -461,3 +466,95 @@ def format_price(value):
             return formatted.rstrip("0").rstrip(".")
     except:
         return "0"
+
+
+# ===== 滑出購物車「推薦商品」 =====
+# 2026-11-27：比照 WatchHouse 購物車推薦面板（.cart-recommendations）。
+# 2026-11-27（使用者指示）：推薦改為「只推咖啡豆」，且卡片本身可兩段式直接加購
+#   （第一段＝加入購物車文字鈕，第二段＝選重量 200g／500g）。
+#   卡片不再顯示品類角標，故回傳資料不含 kind。
+# 規則：
+#   1. 只取 BeanItem（is_published=True）
+#   2. 排除已在購物車內的豆（bean id）
+#   3. 排序沿用豆單的 sort_order, id（與 BeanMenu 一致）
+def _recommend_entry(bean):
+    """把 BeanItem 轉成推薦卡片需要的欄位（含第二階段重量選項）"""
+    # 咖啡豆以 200g 作為卡片顯示價（與購物車預設重量一致）
+    price = bean.get_price("200g")
+
+    origin_group = next((g for g in BEAN_OPTION_GROUPS if g["key"] == "origin"), None)
+    origin = bean_option_display_value(bean, origin_group) if origin_group else ""
+
+    # 第二階段重量選項：500g 未定價（0）時不列出，避免出現 $0
+    weights = [
+        {
+            "value": "200g",
+            "label": "200g",
+            "price": format_price(bean.get_price("200g")),
+        }
+    ]
+    if bean.price_500g and bean.price_500g > 0:
+        weights.append(
+            {
+                "value": "500g",
+                "label": "500g",
+                "price": format_price(bean.get_price("500g")),
+            }
+        )
+
+    return {
+        "type": "bean",
+        "id": bean.id,
+        "name": bean.name,
+        "note": (bean.highlight or "").strip(),
+        "flavor": (bean.flavor or "").strip(),
+        "origin": origin,
+        "price": format_price(price),
+        "weights": weights,
+        "image": bean.get_index_image(),
+        "url": reverse("bean", args=[bean.id]),
+    }
+
+
+@require_GET
+def cart_recommendations(request):
+    """推薦咖啡豆 API（供 #bc-cart-reco 使用）
+
+    Query params:
+        limit: 回傳筆數，預設 4、夾在 2~6
+    """
+    try:
+        cart = Cart(request)
+        if len(cart) == 0:
+            return JsonResponse({"success": True, "signature": "", "items": []})
+
+        in_cart_bean_ids = set()
+        for item in cart:
+            if item.get("type") != "bean":
+                continue
+            try:
+                in_cart_bean_ids.add(int(str(item["item_id"]).split("_")[1]))
+            except (KeyError, ValueError, IndexError):
+                continue
+
+        try:
+            limit = int(request.GET.get("limit", 4))
+        except (TypeError, ValueError):
+            limit = 4
+        limit = max(2, min(6, limit))
+
+        queryset = (
+            BeanItem.objects.filter(is_published=True)
+            .exclude(id__in=in_cart_bean_ids)
+            .order_by("sort_order", "id")[:limit]
+        )
+        items = [_recommend_entry(bean) for bean in queryset]
+
+        signature = f"bean:{','.join(str(i) for i in sorted(in_cart_bean_ids))}"
+
+        return JsonResponse(
+            {"success": True, "signature": f"{signature}#{limit}", "items": items}
+        )
+    except Exception as e:
+        logger.error(f"取得推薦商品錯誤: {str(e)}")
+        return JsonResponse({"success": False, "signature": "", "items": []})

@@ -14,6 +14,8 @@ urlpatterns = [
     ),
     path("remove/<str:item_key>/", views.remove_from_cart, name="remove_from_cart"),
     path("count/", views.cart_count, name="cart_count"),
+    # 2026-11-27：滑出購物車「推薦商品」區塊（#bc-cart-reco）
+    path("recommendations/", views.cart_recommendations, name="cart_recommendations"),
     path("update_cart/", views.update_cart, name="update_cart"),
     path("clear/", views.clear_cart, name="clear_cart"),
     path("create_order/", views.create_order, name="create_order"),

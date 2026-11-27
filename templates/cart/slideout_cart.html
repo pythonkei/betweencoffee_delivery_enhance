@@ -23,12 +23,28 @@
     </div>
   </div>
 
-  <!-- 商品列表 -->
-  <div id="bc-cart-items" class="bc-cart-items">
-    <div class="bc-cart-empty">
-      <div class="bc-cart-empty-icon"><i class="icon-shopping-cart bc-cart-empty-cart-icon"></i></div>
-      <p class="bc-cart-empty-sub">來一杯咖啡吧</p>
+  <!-- 商品列表 + 推薦商品 -->
+  <!-- 2026-11-27：`.bc-cart-body` 是 <992px 的「整段捲動」容器（商品＋推薦一起捲）；
+       ≥992px 時捲動還給 #bc-cart-items，推薦面板才能 absolute 掛到抽屜左緣外不被裁切。 -->
+  <div class="bc-cart-body">
+    <div id="bc-cart-items" class="bc-cart-items is-empty">
+      <div class="bc-cart-empty">
+        <div class="bc-cart-empty-icon"><i class="icon-shopping-cart bc-cart-empty-cart-icon"></i></div>
+        <p class="bc-cart-empty-sub">來一杯咖啡吧</p>
+      </div>
     </div>
+
+    <!-- 推薦咖啡豆（比照 WatchHouse .cart-recommendations ＋ .quick-add 兩段式加購）
+         2026-11-27：只推咖啡豆；卡片第一段「加入購物車」→ 第二段展開選重量（200g／500g）
+         <992px：商品下方的橫向捲動卡片列；≥992px：抽屜左緣 280px 側欄，開啟時從抽屜後方滑出 -->
+    <aside id="bc-cart-reco" class="bc-cart-reco" aria-label="推薦咖啡豆" aria-hidden="true" inert>
+      <div class="bc-cart-reco__container">
+        <div class="bc-cart-reco__header">
+          <p class="bc-cart-reco__title">{推薦咖啡豆}</p>
+        </div>
+        <div id="bc-cart-reco-products" class="bc-cart-reco__products"></div>
+      </div>
+    </aside>
   </div>
 
   <!-- 底部結帳欄 -->
