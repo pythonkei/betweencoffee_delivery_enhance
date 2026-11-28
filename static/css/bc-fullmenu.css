@@ -66,6 +66,11 @@
          min(…) 的 0.78em 是「英文 ≤ 中文 78%」護欄（會員中心在 992–1100 中文僅 16px，
          否則 MEMBER 會與中文同大）。實測 @1440：COFFEE 24.5、BEANS 14.4、MEMBER 14.4、
          ORDERS 14.4、CART 16px（第二輪分別為 21.6／12.5／11.5／11.5／12.8）。
+      ⑩ 2026-11-28 第五輪（使用者指示「Logo 文字 { BETWEEN } 與 nav 一致」）：
+         .bc-fm__mark 改為「與 .bc-navbar-brand-fixed 同一組值」——
+         字族加 Arial 後備、字級 44／42／32／28px（四個斷點）、字距改回絕對值 −2px、
+         補 text-transform: uppercase（nav 靠這條顯示 BETWEEN，紙框原本是大小寫混合
+         「Between」）＋ white-space: nowrap。只有顏色不同（白紙上黑字）。
    ------------------------------------------------------------
    層級：.bc-fm z-index 99995
          > 頁面內容、#ftco-navbar(100)、.bc-navbar-brand-fixed(9990)、
@@ -124,14 +129,20 @@
   transform: translate(-50%, -50%) scale(1);
 }
 .bc-fm__mark {
-  /* 2026-11-28（使用者指示「Logo 文字加大、縮小各字母間距與 nav 一致」）：
-     · 字級 clamp(1.1rem,1.5vw,1.5rem) → clamp(1.5rem,2.4vw,2.4rem)（@1440 = 34.6px）
-     · 字距 0.02em → −0.04167em ＝ 左上 .bc-navbar-brand-fixed 的 −2px ÷ 48px
-       （bc-components.css:140；同一支 Mogra、同一組 ｛ ｝） */
-  font-family: 'Mogra', 'Noto Sans TC', sans-serif;
-  font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+  /* 2026-11-28 第五輪（使用者指示「Logo 文字 { BETWEEN } 與 nav 一致」）：
+     直接沿用左上 .bc-navbar-brand-fixed（bc-components.css:129）的同一組值，不再自己算：
+     · 字族 "Mogra","Noto Sans TC",Arial,sans-serif（含 Arial 後備，與 nav 一字不差）
+     · 字級 44px ／ ≤991：42px ／ ≤767：32px ／ ≤575：28px（見下方三個 media query）
+     · 字距 −2px（nav 是絕對值，非 em ⇒ 各字級都一樣，改回 em 會不一致）
+     · text-transform: uppercase ⇒ 顯示 ｛ BETWEEN ｝（nav 也是靠這條轉大寫；
+       原始標記兩邊都是「&#65371; Between &#65373;」，差異只在這條）
+     · 只有顏色不同：紙框是白底 ⇒ 黑字（nav 是白字 + mix-blend-mode: difference） */
+  font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
+  font-size: 44px;
   line-height: 1;
-  letter-spacing: -0.04167em;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--bc-bg, #0e0e0e);
 }
 
@@ -279,6 +290,10 @@
     width: 66%;
     height: 52%;
   }
+  /* 2026-11-28 第五輪：紙框 logo 字級跟左上 nav logo 同一組斷點（44 → 42 → 32 → 28px） */
+  .bc-fm__mark {
+    font-size: 42px;
+  }
   .bc-fm__item--1 {
     font-size: clamp(2rem, 5.6vw, 3rem);
   }
@@ -303,6 +318,10 @@
     width: 70%;
     height: 70%;
     gap: 0.7rem;
+  }
+  /* 2026-11-28 第五輪：紙框 logo 同步 nav 的 ≤767 值（32px） */
+  .bc-fm__mark {
+    font-size: 32px;
   }
   .bc-fm__item--1 {
     left: 3.5%;
@@ -355,6 +374,14 @@
      −0.04167em，不再加大。 */
   .bc-fm__item-en {
     font-size: min(max(0.85rem, 0.32em), 0.78em);
+  }
+}
+
+/* 小手機（≤575）：紙框 logo 最後一階，同步 nav 的 28px
+   （nav 在 ≤575.98px 也是 28px，見 bc-components.css:183） */
+@media (max-width: 575px) {
+  .bc-fm__mark {
+    font-size: 28px;
   }
 }
 
