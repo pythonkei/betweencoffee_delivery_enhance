@@ -133,7 +133,9 @@ body {
   z-index: 9990;
   display: block;
   font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
-  font-size: 48px;   /* 2026-11-11：40 → 46 → 48（+6px 後再 +2px，使用者指示） */
+  font-size: 44px;   /* 2026-11-11：40 → 46 → 48（+6px 後再 +2px，使用者指示）
+                        → 2026-11-28（使用者指示「桌面版 logo 文字減少一點點」）：48 → 44px。
+                        只影響 ≥992px（三個小螢幕斷點另行覆寫，見下方 media query）。 */
   line-height: 1;
   letter-spacing: -2px;
   text-transform: uppercase;

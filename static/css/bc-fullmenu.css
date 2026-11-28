@@ -25,6 +25,7 @@
      · 標籤     opacity 0→1、位移 ±30px→0，1.5s，delay .8s / .9s / 1s 交錯
                 （1、4 從右；2、5 從左；3、6 從下）
      · hover    scale(.95)，.6s 進 / .3s 回
+                ⚠ 2026-11-28 依使用者指示整組移除（見 ⑧a）：標籤 hover 不再縮放。
    ------------------------------------------------------------
    本站差異（使用者決定）：
      ① 配色改「C. 混合」＝ 黑面板 #0e0e0e ＋ 中央白色紙框 ＋ 白字標籤
@@ -39,7 +40,7 @@
       ⑥ 2026-11-28（使用者指示「修改全版選單」三項）：
          a 所有英文文字（.bc-fm__item-en、.bc-fm__mark-sub）改 **Logo 字樣**
            ＝ Mogra／font-weight 400／text-transform: uppercase／
-           letter-spacing −0.04167em（＝ logo 的 −2px ÷ 48px，見 bc-components.css:138）；
+           letter-spacing −0.04167em（＝ logo 的 −2px ÷ 48px，見 bc-components.css:140）；
            原本 0.26em／0.32em 的寬字距整個收掉。
          b 移除「品牌故事 / About」（原 --3 空心大字）⇒ 標籤 6 → 5，
            其後序號遞補（--4→--3、--5→--4、--6→--5），位置同步調整。
@@ -50,7 +51,15 @@
            0,1,0 的白底 → 懸停時整顆消失）；hover 改品牌金＋陰影。
          b 「我的訂單」字級加大（桌機 max 1.7 → 2.05rem、平板／手機同步）。
          c 所有英文文字再加大（.bc-fm__item-en 0.72rem/0.3em、--5 0.8rem、
-           手機 0.68rem／--5 0.78rem；.bc-fm__mark-sub 0.75rem）。
+           手機 0.68rem／--5 0.78rem）。
+      ⑧ 2026-11-28 第三輪（使用者指示三項）：
+         a 所有按鈕（＝5 個標籤）hover 移除縮小動畫 ⇒ 刪掉
+           `.bc-fm.is-open .bc-fm__item:hover{transform:scale(.95)}`；
+           只留 :focus-visible 的描邊（鍵盤可及性不受影響）。
+         b 移除紙框內「Hong Kong · Coffee Stand」一行（.bc-fm__mark-sub 節點＋樣式全刪）。
+         c 紙框 logo 字樣（.bc-fm__mark）加大：clamp(1.1rem,1.5vw,1.5rem)
+           → clamp(1.5rem,2.4vw,2.4rem)（@1440 = 34.6px），
+           字距 0.02em → −0.04167em（與左上 nav logo 完全一致）。
    ------------------------------------------------------------
    層級：.bc-fm z-index 99995
          > 頁面內容、#ftco-navbar(100)、.bc-navbar-brand-fixed(9990)、
@@ -109,22 +118,15 @@
   transform: translate(-50%, -50%) scale(1);
 }
 .bc-fm__mark {
+  /* 2026-11-28（使用者指示「Logo 文字加大、縮小各字母間距與 nav 一致」）：
+     · 字級 clamp(1.1rem,1.5vw,1.5rem) → clamp(1.5rem,2.4vw,2.4rem)（@1440 = 34.6px）
+     · 字距 0.02em → −0.04167em ＝ 左上 .bc-navbar-brand-fixed 的 −2px ÷ 48px
+       （bc-components.css:140；同一支 Mogra、同一組 ｛ ｝） */
   font-family: 'Mogra', 'Noto Sans TC', sans-serif;
-  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  font-size: clamp(1.5rem, 2.4vw, 2.4rem);
   line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--bc-bg, #0e0e0e);
-}
-.bc-fm__mark-sub {
-  /* 2026-11-28：英文文字一律「Logo 字樣」＝ Mogra（與上面的 .bc-fm__mark 同一支），
-     字距由 0.32em 收到 logo 的 −0.04167em（−2px ÷ 48px）；Mogra 只有單一字重 ⇒ 400。 */
-  font-family: 'Mogra', 'Noto Sans TC', sans-serif;
-  /* 2026-11-28（使用者指示「所有英文文字加大」）：0.62 → 0.75rem */
-  font-size: 0.75rem;
-  font-weight: 400;
   letter-spacing: -0.04167em;
-  text-transform: uppercase;
-  color: rgba(14, 14, 14, 0.45);
+  color: var(--bc-bg, #0e0e0e);
 }
 
 /* ===== 標籤層 ===== */
@@ -158,12 +160,10 @@
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-/* hover：原站 scale(.95)，0.6s 進、0.3s 回 */
-.bc-fm.is-open .bc-fm__item:hover,
-.bc-fm.is-open .bc-fm__item:focus-visible {
-  transform: scale(0.95);
-  transition-duration: 0.6s;
-}
+/* hover：原站 scale(.95)（0.6s 進 / 0.3s 回）
+   ⚠ 2026-11-28（使用者指示「所有按鈕懸停狀態時，移除縮小動畫」）：整組刪除。
+   標籤 hover 現在只剩 mix-blend-mode 反相、沒有任何 transform／transition 變化；
+   鍵盤操作仍靠下面的 :focus-visible 描邊辨識（不影響可及性）。 */
 .bc-fm__item:focus-visible {
   outline: 1px solid var(--bc-gold, #c49b63);
   outline-offset: 8px;
@@ -177,7 +177,7 @@
 }
 .bc-fm__item-en {
   /* 2026-11-28（使用者指示「所有英文文字替換為 Logo 字樣、縮小各字母間距」）：
-     ＝ logo 的 Mogra ＋ logo 字距 −0.04167em（−2px ÷ 48px，bc-components.css:138）；
+     ＝ logo 的 Mogra ＋ logo 字距 −0.04167em（−2px ÷ 48px，bc-components.css:140）；
      原本 0.26em 的寬字距取消。font-weight 400：Mogra 只有單一字重
      （沿用 500 會被瀏覽器做偽粗體而糊掉，同 bc-lineup.css 的做法）。 */
   font-family: 'Mogra', 'Noto Sans TC', sans-serif;
@@ -439,10 +439,6 @@ body.bc-menu-open .bc-attract-profile {
     transform: translate(-50%, -50%) scale(1);
   }
   .bc-fm__item {
-    transform: none;
-  }
-  .bc-fm.is-open .bc-fm__item:hover,
-  .bc-fm.is-open .bc-fm__item:focus-visible {
     transform: none;
   }
 }

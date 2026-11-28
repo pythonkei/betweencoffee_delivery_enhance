@@ -14,10 +14,12 @@
  *
  * 為什麼入場動畫要 JS 幫忙掛 .is-entering：
  *   入場 stagger 需要 transition-delay（.8s/.9s/1s），但 transition-delay 是
- *   「該次狀態變化」共用的 —— 若一直掛在 .is-open 上，之後的 hover（scale .95）
- *   也會被 delay 拖慢、放開後又要等 delay 才回彈。故只在開啟後 2.6s 內掛
+ *   「該次狀態變化」共用的 —— 若一直掛在 .is-open 上，之後的任何狀態變化
+ *   （例如原本的 hover scale .95）也會被 delay 拖慢。故只在開啟後 2.6s 內掛
  *   .is-entering（CSS 內所有 delay/duration 都寫在 .is-entering 下），
- *   進場結束即移除 → 之後 hover 立即反應（.6s 進 / .3s 回，與原站一致）。
+ *   進場結束即移除 → 之後的互動立即反應。
+ *   ※ 2026-11-28（使用者指示）：標籤 hover 的縮小動畫已移除（bc-fullmenu.css ⑧a），
+ *     .is-entering 機制維持不變（入場 stagger 仍需要它）。
  */
 class BCFullMenu {
   constructor(options = {}) {

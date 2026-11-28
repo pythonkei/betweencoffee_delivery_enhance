@@ -12,11 +12,13 @@
   桌面 banner 加高到 620px ⇒ CSS 版號 20261118j → 20261120a（[H] 加了說明註解）。
   2026-11-22（使用者指示）：縮小視窗時「只有插畫在縮」⇒ 改單一比例尺
   （插畫固定 0.86em、--bc-ct-fs 40vw → 33vw）⇒ CSS 版號 → 20261122a。
+  2026-11-28（使用者指示）：小標去掉花括號 →「Line up: Featured」（只改 template 文案，
+  CSS 僅同步註解）⇒ CSS 版號 → 20261128b。
   2026-11-28（使用者指示「/bean_menu/ header 與 .bc-coffee-title 相同設計」）：
   把本頁 inline 的 banner 樣式搬進 css [J]（兩頁共用）⇒ CSS 版號 → 20261128a。
   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，跨行會把內文印在頁面上。
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128a">
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128b">
 {% endblock %}
 
 {% block content %}
