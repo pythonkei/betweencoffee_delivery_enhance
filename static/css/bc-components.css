@@ -1114,8 +1114,9 @@ body {
 }
 .bc-cart-reco__products {
   display: flex;
-  /* 2026-11-28（第十二輪，使用者指示）：卡片間距 12px → 20px（手機／平板橫向卡片列更寬鬆） */
-  gap: 20px;
+  /* 2026-11-28（第十二輪，使用者指示）：卡片間距 12px → 20px（手機／平板橫向卡片列更寬鬆）
+     2026-11-28（第十三輪，使用者指示）：卡片間距 20px → 28px（卡片之間再鬆一點） */
+  gap: 28px;
   padding-inline: 24px;
   padding-bottom: 4px;
   overflow-x: auto;
@@ -1432,10 +1433,11 @@ body {
 }
 
 /* 768–991（平板）：抽屜內橫向捲動，一屏約兩張卡
-   2026-11-28（第十二輪）：卡片間距 12 → 20px，故 50% - 6px 改為 50% - 10px */
+   2026-11-28（第十二輪）：卡片間距 12 → 20px，故 50% - 6px 改為 50% - 10px
+   2026-11-28（第十三輪）：卡片間距 20 → 28px，故 50% - 10px 改為 50% - 14px */
 @media (min-width: 768px) and (max-width: 991.98px) {
   .bc-cart-reco-card {
-    flex: 0 0 calc(50% - 10px);
+    flex: 0 0 calc(50% - 14px);
   }
 }
 
@@ -1481,7 +1483,8 @@ body {
   }
   .bc-cart-reco__products {
     flex-direction: column;
-    gap: 40px;
+    /* 2026-11-28（第十三輪，使用者指示）：桌機直排卡片間距 40px → 48px（與手機同步再鬆一點） */
+    gap: 48px;
     overflow: visible;
   }
   .bc-cart-reco-card {
