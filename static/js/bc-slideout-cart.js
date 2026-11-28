@@ -347,10 +347,10 @@ class SlideoutCart {
 
     const infoRows = [
       item.flavor
-        ? `<div class="bc-cart-reco-info__row"><dt>風味.</dt><dd>${this._escapeHtml(item.flavor)}</dd></div>`
+        ? `<div class="bc-cart-reco-info__row"><dt>風味</dt><dd>${this._escapeHtml(item.flavor)}</dd></div>`
         : '',
       item.origin
-        ? `<div class="bc-cart-reco-info__row"><dt>產地.</dt><dd>${this._escapeHtml(item.origin)}</dd></div>`
+        ? `<div class="bc-cart-reco-info__row"><dt>產地</dt><dd>${this._escapeHtml(item.origin)}</dd></div>`
         : ''
     ].join('');
 
