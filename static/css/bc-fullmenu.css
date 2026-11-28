@@ -44,6 +44,13 @@
          b 移除「品牌故事 / About」（原 --3 空心大字）⇒ 標籤 6 → 5，
            其後序號遞補（--4→--3、--5→--4、--6→--5），位置同步調整。
          c 「購物車」字級加大（桌機 max 1.35 → 1.95rem、手機 max 1 → 1.3rem）。
+      ⑦ 2026-11-28 第二輪（使用者指示三項）：
+         a 關閉鈕 hover 補 `background-color`（style-utilities.css 的
+           `button:hover{background-color:transparent}` 特異度 0,1,1 會蓋掉本檔
+           0,1,0 的白底 → 懸停時整顆消失）；hover 改品牌金＋陰影。
+         b 「我的訂單」字級加大（桌機 max 1.7 → 2.05rem、平板／手機同步）。
+         c 所有英文文字再加大（.bc-fm__item-en 0.72rem/0.3em、--5 0.8rem、
+           手機 0.68rem／--5 0.78rem；.bc-fm__mark-sub 0.75rem）。
    ------------------------------------------------------------
    層級：.bc-fm z-index 99995
          > 頁面內容、#ftco-navbar(100)、.bc-navbar-brand-fixed(9990)、
@@ -112,7 +119,8 @@
   /* 2026-11-28：英文文字一律「Logo 字樣」＝ Mogra（與上面的 .bc-fm__mark 同一支），
      字距由 0.32em 收到 logo 的 −0.04167em（−2px ÷ 48px）；Mogra 只有單一字重 ⇒ 400。 */
   font-family: 'Mogra', 'Noto Sans TC', sans-serif;
-  font-size: 0.62rem;
+  /* 2026-11-28（使用者指示「所有英文文字加大」）：0.62 → 0.75rem */
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: -0.04167em;
   text-transform: uppercase;
@@ -173,7 +181,9 @@
      原本 0.26em 的寬字距取消。font-weight 400：Mogra 只有單一字重
      （沿用 500 會被瀏覽器做偽粗體而糊掉，同 bc-lineup.css 的做法）。 */
   font-family: 'Mogra', 'Noto Sans TC', sans-serif;
-  font-size: max(0.6rem, 0.26em);   /* 跟著各標籤字級縮放（em 相對父層字級） */
+  font-size: max(0.72rem, 0.3em);   /* 跟著各標籤字級縮放（em 相對父層字級）
+                                      2026-11-28（使用者指示「所有英文文字加大」）：
+                                      0.6rem/0.26em → 0.72rem/0.3em。 */
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.04167em;
@@ -230,7 +240,9 @@
 .bc-fm__item--4 {
   left: 9.5%;     /* 2026-11-28：原 77%／69%（右半邊）→ 左下角 */
   top: 52%;
-  font-size: clamp(1.05rem, 1.7vw, 1.7rem);
+  /* 2026-11-28（使用者指示「我的訂單文字加大」）：1.7 → 2.05rem（@1440 = 29.5px），
+     仍小於左上「咖啡選單」的大字、比右下「購物車」略大（四字 vs 三字）。 */
+  font-size: clamp(1.25rem, 2.05vw, 2.05rem);
   --fm-y: 30px;   /* 從下（沿用原 --3 的進場方向） */
   --fm-delay: 0.9s;
 }
@@ -243,11 +255,12 @@
   --fm-y: 30px;
   --fm-delay: 0.9s;
 }
-/* 購物車中文加大後，英文小字若仍被 .bc-fm__item-en 的 0.6rem 下限壓住會比例失衡
-   （@1440：中文 26.6px 配英文 9.6px）⇒ 只有這一顆的英文微升到 0.72rem（11.5px），
-   仍明顯小於中文，也仍小於「咖啡選單」的 COFFEE（18.7px）。 */
+/* 購物車中文加大後，英文小字若仍被 .bc-fm__item-en 的 0.72rem 下限壓住會比例失衡
+   （@1440：中文 26.6px 配英文 11.5px）⇒ 只有這一顆的英文再升到 0.8rem（12.8px），
+   仍明顯小於中文，也仍小於「咖啡選單」的 COFFEE（21.6px）。 */
 .bc-fm__item--5 .bc-fm__item-en {
-  font-size: max(0.72rem, 0.28em);
+  /* 2026-11-28（使用者指示「所有英文文字加大」）：0.72 → 0.8rem（@1440 = 12.8px） */
+  font-size: max(0.8rem, 0.3em);
 }
 
 /* ===== 平板（768–991）：紙框略縮、標籤字級下修 ===== */
@@ -269,6 +282,8 @@
      ⇒ 紙框左緣在 17%，標籤末字會被差值混合切成半黑半白（768 實測）⇒ 平板一律貼左 3%。 */
   .bc-fm__item--4 {
     left: 3%;
+    /* 2026-11-28：平板字級同步加大（桌機 clamp 在 768 會落到下限）。 */
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
   }
 }
 
@@ -306,7 +321,9 @@
        left 3.5% 的四字標籤（約 70px 寬）會壓到紙緣、末字被差值混合切成半黑半白
        （390 實測）⇒ 乾脆放到紙框下緣之外（紙框底 85%），與右下「購物車」成同一列。 */
     top: 87%;
-    font-size: clamp(0.85rem, 3.6vw, 1.05rem);
+    /* 2026-11-28（使用者指示「我的訂單文字加大」）：1.05 → 1.25rem（@390 = 16.4px）；
+       四字標籤最寬仍只到約 85px，與 left 62% 的「購物車」留有 150px 以上間距。 */
+    font-size: clamp(1rem, 4.2vw, 1.25rem);
     --fm-delay: 0.9s;
   }
   .bc-fm__item--5 {
@@ -317,13 +334,15 @@
     font-size: clamp(1rem, 4.4vw, 1.3rem);
     --fm-delay: 0.9s;
   }
-  /* 購物車英文小字同步微升（手機版下方 .bc-fm__item-en 的 0.55rem 下限太細） */
+  /* 購物車英文小字同步加大（2026-11-28「所有英文文字加大」：0.68 → 0.78rem；
+     手機 root font-size 會縮到 14.625px（見 style-custom.css），故以 rem 值為準） */
   .bc-fm__item--5 .bc-fm__item-en {
-    font-size: max(0.68rem, 0.26em);
+    font-size: max(0.78rem, 0.3em);
   }
-  /* 手機英文小字縮到最小可讀（字距 2026-11-28 起沿用 logo 的 −0.04167em，不再加大） */
+  /* 手機英文小字：2026-11-28（使用者指示「所有英文文字加大」）0.55 → 0.68rem；
+     字距 2026-11-28 起沿用 logo 的 −0.04167em，不再加大。 */
   .bc-fm__item-en {
-    font-size: max(0.55rem, 0.24em);
+    font-size: max(0.68rem, 0.28em);
   }
 }
 
@@ -360,8 +379,16 @@
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.bc-fm__close:hover {
+/* ⚠ 2026-11-28（使用者回報「懸停時全黑、看不到按鈕」）：style-utilities.css 有一條
+   `button:hover { background-color: transparent }`（特異度 0,1,1 ＞ .bc-fm__close
+   的 0,1,0）⇒ 滑鼠一進來白底圓就被吃成透明、只剩黑底上的 X。這裡必須「明寫」
+   hover 的 background-color，且特異度要 ≥ (0,1,1)：兩條都寫成 .bc-fm__close:hover
+   即可（比 button:hover 多一個 class）。hover 轉品牌金，黑底上更明顯。 */
+.bc-fm__close:hover,
+.bc-fm__close:focus-visible {
+  background-color: var(--bc-gold, #c49b63);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 .bc-fm__close:focus-visible {
   outline: 1px solid var(--bc-gold, #c49b63);
