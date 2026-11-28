@@ -57,7 +57,7 @@
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics 移植）：300svh＋sticky pin、`--bc-sf-p` 驅動滿版照／中央方框換位、資訊列最後一屏才捲入 |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全站「全頁 MENU」覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、6 個 `difference` 標籤；開關＝右側 `.bc-attract-buy`（MENU ⇄ CLOSE） |
+| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全站「全頁 MENU」覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤（英文 Mogra）；開關＝右側 `.bc-attract-buy`（MENU ⇄ CLOSE） |
 
 
 ## 4. 開發規範
@@ -75,7 +75,7 @@
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（模組自帶 `#0e0e0e` 底）。
 - **首頁隱藏品牌舞台社群列**：只用 extra_css 的 `.bc-brand-stage-hero #bc-stage-socials{display:none}`，不要改 partial（about 頁要保留）。
-- **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`／空心 `--outline`。
+- **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何 `bubble_safe_left/right`、`bubble_photo_ratio`、`bubble_scale` 存檔時由 `measure_bubble_geometry()` 自動量測，換照片會重算。
 
 ## 6. 除錯速查

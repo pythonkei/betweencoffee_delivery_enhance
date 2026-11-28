@@ -13,7 +13,9 @@
     .bc-fm                 固定覆蓋層（z-index 99995，低於 .bc-attract-buy 99999
                            → 右側 MENU 長條永遠浮在最上面，兼作關閉鈕）
       .bc-fm__paper        中央白紙框（純裝飾，pointer-events:none）
-      .bc-fm__list         6 個絕對定位標籤（% 定位、部分直書）
+      .bc-fm__list         5 個絕對定位標籤（% 定位、部分直書）
+                           ※ 2026-11-28 依使用者指示移除「品牌故事 / About」
+                             （原 --3 空心大字）⇒ 6 → 5，序號遞補（見 CSS 檔頭 ⑥）
       .bc-fm__close        右上 45×45 圓形關閉鈕
   ------------------------------------------------------------
   標籤用 mix-blend-mode: difference：
@@ -47,24 +49,23 @@
             <span class="bc-fm__item-en" lang="en">Beans</span>
         </a>
 
-        <a class="bc-fm__item bc-fm__item--3 bc-fm__item--outline" href="{% url 'about' %}">
-            <span class="bc-fm__item-zh">品牌故事</span>
-            <span class="bc-fm__item-en" lang="en">About</span>
-        </a>
-
-        <a class="bc-fm__item bc-fm__item--4 bc-fm__item--vert" href="{% url 'socialuser:profile' %}">
+        <!-- 2026-11-28（使用者指示「移除品牌故事」）：原 --3「品牌故事 / About」
+             （空心字、左下大字）已刪除；其後標籤序號遞補（4→3、5→4、6→5），
+             CSS 座標／字級也照新序號對應（見 bc-fullmenu.css 檔頭 ⑥b）。 -->
+        <a class="bc-fm__item bc-fm__item--3 bc-fm__item--vert" href="{% url 'socialuser:profile' %}">
             <span class="bc-fm__item-zh">會員中心</span>
             <span class="bc-fm__item-en" lang="en">Member</span>
         </a>
 
-        <a class="bc-fm__item bc-fm__item--5" href="{% url 'socialuser:profile-orders' %}">
+        <a class="bc-fm__item bc-fm__item--4" href="{% url 'socialuser:profile-orders' %}">
             <span class="bc-fm__item-zh">我的訂單</span>
             <span class="bc-fm__item-en" lang="en">Orders</span>
         </a>
 
         <!-- 購物車：href 留 cart:cart_detail 當無 JS 後備；data-bc-cart-open
-             由 bc-slideout-cart.js 攔截成「開抽屜」、本檔 JS 負責先關 menu -->
-        <a class="bc-fm__item bc-fm__item--6" href="{% url 'cart:cart_detail' %}" data-bc-cart-open>
+             由 bc-slideout-cart.js 攔截成「開抽屜」、本檔 JS 負責先關 menu
+             2026-11-28：--6 → --5，字級加大（見 CSS 檔頭 ⑥c） -->
+        <a class="bc-fm__item bc-fm__item--5" href="{% url 'cart:cart_detail' %}" data-bc-cart-open>
             <span class="bc-fm__item-zh">購物車</span>
             <span class="bc-fm__item-en" lang="en">Cart</span>
         </a>

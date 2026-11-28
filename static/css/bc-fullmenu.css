@@ -30,12 +30,20 @@
      ① 配色改「C. 混合」＝ 黑面板 #0e0e0e ＋ 中央白色紙框 ＋ 白字標籤
      ② 標籤一律 mix-blend-mode: difference → 白字在黑底是白、壓到白紙框
         自動反相成黑字，不需為重疊區另寫規則（與 .bc-navbar-brand-fixed 同手法）
-     ③ 不用圖片素材：中文用 Noto Sans TC、英文小字用 --bc-font-akzidenz；
-        「品牌故事」用空心字（-webkit-text-stroke）重現原站實心／空心混排的編輯感
+     ③ 不用圖片素材：中文用 Noto Sans TC、英文小字改用 Mogra（2026-11-28，見 ⑥a）；原用 --bc-font-akzidenz，
+        「品牌故事」的空心字（-webkit-text-stroke）已隨該標籤於 2026-11-28 移除
      ④ 原站開選單不鎖滾動；本站鎖（與購物車抽屜一致，手機避免背景滑動）
      ⑤ 進場 stagger 用「類別」而非 transition-delay 硬塞：
         bc-fullmenu.js 開啟時掛 .is-entering（帶 delay），2.6s 後移除 →
         之後 hover 的 transition 不會被入場 delay 拖慢（純 CSS 做不到）
+      ⑥ 2026-11-28（使用者指示「修改全版選單」三項）：
+         a 所有英文文字（.bc-fm__item-en、.bc-fm__mark-sub）改 **Logo 字樣**
+           ＝ Mogra／font-weight 400／text-transform: uppercase／
+           letter-spacing −0.04167em（＝ logo 的 −2px ÷ 48px，見 bc-components.css:138）；
+           原本 0.26em／0.32em 的寬字距整個收掉。
+         b 移除「品牌故事 / About」（原 --3 空心大字）⇒ 標籤 6 → 5，
+           其後序號遞補（--4→--3、--5→--4、--6→--5），位置同步調整。
+         c 「購物車」字級加大（桌機 max 1.35 → 1.95rem、手機 max 1 → 1.3rem）。
    ------------------------------------------------------------
    層級：.bc-fm z-index 99995
          > 頁面內容、#ftco-navbar(100)、.bc-navbar-brand-fixed(9990)、
@@ -101,10 +109,12 @@
   color: var(--bc-bg, #0e0e0e);
 }
 .bc-fm__mark-sub {
-  font-family: var(--bc-font-akzidenz, 'Helvetica Neue', 'Noto Sans TC', Arial, sans-serif);
+  /* 2026-11-28：英文文字一律「Logo 字樣」＝ Mogra（與上面的 .bc-fm__mark 同一支），
+     字距由 0.32em 收到 logo 的 −0.04167em（−2px ÷ 48px）；Mogra 只有單一字重 ⇒ 400。 */
+  font-family: 'Mogra', 'Noto Sans TC', sans-serif;
   font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.32em;
+  font-weight: 400;
+  letter-spacing: -0.04167em;
   text-transform: uppercase;
   color: rgba(14, 14, 14, 0.45);
 }
@@ -158,11 +168,15 @@
   white-space: nowrap;
 }
 .bc-fm__item-en {
-  font-family: var(--bc-font-akzidenz, 'Helvetica Neue', 'Noto Sans TC', Arial, sans-serif);
+  /* 2026-11-28（使用者指示「所有英文文字替換為 Logo 字樣、縮小各字母間距」）：
+     ＝ logo 的 Mogra ＋ logo 字距 −0.04167em（−2px ÷ 48px，bc-components.css:138）；
+     原本 0.26em 的寬字距取消。font-weight 400：Mogra 只有單一字重
+     （沿用 500 會被瀏覽器做偽粗體而糊掉，同 bc-lineup.css 的做法）。 */
+  font-family: 'Mogra', 'Noto Sans TC', sans-serif;
   font-size: max(0.6rem, 0.26em);   /* 跟著各標籤字級縮放（em 相對父層字級） */
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.26em;
+  letter-spacing: -0.04167em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55);
   white-space: nowrap;
@@ -183,13 +197,15 @@
   letter-spacing: 0.16em;
 }
 
-/* 空心字（原站「實心＋空心」混排）：品牌故事 */
-.bc-fm__item--outline .bc-fm__item-zh {
-  color: transparent;
-  -webkit-text-stroke: 1.5px #fff;
-}
+/* 空心字（原站「實心＋空心」混排）原本只給「品牌故事」用；該標籤已於
+   2026-11-28 依使用者指示移除 ⇒ 這組 -webkit-text-stroke 規則一併刪除
+   （連字號內的手機版 stroke-width 覆寫也刪了）。若日後要恢復空心字標籤，
+   在該節點加 .bc-fm__item--outline 並把以下兩行寫回來即可。 */
 
-/* ===== 6 個標籤的位置（≥992px，照原站 1440 實測百分比） ===== */
+/* ===== 5 個標籤的位置（≥992px，照原站 1440 實測百分比） =====
+   2026-11-28：移除「品牌故事」（原 --3）後序號遞補 --4→--3、--5→--4、--6→--5，
+   並把 --4「我的訂單」移到原品牌故事所在的左下角（left 9.5%／top 52%），
+   否則左下會整片空白、五個標籤全部擠在右半邊。 */
 .bc-fm__item--1 {
   left: 10%;
   top: 11.5%;
@@ -205,32 +221,33 @@
   --fm-delay: 1s;
 }
 .bc-fm__item--3 {
-  left: 9.5%;
-  top: 52%;
-  font-size: clamp(2.4rem, 5vw, 4.6rem);
-  --fm-y: 30px;   /* 從下 */
-  --fm-delay: 0.8s;
-}
-.bc-fm__item--4 {
   left: 52%;
   top: 60%;
   font-size: clamp(1rem, 1.5vw, 1.5rem);
   --fm-x: 30px;
   --fm-delay: 1s;
 }
-.bc-fm__item--5 {
-  left: 77%;
-  top: 69%;
+.bc-fm__item--4 {
+  left: 9.5%;     /* 2026-11-28：原 77%／69%（右半邊）→ 左下角 */
+  top: 52%;
   font-size: clamp(1.05rem, 1.7vw, 1.7rem);
-  --fm-x: -30px;
+  --fm-y: 30px;   /* 從下（沿用原 --3 的進場方向） */
   --fm-delay: 0.9s;
 }
-.bc-fm__item--6 {
+.bc-fm__item--5 {
   left: 76.6%;
   top: 84%;
-  font-size: clamp(0.95rem, 1.35vw, 1.35rem);
+  /* 2026-11-28（使用者指示「購物車文字加大」）：1.35 → 1.95rem（@1440 = 25.9px），
+     仍是右半邊最小的一顆，但已可與「我的訂單」並讀。 */
+  font-size: clamp(1.2rem, 1.85vw, 1.95rem);
   --fm-y: 30px;
   --fm-delay: 0.9s;
+}
+/* 購物車中文加大後，英文小字若仍被 .bc-fm__item-en 的 0.6rem 下限壓住會比例失衡
+   （@1440：中文 26.6px 配英文 9.6px）⇒ 只有這一顆的英文微升到 0.72rem（11.5px），
+   仍明顯小於中文，也仍小於「咖啡選單」的 COFFEE（18.7px）。 */
+.bc-fm__item--5 .bc-fm__item-en {
+  font-size: max(0.72rem, 0.28em);
 }
 
 /* ===== 平板（768–991）：紙框略縮、標籤字級下修 ===== */
@@ -239,15 +256,19 @@
     width: 66%;
     height: 52%;
   }
-  .bc-fm__item--1,
-  .bc-fm__item--3 {
+  .bc-fm__item--1 {
     font-size: clamp(2rem, 5.6vw, 3rem);
   }
   .bc-fm__item--2 {
     font-size: clamp(1.2rem, 3.2vw, 1.9rem);
   }
-  .bc-fm__item--4 {
+  .bc-fm__item--3 {
     font-size: clamp(0.95rem, 2vw, 1.25rem);
+  }
+  /* 2026-11-28：--4「我的訂單」搬到左下（left 9.5%）後，平板紙框只有 66% 寬
+     ⇒ 紙框左緣在 17%，標籤末字會被差值混合切成半黑半白（768 實測）⇒ 平板一律貼左 3%。 */
+  .bc-fm__item--4 {
+    left: 3%;
   }
 }
 
@@ -270,50 +291,51 @@
     font-size: clamp(1rem, 4.4vw, 1.35rem);
     --fm-delay: 1s;
   }
+  /* 2026-11-28：原 --3 是「品牌故事」（left 0／top 64%、9vw 大字），該標籤已移除；
+     序號遞補後 --3＝會員中心（原 --4）、--4＝我的訂單（原 --5 → 移到左下空位）、
+     --5＝購物車（原 --6、字級加大）。 */
   .bc-fm__item--3 {
-    left: 0;
-    top: 64%;
-    font-size: clamp(1.75rem, 9vw, 2.4rem);
-    --fm-delay: 0.8s;
-  }
-  .bc-fm__item--4 {
     left: 51%;
     top: 58%;
     font-size: clamp(0.82rem, 3.4vw, 1rem);
     --fm-delay: 1s;
   }
-  .bc-fm__item--5 {
-    left: 62%;
-    top: 78%;
+  .bc-fm__item--4 {
+    left: 3.5%;
+    /* 2026-11-28：原 62%／78%（右半邊）→ 左下。手機紙框左緣在 15%（58px），
+       left 3.5% 的四字標籤（約 70px 寬）會壓到紙緣、末字被差值混合切成半黑半白
+       （390 實測）⇒ 乾脆放到紙框下緣之外（紙框底 85%），與右下「購物車」成同一列。 */
+    top: 87%;
     font-size: clamp(0.85rem, 3.6vw, 1.05rem);
     --fm-delay: 0.9s;
   }
-  .bc-fm__item--6 {
+  .bc-fm__item--5 {
     left: 62%;
     top: 86.5%;
-    font-size: clamp(0.8rem, 3.4vw, 1rem);
+    /* 2026-11-28（使用者指示「購物車文字加大」）：1rem → 1.3rem（@390 = 17.2px）；
+       仍是手機版最小的一顆（clamp 下限 1rem、上限 1.3rem）。 */
+    font-size: clamp(1rem, 4.4vw, 1.3rem);
     --fm-delay: 0.9s;
   }
-  /* 手機英文小字縮到最小可讀 */
+  /* 購物車英文小字同步微升（手機版下方 .bc-fm__item-en 的 0.55rem 下限太細） */
+  .bc-fm__item--5 .bc-fm__item-en {
+    font-size: max(0.68rem, 0.26em);
+  }
+  /* 手機英文小字縮到最小可讀（字距 2026-11-28 起沿用 logo 的 −0.04167em，不再加大） */
   .bc-fm__item-en {
     font-size: max(0.55rem, 0.24em);
-    letter-spacing: 0.18em;
-  }
-  .bc-fm__item--outline .bc-fm__item-zh {
-    -webkit-text-stroke-width: 1px;
   }
 }
 
 /* 矮螢幕（筆電 1024×600 之類）：大字收斂，避免壓到紙框上緣 */
 @media (min-width: 768px) and (max-height: 640px) {
-  .bc-fm__item--1,
-  .bc-fm__item--3 {
+  .bc-fm__item--1 {
     font-size: clamp(1.8rem, 3.6vw, 2.8rem);
   }
   .bc-fm__item--2 {
     top: 10%;
   }
-  .bc-fm__item--6 {
+  .bc-fm__item--5 {
     top: 86%;
   }
 }
