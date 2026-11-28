@@ -3,6 +3,18 @@
 ============================================================
   betweencoffee_delivery/partials/bc_coffee_title.html
   /coffee_menu/ 首屏 banner 的「COFFEE」巨型字（2026-11-16 建立）
+  ※ 2026-11-28（使用者指示「/bean_menu/ header 區塊與 /coffee_menu/ 的
+    .bc-coffee-title 相同設計一致，含動畫效果和響應式；大文字 COFFEE → BEAN，
+    其他文字無需更動；svg 使用 title_bg_img_02.svg」）：本 partial 改成可帶參數，
+    兩頁共用同一份版面／動畫／響應式，只換「大字」與「插畫檔」：
+      {% include '…/bc_coffee_title.html' with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" %}
+      · ct_word（預設 "COFFEE"）：h1 內的大字（JS 會逐字拆開，長度不限）
+      · ct_bg（預設 "images/title_bg_img_01.svg"）：stage 第 1 欄的插畫
+        （兩張 viewBox 都是 540×700 ⇒ [J] 的 aspect-ratio／負 margin 兩頁共用）
+      · 不帶參數＝原 coffee_menu 版；其他文字（「{ Line up : } Featured」）兩頁相同。
+    ⚠ class 仍沿用 .bc-coffee-title*：樣式只有一份（static/css/bc-coffee-title.css），
+      不另開 bean 版樣式體系；banner 需同時掛 .subpage-banner-h500.bc-banner-bgonly
+      （見 css [J]）。
   ※ 注意：Django 的 {# #} 不支援跨行、內文也不可再出現 {#／#}（會提早結束註解），
     故本檔說明一律使用 comment 區塊。
   ------------------------------------------------------------------
@@ -91,16 +103,18 @@
 
 ============================================================
 {% endcomment %}
+{% with ct_word=ct_word|default:"COFFEE" ct_bg=ct_bg|default:"images/title_bg_img_01.svg" %}
 <div class="bc-coffee-title" data-bc-coffee-title>
     <div class="bc-coffee-title__pin">
         <div class="bc-coffee-title__stage">
             <!-- 2026-11-18（使用者指示「title_bg_img_01.svg 放到 COFFEE 文字左側、
                  放進文字容器、整組頁面居中」）：插畫從 banner 搬進 stage 的第 1 欄，
-                 與字一起被 __pin 置中；白色／不透明與尺寸見 coffee_menu.html 的
-                 inline 區塊，互動見 bc-coffee-title.js 檔頭 [裝飾]。 -->
+                 與字一起被 __pin 置中；白色／不透明與尺寸見 bc-coffee-title.css [J]，
+                 互動見 bc-coffee-title.js 檔頭 [裝飾]。
+                 2026-11-28：檔名改吃 ct_bg（bean_menu 傳 title_bg_img_02.svg）。 -->
             <div class="svg-bg ftco-counter noise_animation bc-coffee-title-bg"
                  data-bc-coffee-title-bg
-                 style="background-image: url({% static 'images/title_bg_img_01.svg' %});"></div>
+                 style="background-image: url({% static ct_bg %});"></div>
             <!-- 2026-11-18（使用者指示「添加文字 'Featured' 分開兩行、行距小、位置在
                  COFFEE 文字上、相同互動效果」）：獨立一行、疊在 h1 同一格往上推，
                  版面見 static/css/bc-coffee-title.css [I]。
@@ -111,7 +125,7 @@
                  花括號、冒號兩側留空格），與品牌舞台的 { } 語彙一致。
                  ⚠ 不可放進 h1：bc-coffee-title.js 的 splitChars() 會清空重建。 -->
             <p class="bc-coffee-title__featured">{ Line up : } Featured</p>
-            <h1 class="bc-coffee-title__word">COFFEE</h1>
+            <h1 class="bc-coffee-title__word">{{ ct_word }}</h1>
             <!-- 2026-11-20（使用者指示「隱藏垂直文字 (Line Up)」）：原本的直排
                  <p class="bc-coffee-title__kicker"> ( Line Up ) </p> 已自本檔移除
                  （資訊移到上方的「{ Line up : } Featured」）。css [H]/[H1] 的樣式與
@@ -120,3 +134,4 @@
         </div>
     </div>
 </div>
+{% endwith %}

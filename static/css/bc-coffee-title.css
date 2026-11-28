@@ -3,6 +3,9 @@
    （2026-11-16 建立，使用者指示：移植 und-ny.com/about/ 首屏 ABOUT US 的
      .pin-spacer ＋ .init-anim 拆字進場到 coffee_menu 的 subpage-banner-h500，
      文案 ABOUT US → COFFEE、背景保留 title_bg_img_01.svg）
+   ※ 2026-11-28 起本檔同時服務 /bean_menu/（大字 BEAN＋title_bg_img_02.svg，
+     版面／動畫／響應式完全相同，只由 partial 的 ct_word／ct_bg 換內容；
+     banner 層級的共用版面集中在 [J]）
    ------------------------------------------------------------
    [1] 來源（und-ny.com/about/，2026-11-16 於 live 站實測 1440×900）
        <main data-categoryslug="about"> > section > .pin > h1.init-anim
@@ -248,14 +251,14 @@
 /* ---- [G] 裝飾層：背景插畫（title_bg_img_01.svg）＝與字同一套互動 -----------
    HTML：partials/bc_coffee_title.html 的 <div class="svg-bg … bc-coffee-title-bg"
          data-bc-coffee-title-bg>。2026-11-18 起它放在 .bc-coffee-title__stage 的
-         第 1 欄（＝COFFEE 左側、與字同一組置中）；尺寸／白色不透明的 inline
-         區塊仍留在 coffee_menu.html，因為那組數字綁本頁字級。
+         第 1 欄（＝COFFEE 左側、與字同一組置中）；尺寸／比例／白色不透明
+         2026-11-28 起由本檔 [J] 給（兩頁共用同一組數字）。
    · 進場：**已移除**（2026-11-18，與 COFFEE 文字同步）⇒ 本檔不再有起點位移／
      transition；插畫載入即在最終位置，沒有 .bc-coffee-title-bg--anim，
      也沒有 .is-ready 掛勾（js 的 ①b 區塊一併刪除）。
    · 托住＋出場由 bc-coffee-title.js 寫 inline transform（見 [6b]/[7]）。
    · 尺寸（2026-11-18 使用者兩次要求「放大」；2026-11-22 改單一比例尺）：
-     coffee_menu.html 的 inline 只留 width: 0.86em ⇒ 與字共用同一個比例尺，
+     [J] 只給 width: 0.86em ⇒ 與字共用同一個比例尺，
      任何寬度都是「插畫高 ＝ 字框（0.8em）的 1.39 倍」（字級封頂時 385.3×499.4
      ≒ banner 的 500px 高）。
      11-22 前是 min(0.86em, calc(100vw - 2.072em - 2vw))：第二項＝字用完後剩下
@@ -266,14 +269,14 @@
      ≈ 96.8vw（320~1920 皆無水平捲軸）。比例與白色不透明仍在同一段 inline。
      ⚠ 插畫比字框（0.8em）高 ⇒ 會把 grid 那一列撐高，害 kicker（align-self:start）
        偏離 'C' 墨跡頂；inline 用上下各 -0.1574em 的等量負 margin 抵掉，列高回到
-       由字決定（詳見 coffee_menu.html 的 inline 註解）。
+       由字決定（詳見 [J] ③）。
    ⚠ 捲動位移只能走 inline `transform`：日後若要加回進場，記得改用 `translate`
      屬性（它套用在 transform 之前、兩者相加），否則 JS 的 inline transform
      會整條蓋掉 CSS 的進場位移。
    ⚠ `.noise_animation` 這個 class 自帶 transform: translate3d(0,0,0)
      （animate-custom.css:186）會被 JS 的 inline transform 蓋過，不衝突。 */
 /* 插畫固定在 stage 的第 1 欄（COFFEE 左側，見 [B] 之後的兩欄說明）；
-   尺寸／比例／白色不透明由 coffee_menu.html 的 inline 區塊給。
+   尺寸／比例／白色不透明由 [J] 給（2026-11-28 起兩頁共用）。
    ⚠ 層級：插畫是 grid item、position:relative，本頁 inline 給 z-index:1 ⇒ 塗在
      字（.bc-coffee-title 的 z-index:2）與 kicker 之下。兩欄不重疊，但在手機
      （≤430px）kicker 的直排欄會貼到插畫右緣約 4.5px，插畫若在上面就會蓋掉白字。 */
@@ -486,3 +489,85 @@
         animation: none !important;
     }
 }
+
+/* ---- [J] banner 版面：coffee_menu ／ bean_menu 共用（2026-11-28 建立） ------
+   使用者指示（2026-11-28）：「/bean_menu/ header 區塊與 /coffee_menu/ 內的
+   .bc-coffee-title 相同設計一致，包含動畫效果和響應式；大文字 COFFEE → BEAN、
+   其他文字無需更動；svg 動畫內容使用 title_bg_img_02.svg」。
+   ⇒ 本模組（partial ＋ 本檔 ＋ bc-coffee-title.js）兩頁共用，只由 partial 的
+     ct_word／ct_bg 換「大字」與「插畫檔」；原本寫在 coffee_menu.html 的 inline
+     區塊整段搬到這裡，兩頁吃同一份數字，避免複製兩份而走鐘。
+   ⚠ 使用本模組的頁面，banner 必須是
+     <section class="subpage-banner-h500 bc-banner-bgonly">：
+       · .bc-banner-bgonly 是本節所有選擇器的前綴，用來蓋掉 style-bootstrap 的
+         `.subpage-banner-h500 .svg-bg`（absolute、1080px 寬、left:-4em、
+         各斷點 -26em／650px）——模組的插畫節點用的是 **.svg-bg**（不是
+         .svg-bg-2），沒掛這個 class 就會變回 banner 左上角那張 6% 白的大圖。
+       · banner 本身仍是 position:relative（style-bootstrap.css:3340）⇒
+         .bc-coffee-title 的 inset:0 才有依據。
+   ⚠ 插畫不必再指定檔名／顏色：partial 的 inline style 給 background-image，
+     兩張 SVG 都是 fill:#fff。
+
+   ① 插畫（stage 第 1 欄）：只有 0.86em 一個尺寸值 ⇒ 與大字共用同一個比例尺
+      （--bc-ct-fs，見 [A]），整組「插畫 0.86em ＋ 間距 0.1em ＋ 字寬」≈96.8vw，
+      320~1920 都不出現水平捲軸；封頂時 385.3×499.4（≒ banner 的 500px 高），
+      插畫高 ＝ 字框（0.8em）的 1.39 倍。
+   ② aspect-ratio 540/700 ＝ 兩張 SVG 的 viewBox 比例 ＋ background-size:100% 100%
+      ⇒ 任何尺寸都不變形。
+   ③ 上下等量負 margin（-0.1574em）：插畫高 1.1148em 比字框 0.8em 高，grid 會把
+      「那一列」撐成插畫高 ⇒ 同格的小標／kicker 會被推離 'C' 墨跡頂；扣掉後
+      列高回到由字決定，插畫是 align-items:center（見 __stage）⇒ 對稱負 margin
+      不改中心點，視覺位置與不加時相同（溢出列外，overflow 皆 visible）。
+   ④ opacity:1（原 .svg-bg 是 0.06）、z-index:1、pointer-events:none：
+      白色不透明、塗在字之下、純裝飾不擋點擊。 */
+.subpage-banner-h500.bc-banner-bgonly .svg-bg {
+    position: relative; /* 原規則 absolute／各斷點有 top/left ⇒ 全部交還 grid */
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 0.86em;              /* ① 與字同一比例尺 */
+    height: auto;
+    aspect-ratio: 540 / 700;    /* ② */
+    margin: -0.1574em 0.1em -0.1574em 0; /* ③；右 0.1em ＝ 與大字的間距 */
+    padding: 0;
+    background-size: 100% 100%;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    opacity: 1;                 /* ④ */
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* banner 維持站預設 z-index:0（style-bootstrap.css:3340）：同層的後續 section
+   （.ftco-subpage-section，position:relative／z-index:auto）依繪製順序畫在 banner
+   之上 ⇒ 巨型字捲進商品區時從卡片「下面」穿過（卡片間隙仍看得到字）。
+   導覽列 #ftco-navbar 是 z-index:100，仍在最上層。
+   ⚠ 不要把這裡調高（大字會蓋回商品圖），也不要拿掉 .bc-banner-bgonly
+     （見本節開頭 ⚠）。 */
+.subpage-banner-h500.bc-banner-bgonly {
+    z-index: 0;
+}
+
+/* ⑤ 桌面加高 banner：500px 時巨型字頂只離固定導覽列（140px）31px、「{ Line up : }
+   Featured」還會被導覽列蓋住 ⇒ 加高 120px（整組垂直置中 ⇒ 上下各多 60px 呼吸，
+   不會一頭大一小）。只在 ≥992px 生效：手機 banner 是 82vw，加高只會把商品區推遠。
+   ※ 高度 620 ＝ [B] 的 padding-top 96 之外的餘裕；插畫 499.4 高仍完整落地。
+   （coffee_menu 實測 1440×900：字頂 278.8、小標 230.5、導覽列底 140。） */
+@media (min-width: 992px) {
+    .subpage-banner-h500.bc-banner-bgonly {
+        height: 620px;
+    }
+}
+
+/* ⑥ banner 底 → 第一排商品的留白：banner 內已由 __pin 的 padding-top（[B]）
+   給足標題下方留白 ⇒ 收掉 .bean-mix-grid 自己的上內距（桌機 2rem／≤767.98px
+   1rem，見 bc-components.css:4308／4416），兩頁一致。
+   用「banner 的相鄰兄弟」選擇器而不是綁頁面外框（原 coffee_menu 寫
+   `.coffee-mix-grid > .bean-mix-grid`）⇒ coffee_menu、bean_menu 自動同規則。
+   ⚠ 中間只有註解不會影響 + 相鄰判定；banner 與 .ftco-subpage-section 之間
+     日後若插入其他 section，這條會失效（留白變回 2rem，不是壞掉）。 */
+.subpage-banner-h500.bc-banner-bgonly + .ftco-subpage-section .bean-mix-grid {
+    padding-top: 0;
+}
+

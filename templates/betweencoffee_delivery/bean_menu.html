@@ -5,6 +5,10 @@
 {% block extra_css %}
 <!-- 2026-09-04: .bc-product-real 模組樣式（咖啡豆 4 REAL 堆疊） -->
 <link rel="stylesheet" href="{% static 'css/bc-bean-product.css' %}?v=20261124b" />
+<!-- 2026-11-28（使用者指示「/bean_menu/ header 與 /coffee_menu/ 的 .bc-coffee-title
+     相同設計一致」）：首屏巨型字模組的樣式，與 coffee_menu 共用同一份
+     （banner 版面規則在該檔 [J]），只由 partial 的 ct_word／ct_bg 換內容。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128a">
 {% endblock %}
 
 {% block content %}
@@ -20,34 +24,27 @@
   }
 </style>
 <!-- Header Banner-->
-<section class="subpage-banner-h500 py-lg-4">
-  <div class="ftco-subpage-banner" id="section-counter">
-    <div class="svg-bg-2 ftco-counter noise_animation" style="background-image: url({% static 'images/title_bg_img_02.svg' %});" ></div>
-
-      <div class="container">
-        <div class="row justify-content-center mt-5 p-2">
-            <div class="col-lg-12 col-md-12 heading-section text-center">
-              <span class="subheading">Roasty<br>Perfectly</span>
-              <h2 class="mb-3">&#65371;烘焙豆&#65373;</h2>
-              <p style="color:#ccc;">我們收穫著季節的禮物<br />與它共舞 &#8226; 同步呼吸</p>
-            </div>
-        </div>
-
-        <div hidden class="row justify-content-center mb-3">
-          <p class="icon_text"><a href="{% url 'index' %}"><i class="icon material-symbols-outlined icon_vert-align-middle">undo</i> 首頁</a></p>
-        </div>
-
-        <!-- 2026-08-10: 水平跑馬燈（Mogra 品牌字 20px、右→左滾動、無縫無限循環；取代原 footer 複製的 .scroller-box）
-             無縫原理：2 個相同 item、無 padding/gap，item 內部與接縫統一用 &nbsp; 間距，
-             track translateX(-50%) 恰好移動一個 item 寬 → 接縫與內部完全一致 -->
-        <div hidden class="bc-marquee">
-          <div class="bc-marquee__track">
-            <span class="bc-marquee__item">ROASTED FRESH&nbsp;&#8226;&nbsp;BREWED FAST&nbsp;&#8226;&nbsp;SERVED FRESH&nbsp;&#8226;&nbsp;HUG IN A CUP&nbsp;&#8226;&nbsp;</span>
-            <span class="bc-marquee__item" aria-hidden="true">ROASTED FRESH&nbsp;&#8226;&nbsp;BREWED FAST&nbsp;&#8226;&nbsp;SERVED FRESH&nbsp;&#8226;&nbsp;HUG IN A CUP&nbsp;&#8226;&nbsp;</span>
-          </div>
-        </div>
-    </div>
-  </div>
+{% comment %}
+  2026-11-28（使用者指示）：「/bean_menu/ header 區塊與 /coffee_menu/ 內的
+  .bc-coffee-title 相同設計一致，包含動畫效果和響應式；
+  a 修改大文字 COFFEE -> BEAN，其他文字無需更動
+  b svg 動畫內容使用 title_bg_img_02.svg」
+  ⇒ banner 改成與 coffee_menu 一模一樣的結構：只留 #section-counter 空殼
+    ＋ {% templatetag openblock %} include 'betweencoffee_delivery/partials/bc_coffee_title.html'
+      with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" {% templatetag closeblock %}
+    （partial 的 ct_word／ct_bg 參數見該檔檔頭；不帶參數就是 coffee_menu 的 COFFEE 版）
+  · 需要 .bc-banner-bgonly：bc-coffee-title.css [J] 的所有選擇器都以前綴它來蓋掉
+    style-bootstrap 的 `.subpage-banner-h500 .svg-bg`（拆字模組的插畫用的是 .svg-bg）。
+  · banner 高度 ≥992px 620px／≤767.98px 82vw、插畫尺寸、z-index、與商品列表的
+    留白全部由 css [J] 給 ⇒ 本頁不再寫任何 inline 樣式。
+  ※ 舊版 banner 的三行文案（.subheading「Roasty / Perfectly」、h2「｛烘焙豆｝」、
+    <p>「我們收穫著季節的禮物…」）、舊的 .svg-bg-2 插畫、以及 hidden 的首頁
+    連結與 .bc-marquee 跑馬燈一併移除（大字 BEAN 會蓋在它們上面，兩者無法共存）。
+    要恢復文案，請改放到 banner 之後的區塊，不要再塞回這個 section。
+{% endcomment %}
+<section class="subpage-banner-h500 py-lg-4 bc-banner-bgonly">
+  <div class="ftco-subpage-banner" id="section-counter"></div>
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" %}
 </section>
 <!-- End Header Banner-->
 
@@ -438,4 +435,7 @@
 {% block extra_scripts %}
 <!-- 2026-09-04: .bc-product-real 模組動畫（js-img/is-acrive/js-hover/c-cl） -->
 <script src="{% static 'js/bc-bean-product.js' %}?v=20260904c"></script>
+<!-- 2026-11-28：首屏「BEAN」巨型字模組的觸發腳本（拆字／托住／逐字出場），
+     與 coffee_menu 共用（見 partials/bc_coffee_title.html 與 bc-coffee-title.js 檔頭）。 -->
+<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261118c"></script>
 {% endblock %}
