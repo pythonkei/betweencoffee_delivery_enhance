@@ -1100,8 +1100,9 @@ body {
 .bc-cart-reco__title {
   margin: 0;
   /* 2026-11-27（使用者指示）：1.125rem → 1.5rem，與抽屜「購物車」同級
-     2026-11-27（第四輪）：1.5rem → 1.6rem（與購物車標題同步加大） */
-  font-size: 1.6rem;
+     2026-11-27（第四輪）：1.5rem → 1.6rem（與購物車標題同步加大）
+     2026-11-27（第五輪，使用者指示）：1.6rem → 1.75rem */
+  font-size: 1.75rem;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--bc-text);
@@ -1158,8 +1159,9 @@ body {
   gap: 12px;
 }
 .bc-cart-reco-card__name {
-  /* 2026-11-27（第四輪，使用者指示）：1.125rem → 1.25rem */
-  font-size: 1.25rem;
+  /* 2026-11-27（第四輪，使用者指示）：1.125rem → 1.25rem
+     2026-11-27（第五輪，使用者指示）：1.25rem → 1.4rem */
+  font-size: 1.4rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--bc-text);
@@ -1186,15 +1188,17 @@ body {
   display: contents;
 }
 .bc-cart-reco-info dt {
-  /* 2026-11-27（第四輪，使用者指示）：0.8125rem → 0.875rem */
-  font-size: 0.875rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.8125rem → 0.875rem
+     2026-11-27（第五輪，使用者指示）：0.875rem → 0.95rem */
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--bc-text-muted);
 }
 .bc-cart-reco-info dd {
   margin: 0;
-  /* 2026-11-27（第四輪，使用者指示）：0.8125rem → 0.875rem */
-  font-size: 0.875rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.8125rem → 0.875rem
+     2026-11-27（第五輪，使用者指示）：0.875rem → 0.95rem */
+  font-size: 0.95rem;
   color: var(--bc-text);
   white-space: nowrap;
   overflow: hidden;
@@ -1220,8 +1224,9 @@ body {
   background: none;
   color: var(--bc-text);
   font-family: inherit;
-  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem */
-  font-size: 0.95rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem
+     2026-11-27（第五輪，使用者指示）：0.95rem → 1.05rem */
+  font-size: 1.05rem;
   font-weight: 500;
   line-height: 1.2;
   text-align: left;
@@ -1243,13 +1248,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .bc-cart-reco-quick__icon {
-  /* 2026-11-27（第四輪，使用者指示）：22px → 24px、字 16 → 17px */
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
+  /* 2026-11-27（第四輪，使用者指示）：22px → 24px、字 16 → 17px
+     2026-11-27（第五輪，使用者指示）：24px → 26px、字 17 → 18px */
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 400;
   line-height: 1;
   background: rgba(255, 255, 255, 0.08);
@@ -1277,7 +1283,8 @@ body {
 .bc-cart-reco-options__header {
   margin: 0;
   padding: 14px 0 8px;
-  font-size: 0.875rem;
+  /* 2026-11-27（第五輪，使用者指示）：0.875rem → 0.95rem */
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--bc-text-muted);
 }
@@ -1310,13 +1317,14 @@ body {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 6px 0;
+  padding: 7px 0;
   border: 0;
   background: none;
   color: var(--bc-text-muted);
   font-family: inherit;
-  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem、上下內距 5 → 6px */
-  font-size: 0.95rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem、上下內距 5 → 6px
+     2026-11-27（第五輪，使用者指示）：0.95rem → 1.05rem、上下內距 6 → 7px */
+  font-size: 1.05rem;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
@@ -1347,8 +1355,9 @@ body {
   background: none;
   color: var(--bc-text);
   font-family: inherit;
-  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem */
-  font-size: 0.95rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.875rem → 0.95rem
+     2026-11-27（第五輪，使用者指示）：0.95rem → 1.05rem */
+  font-size: 1.05rem;
   font-weight: 500;
   line-height: 1.3;
   text-align: left;
@@ -1374,9 +1383,22 @@ body {
 .bc-cart-reco-quick__msg {
   min-height: 1em;
   margin: 8px 0 0;
-  /* 2026-11-27（第四輪，使用者指示）：0.75rem → 0.8125rem */
-  font-size: 0.8125rem;
+  /* 2026-11-27（第四輪，使用者指示）：0.75rem → 0.8125rem
+     2026-11-27（第五輪，使用者指示）：0.8125rem → 0.875rem */
+  font-size: 0.875rem;
   color: var(--bc-gold-hover);
+}
+
+/* 2026-11-27（第五輪，使用者指示）：點擊後不要出現瀏覽器預設的白色圓角焦點框
+   （比照 .bc-option-btn 的作法：:focus / :focus-visible 一律關掉 outline 與 box-shadow） */
+.bc-cart-reco-quick__toggle:focus,
+.bc-cart-reco-quick__toggle:focus-visible,
+.bc-cart-reco-chip:focus,
+.bc-cart-reco-chip:focus-visible,
+.bc-cart-reco-add:focus,
+.bc-cart-reco-add:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* 768–991（平板）：抽屜內橫向捲動，一屏約兩張卡 */
