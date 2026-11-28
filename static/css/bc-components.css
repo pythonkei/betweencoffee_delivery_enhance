@@ -1114,7 +1114,8 @@ body {
 }
 .bc-cart-reco__products {
   display: flex;
-  gap: 12px;
+  /* 2026-11-28（第十二輪，使用者指示）：卡片間距 12px → 20px（手機／平板橫向卡片列更寬鬆） */
+  gap: 20px;
   padding-inline: 24px;
   padding-bottom: 4px;
   overflow-x: auto;
@@ -1416,10 +1417,25 @@ body {
   box-shadow: none;
 }
 
-/* 768–991（平板）：抽屜內橫向捲動，一屏約兩張卡 */
+/* 手機／平板橫向卡片列（≤991.98）
+   2026-11-28（第十二輪，使用者指示）：修正「點某張卡的『加入購物車』展開重量選項時，其他卡片看起來也一起展開」
+   → flex 預設 align-items:stretch 會把所有卡片拉成同一（展開後）高度，加上 .bc-cart-reco-quick 的
+     margin-top:auto，其餘卡片的加購列就被推到最底部。改為 flex-start，只有被點的那張變高。
+   全部收合時仍回到 stretch，保留原本「加購列跨卡對齊」的效果（:has 不支援的舊瀏覽器只會失去對齊） */
+@media (max-width: 991.98px) {
+  .bc-cart-reco__products {
+    align-items: flex-start;
+  }
+  .bc-cart-reco__products:not(:has(.bc-cart-reco-card.is-open)) {
+    align-items: stretch;
+  }
+}
+
+/* 768–991（平板）：抽屜內橫向捲動，一屏約兩張卡
+   2026-11-28（第十二輪）：卡片間距 12 → 20px，故 50% - 6px 改為 50% - 10px */
 @media (min-width: 768px) and (max-width: 991.98px) {
   .bc-cart-reco-card {
-    flex: 0 0 calc(50% - 6px);
+    flex: 0 0 calc(50% - 10px);
   }
 }
 
