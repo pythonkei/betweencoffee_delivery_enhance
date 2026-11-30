@@ -1222,6 +1222,34 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <style>
   .bc-sf__main { display: none; }
 </style>
+<!-- 2026-11-30（使用者回報）：「行動版上 .bc-stage-weather 位移上方」——
+     根因：≤991px 時天氣是 .bc-stage-time 的 grid item（欄 1／列 1，與 `{` 同一格），
+     css/bc-brand-stage.css 用 align-self:start 讓它貼齊「該列頂端」，而該列高度是由
+     環形照片區撐出來的 ⇒ 視窗愈寬、天氣離 `{` 愈遠（改前實測天氣底緣→`{` 頂端：
+     320 → 41px、390 → 51px、768 → 137px、844（橫向）→ 155px），看起來就像被推到左上角。
+     另一個副作用：justify-self:center 把 49px 寬的天氣置中在 29px 寬的欄裡 ⇒ 左緣跑到
+     頁面留白之外（改前 320 左緣 0、390 左緣 6、414 左緣 8，而留白是 16/13）。
+     修法（只在 ≤991px 覆寫；≥992px「天氣在 `{` 左邊獨立一欄」那套完全不動）：
+     · align-self:center ＋ translateY(calc(-50% - 5.1vw - 12px))：先讓它垂直置中於該列，
+       再上移「自身一半高 ＋ `{` 半高 ＋ 12px」⇒ 天氣底緣恆在 `{` 上方 12px，
+       與照片區高度脫鉤（`{` 高度 ≈10.3vw ⇒ 半高 5.1vw；改後實測 320/390/768 間距 11~12px）。
+       transform 不參與 grid 版面計算 ⇒ 列高、`{`、環形照片圓心逐值不變。
+     · justify-self:start：左緣改對齊該列起點＝頁面留白（改後 320→13、390→16、768→31），
+       不再壓到螢幕邊。
+     ※ 為什麼寫在這裡而不是 css/bc-brand-stage.css：該檔全站共用且 WhiteNoise 快取 1 年
+       （改它要升 ?v=），而這條只影響首頁 hero；日後微調間距只改這幾行即可。
+     ※ bc-brand-stage.js 的 data-reveal="clip-down" 只動 clip-path（見該檔 animateClipReveal），
+       不會蓋掉這裡的 transform；≤991px 的 `--bc-weather-nudge` 那條在 min-width:992px 區塊內，
+       兩者不會互相干擾。 -->
+<style>
+  @media screen and (max-width: 991px) {
+    .bc-brand-stage-hero #bc-brand-stage #bc-stage-weather {
+      align-self: center;
+      justify-self: start;
+      transform: translateY(calc(-50% - 5.1vw - 12px));
+    }
+  }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
