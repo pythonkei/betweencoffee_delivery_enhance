@@ -19,6 +19,18 @@
   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，跨行會把內文印在頁面上。
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128b">
+<!-- 2026-11-30（使用者指示）：「隱藏 SVG，將 COFFEE 標題頁面置中對齊」——
+     與 /bean_menu/ 同日同一做法（該頁的規則寫在 content block 的 style 區塊，
+     本頁寫在 extra_css 末端，兩者都只影響自己那一頁）。
+     插畫＝partial 的 ct_bg（預設 title_bg_img_01.svg），節點 .bc-coffee-title-bg；
+     藏掉後 .bc-coffee-title__stage 兩欄 grid 的第 1 欄沒有內容 ⇒ auto 欄寬歸零，
+     整組（h1 COFFEE ＋「Line up: Featured」小標）仍由 __pin 的 place-items:center
+     置中 ⇒ COFFEE 字框中心＝視窗中心。
+     ※ 刻意寫在本頁而不是共用的 css [J]：/bean_menu/ 有自己的一份，兩頁互不影響。
+     ※ 節點只是 display:none，標記與 ct_bg 參數都還在，要恢復插畫刪掉這一條即可。 -->
+<style>
+  .bc-banner-bgonly .bc-coffee-title-bg { display: none; }
+</style>
 {% endblock %}
 
 {% block content %}
