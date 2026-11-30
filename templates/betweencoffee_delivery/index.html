@@ -1207,6 +1207,21 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      JS 只寫 --bc-sf-p。掛載位置 = 本檔 bcc_footer block。
      樣式／腳本彼此依賴，改動時版號一起升（現 ?v=20261124a）。 -->
 <link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261125a">
+<!-- 2026-11-30（使用者指示）：「隱藏 .bc-sf__main，目前不使用」——
+     頁尾資訊列的第一區塊（膠囊鈕：登入／會員中心／購物車 ＋ 子選單：
+     咖啡選單／咖啡豆選單／我的訂單／關於我們）暫時不顯示，只留
+     .bc-sf__bottom（版權／社群／回頂端）。
+     ※ 用頁面級 inline CSS 而非改 partials/bc_shop_footer.html 或
+       css/bc-shop-footer.css：這只是首頁當下的取捨，markup 與樣式都保留，
+       之後要恢復只刪這一條規則即可（也不必升 static 版號）。
+     ※ .bc-sf__main 亦帶 margin-bottom（桌機 2.4rem／≥992 3.6rem／
+       reduced-motion 2rem），display:none 後該留白一併消失，
+       資訊列與照片之間不會多出空隙。
+     ※ js/bc-shop-footer.js 只量 stage 與 --bc-sf-p，不讀 .bc-sf__main，
+       隱藏不影響捲動換位。 -->
+<style>
+  .bc-sf__main { display: none; }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
