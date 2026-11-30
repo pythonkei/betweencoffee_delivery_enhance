@@ -180,7 +180,11 @@ hero，GUNTE hero 移到它下方。本檔與頁尾版（bc_brand_stage.html）�
               </span>
             </div>
             <span class="date">
-              <span class="month"></span>, <span class="day"></span><span class="year"></span>
+              <!-- 2026-11-30（使用者指示）：「修改 .bc-stage-weather，移除 .date 內的 ','」
+                   ⇒ month 與 day 之間只留一個空格（原 `</span>, <span class="day">`）。
+                   .year 由 bc-weather.css 隱藏（display:none），實際顯示＝「NOV 30＋週日徽章」；
+                   nav.html 的同一顆天氣元件不受影響（只改首頁 hero 這一份）。 -->
+              <span class="month"></span> <span class="day"></span><span class="year"></span>
               <span class="weekday">--</span>
             </span>
             <span class="border"></span>
