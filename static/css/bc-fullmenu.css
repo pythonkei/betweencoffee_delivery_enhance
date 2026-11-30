@@ -78,6 +78,14 @@
          護欄放寬的理由：0.78em 在 992–1100（會員中心中文僅 16px）把 MEMBER 壓到 12.5px，
          使用者仍覺偏小 ⇒ 改 0.9em（英文最多＝中文 90%）。實測 @1440：COFFEE 30.2、
          BEANS 17.6、MEMBER 17.6、ORDERS 17.6、CART 18.4px（第四輪 24.5／14.4／14.4／14.4／16）。
+      ⑫ 2026-11-28 第七輪（使用者指示三項）：
+         a 中央白紙框「長方形 → 圓形」：.bc-fm__paper 62%×45% → 正圓，
+           直徑 --bc-fm-d（≥992 min(52vw,55vh)／≤991 min(55vw,45vh)／≤767 min(70vw,42vh)）
+           ＋ border-radius:50%。標籤 blend 邏輯不變（圓內黑字、圓外白字）。
+         b 「咖啡選單」文字縮小：--1 桌機 clamp(2.4rem,5vw,4.6rem) → clamp(1.9rem,3.8vw,3.4rem)、
+           平板 clamp(2rem,5.6vw,3rem) → clamp(1.65rem,4.4vw,2.4rem)、
+           手機 clamp(1.75rem,9vw,2.4rem) → clamp(1.5rem,7.4vw,1.95rem)、矮螢幕 1.8/3.6 → 1.6/3.1。
+         c 關閉鈕：白圓底 → 透明、X 黑 → 白、hover 動畫（金底＋位移＋陰影）全部移除。
    ------------------------------------------------------------
    層級：.bc-fm z-index 99995
          > 頁面內容、#ftco-navbar(100)、.bc-navbar-brand-fixed(9990)、
@@ -105,16 +113,20 @@
   opacity: 1;
 }
 
-/* ===== 中央白紙框（menu 卡） =====
+/* ===== 中央白紙（menu 卡）＝ 圓形 =====
+   2026-11-28 第七輪（使用者指示「全版選單內的長方形改為圓形」）：
+   原 62%×45% 長方紙框 → 正圓，直徑由 --bc-fm-d 控制（三個斷點各自一組），
+   width/height 綁同一個 var ⇒ 永遠正圓；border-radius: 50% 保險。
    純裝飾、pointer-events:none：
    · 不擋標籤的 blend（標籤仍可正常 hover / 點擊）
-   · 點到紙框＝點到 .bc-fm 背景 → JS 視為「點空白處關閉」 */
+   · 點到圓形＝點到 .bc-fm 背景 → JS 視為「點空白處關閉」 */
 .bc-fm__paper {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 62%;
-  height: 45%;
+  width: var(--bc-fm-d, min(52vw, 55vh));
+  height: var(--bc-fm-d, min(52vw, 55vh));
+  border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -246,7 +258,10 @@
 .bc-fm__item--1 {
   left: 10%;
   top: 11.5%;
-  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  /* 2026-11-28 第七輪（使用者指示「咖啡選單文字縮小」）：
+     clamp(2.4rem, 5vw, 4.6rem) → clamp(1.9rem, 3.8vw, 3.4rem)（@1440 = 54.7px，原 72px）；
+     英文 COFFEE 跟著 0.42em 自動縮（@1440 30.2 → 23px）。 */
+  font-size: clamp(1.9rem, 3.8vw, 3.4rem);
   --fm-x: 30px;   /* 從右 */
   --fm-delay: 0.8s;
 }
@@ -291,18 +306,19 @@
   font-size: min(max(1.25rem, 0.44em), 0.9em);
 }
 
-/* ===== 平板（768–991）：紙框略縮、標籤字級下修 ===== */
+/* ===== 平板（768–991）：白圓略縮、標籤字級下修 ===== */
 @media (max-width: 991px) {
   .bc-fm__paper {
-    width: 66%;
-    height: 52%;
+    /* 2026-11-28 第七輪：長方 66%×52% → 正圓（直徑 min(55vw, 45vh)） */
+    --bc-fm-d: min(55vw, 45vh);
   }
   /* 2026-11-28 第五輪：紙框 logo 字級跟左上 nav logo 同一組斷點（44 → 42 → 32 → 28px） */
   .bc-fm__mark {
     font-size: 42px;
   }
   .bc-fm__item--1 {
-    font-size: clamp(2rem, 5.6vw, 3rem);
+    /* 2026-11-28 第七輪：咖啡選單縮小（原 clamp(2rem, 5.6vw, 3rem)） */
+    font-size: clamp(1.65rem, 4.4vw, 2.4rem);
   }
   .bc-fm__item--2 {
     font-size: clamp(1.2rem, 3.2vw, 1.9rem);
@@ -322,8 +338,8 @@
 /* ===== 手機（≤767）：照原站 390 比例重排（紙框 70%×70%、標籤靠四角） ===== */
 @media (max-width: 767px) {
   .bc-fm__paper {
-    width: 70%;
-    height: 70%;
+    /* 2026-11-28 第七輪：長方 70%×70% → 正圓（直徑 min(70vw, 42vh)） */
+    --bc-fm-d: min(70vw, 42vh);
     gap: 0.7rem;
   }
   /* 2026-11-28 第五輪：紙框 logo 同步 nav 的 ≤767 值（32px） */
@@ -333,7 +349,8 @@
   .bc-fm__item--1 {
     left: 3.5%;
     top: 24%;
-    font-size: clamp(1.75rem, 9vw, 2.4rem);
+    /* 2026-11-28 第七輪：咖啡選單縮小（原 clamp(1.75rem, 9vw, 2.4rem)；@390 35.1 → 28.9px） */
+    font-size: clamp(1.5rem, 7.4vw, 1.95rem);
     --fm-delay: 0.8s;
   }
   .bc-fm__item--2 {
@@ -393,8 +410,14 @@
 
 /* 矮螢幕（筆電 1024×600 之類）：大字收斂，避免壓到紙框上緣 */
 @media (min-width: 768px) and (max-height: 640px) {
+  /* 2026-11-28 第七輪：矮螢幕（如 1366×640）MEMBER 底角原本只差 1.9px 就擦到圓邊，
+     圓直徑 55vh → 58vh 補足餘裕（圓仍為 52vw 上限，超過就用 vw）。 */
+  .bc-fm__paper {
+    --bc-fm-d: min(52vw, 58vh);
+  }
   .bc-fm__item--1 {
-    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    /* 2026-11-28 第七輪：咖啡選單縮小（原 clamp(1.8rem, 3.6vw, 2.8rem)） */
+    font-size: clamp(1.6rem, 3.1vw, 2.35rem);
   }
   .bc-fm__item--2 {
     top: 10%;
@@ -404,9 +427,16 @@
   }
 }
 
-/* ===== 右上圓形關閉鈕（原站 45×45） =====
+/* ===== 右上關閉鈕（原站 45×45 白圓） =====
    與右側 .bc-attract-buy 長條同軸（right 26px）：長條垂直置中、關閉鈕在頂端，互不重疊；
-   長條 z-index 更高（99999），所以「MENU/CLOSE 長條」永遠是最後手段的關閉入口。 */
+   長條 z-index 更高（99999），所以「MENU/CLOSE 長條」永遠是最後手段的關閉入口。
+
+   2026-11-28 第七輪（使用者指示三項）：
+   · 移除白色圓形背景 ⇒ background-color: transparent（黑面板上只留 X）
+   · X 改白色（原本是黑字配白底）⇒ color: #fff
+   · 移除 hover 動畫 ⇒ 刪掉 transition／transform／box-shadow／hover 變色，
+     滑鼠移上去外觀完全不變（也因此不再需要對抗 style-utilities.css 的
+     `button:hover{background-color:transparent}`——透明本來就是目標值）。 */
 .bc-fm__close {
   position: absolute;
   top: 20px;
@@ -418,23 +448,19 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background-color: #fff;
-  color: var(--bc-bg, #0e0e0e);
+  background-color: transparent;
+  color: #fff;
   cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: none;   /* 明確關掉 style-utilities.css 的全局 `transition: all .3s` */
 }
-/* ⚠ 2026-11-28（使用者回報「懸停時全黑、看不到按鈕」）：style-utilities.css 有一條
-   `button:hover { background-color: transparent }`（特異度 0,1,1 ＞ .bc-fm__close
-   的 0,1,0）⇒ 滑鼠一進來白底圓就被吃成透明、只剩黑底上的 X。這裡必須「明寫」
-   hover 的 background-color，且特異度要 ≥ (0,1,1)：兩條都寫成 .bc-fm__close:hover
-   即可（比 button:hover 多一個 class）。hover 轉品牌金，黑底上更明顯。 */
+/* hover 只維持透明（明寫是為了壓過 style-utilities.css 的 button:hover），
+   不改變任何外觀、也沒有過渡動畫。 */
 .bc-fm__close:hover,
 .bc-fm__close:focus-visible {
-  background-color: var(--bc-gold, #c49b63);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  background-color: transparent;
+  color: #fff;
 }
+/* 鍵盤操作仍要有可見焦點框（滑鼠 hover 不會出現） */
 .bc-fm__close:focus-visible {
   outline: 1px solid var(--bc-gold, #c49b63);
   outline-offset: 4px;
