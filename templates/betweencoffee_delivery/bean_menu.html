@@ -22,6 +22,16 @@
     .bean-mix-main .menu-wrap .menu-img img { width: 400px !important; }
     .bean-mix-sub .menu-wrap .menu-img img { width: 320px !important; }
   }
+  /* 2026-11-30（使用者指示「隱藏 SVG，將 BEAN 標題頁面置中對齊」）：
+     首屏插畫（partial 的 ct_bg＝title_bg_img_02.svg，節點 .bc-coffee-title-bg）
+     不顯示；.bc-coffee-title__stage 的兩欄 grid 的第 1 欄沒有內容 ⇒ auto 欄寬
+     歸零，整組（h1 BEAN ＋「Line up: Featured」小標）仍由 __pin 的
+     place-items:center 置中 ⇒ BEAN 水平置中於視窗（實測 1440/992/768/390
+     字框中心與視窗中心差 0px、無水平捲軸）。
+     ⚠ 只寫在本頁的 inline 區塊（不進共用的 bc-coffee-title.css）：/coffee_menu/
+       的 COFFEE 版仍要保留插畫。節點只是 display:none、標記與 ct_bg 參數都還在，
+       要恢復只要刪掉這一條。 */
+  .bc-banner-bgonly .bc-coffee-title-bg { display: none; }
 </style>
 <!-- Header Banner-->
 {% comment %}
@@ -29,6 +39,9 @@
   .bc-coffee-title 相同設計一致，包含動畫效果和響應式；
   a 修改大文字 COFFEE -> BEAN，其他文字無需更動
   b svg 動畫內容使用 title_bg_img_02.svg」
+  （2026-11-30 使用者改指示「隱藏 SVG，將 BEAN 標題頁面置中對齊」⇒
+    ct_bg 參數仍保留、插畫只是以本頁 inline 樣式 display:none，見下方 style 區塊；
+    要恢復插畫就把那條規則刪掉。）
   ⇒ banner 改成與 coffee_menu 一模一樣的結構：只留 #section-counter 空殼
     ＋ {% templatetag openblock %} include 'betweencoffee_delivery/partials/bc_coffee_title.html'
       with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" {% templatetag closeblock %}
@@ -36,7 +49,10 @@
   · 需要 .bc-banner-bgonly：bc-coffee-title.css [J] 的所有選擇器都以前綴它來蓋掉
     style-bootstrap 的 `.subpage-banner-h500 .svg-bg`（拆字模組的插畫用的是 .svg-bg）。
   · banner 高度 ≥992px 620px／≤767.98px 82vw、插畫尺寸、z-index、與商品列表的
-    留白全部由 css [J] 給 ⇒ 本頁不再寫任何 inline 樣式。
+    留白全部由 css [J] 給 ⇒ banner 版面本身不需頁面級樣式。
+    唯一例外是 2026-11-30 的「隱藏插畫」：改由本頁上方 style 區塊的
+    `.bc-banner-bgonly .bc-coffee-title-bg{display:none}` 覆寫（只影響本頁；
+    插畫藏掉後 stage 第 1 欄寬度歸零 ⇒ BEAN 由 __pin 置中）。
   ※ 舊版 banner 的三行文案（.subheading「Roasty / Perfectly」、h2「｛烘焙豆｝」、
     <p>「我們收穫著季節的禮物…」）、舊的 .svg-bg-2 插畫、以及 hidden 的首頁
     連結與 .bc-marquee 跑馬燈一併移除（大字 BEAN 會蓋在它們上面，兩者無法共存）。
