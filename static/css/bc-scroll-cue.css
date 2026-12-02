@@ -15,8 +15,9 @@
                  └ .p-top-mv__scrollDown-bar-inner    強調色區段（跑馬燈）
    [效果逐項移植]（數值取自原站 computed style：1440 字 14px／gap 12／
      padding-bottom 28／軌道 3px；767 以下 10.4px／8／20.8／2px）
-     ① 貼第一屏下緣的一條細線：文字與圓形箭頭排在線上方（padding-bottom；
-        本站 2026-12-02 縮為 14px／手機 10px，原站 2.8rem＝28px）
+     ① 貼第一屏下緣的一條細線：文字與箭頭排在線上方（padding-bottom；
+        原站 2.8rem＝28px ⇒ 本站 2026-12-02 兩次收緊 28 → 14 → 6px（手機 4px），
+        使用者指示「SCROLL 文字和動畫 bar 再縮小間距」）
      ② 軌道 3px 白（手機 2px），上面一條強調色區段以 translateX(-100% →
         100%) 無限滑過：2s cubic-bezier(.65,0,.35,1)，延遲 1.8s 起跑
      ③ hover（只在 hover:hover + pointer:fine）：文字與箭頭「立刻」轉為
@@ -25,6 +26,9 @@
      ④ hover 時箭頭播一次 .2s 的 iconArrowDown（往下掉出、由上回來）
      ⑤ 進場：整組自下方 1rem 淡入（原站綁 .is-loadingEnd；本站無全頁 loader
         ⇒ 以 animation-delay .8s 取代，見下方「與原站不同處」）
+     ⑥ 2026-12-02 使用者指示追加：「當向下捲動 100px 後，bc-scroll 淡出 fade
+        out」⇒ 捲動 >100px 時外盒 opacity 0（0.45s、不可點），捲回 ≤100px 淡回；
+        判斷在 static/js/bc-scroll-cue.js（門檻常數 OUT_AT＝100）。
    [與原站不同處（本專案調整，原因寫在這裡）]
      · 顏色：強調色段由原站 --globalAccentColor（#0085c7 藍）改為品牌金
        var(--bc-gold)；白字／白軌道／50% 白 hover 與原站同值。
@@ -50,8 +54,10 @@
        不會壓到下一區 .bc-lineup。
      · 出現時機：原站軌道延遲 2.6s（--mv-delay-scrollBar）；本站縮成 1.6s
        （沒有 loader，太晚出現會讓提示失去意義）。
-     · 不新增 JS：整組純 CSS（進場／底線／hover 全用 CSS animation＋transition），
-       故本模組**沒有對應的 .js 檔**，改樣式只需升本檔 ?v=。
+     · 幾乎純 CSS：進場／底線／hover／箭頭動畫全用 CSS animation＋transition，
+       唯一需要 JS 的是「捲動 100px 淡出」（純 CSS 讀不到 scrollY）⇒
+       static/js/bc-scroll-cue.js 只切 .is-out，門檻與行為見該檔檔頭。
+       改樣式升本檔 ?v=；改淡出時機升 .js 的 ?v=。
    [使用方式]
      markup：templates/betweencoffee_delivery/partials/bc_scroll_cue.html
        只由 index.html 在 <section class="hero bc-brand-stage-hero"> 內 include
@@ -59,10 +65,11 @@
      連結目標：預設 #bc-lineup（推薦雙卡 <aside class="bc-lineup" id="bc-lineup">）。
      本檔需在 bc-components.css（--bc-gold）之後載入（index.html extra_css
        排在 bc-photoarea.css 之後）。
-   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 14px／軌道 3px／邊緣內縮
+   [斷點] ≥768px：字 14px／箭頭盒 22px（無外框，箭頭視覺高≈13px）／
+            padding-bottom 6px／軌道 3px／邊緣內縮
             clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值；
             ≥1200px 貼右時改用「球心」定位，此內縮值只作用於 <1200px 的左緣）；
-          ≤767.98px：字 12px／圖示 20px／padding-bottom 10px／軌道 2px／
+          ≤767.98px：字 12px／箭頭盒 18px／padding-bottom 4px／軌道 2px／
             邊緣內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
           左右切換：≥1200px 貼右緣、<1200px 貼左緣（原因見上方「落點」）。
    [無障礙] 連結文字即「SCROLL」（不需 aria-label）；箭頭與底線為裝飾，
@@ -81,9 +88,9 @@
   /* 可調參數：微調尺寸只改這幾行（下方規則全部用變數） */
   --bc-sc-fs: 14px;
   --bc-sc-gap: 12px;
-  --bc-sc-pad: 14px;                       /* 文字與底線之間的距離（原站 2.8rem＝28px；2026-12-02 使用者指示「縮小間距」→ 14px） */
+  --bc-sc-pad: 6px;                        /* 文字／箭頭與底線之間的距離（原站 2.8rem＝28px → 2026-12-02 兩次收緊 14px → 6px） */
   --bc-sc-bar: 3px;
-  --bc-sc-icon: 24px;
+  --bc-sc-icon: 22px;                      /* 2026-12-02：圓形外框移除後略縮（22px 盒內放滿版箭頭，視覺高度≈13px） */
   --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口邊緣（原站右下角內縮 72px@1440） */
 
   position: absolute;
@@ -95,7 +102,21 @@
   z-index: 3;              /* 高於 #bc-brand-stage 內容，低於 navbar(100)／tax-nav(200) */
   transform: translateY(-100%);
   pointer-events: none;    /* 外盒不吃滑鼠事件：hero 照片格 hover／拖曳完全不受影響 */
-  animation: bc-sc-in 0.6s cubic-bezier(0.26, 0.06, 0, 1) 0.8s both;
+  /* fill-mode 用 backwards 而非 both：動畫結束後 opacity 回到基礎值（1），
+     才能由下方 .is-out 的 opacity:0 ＋ transition 做「捲動 100px 後淡出」。 */
+  animation: bc-sc-in 0.6s cubic-bezier(0.26, 0.06, 0, 1) 0.8s backwards;
+  transition: opacity 0.45s cubic-bezier(0.26, 0.06, 0, 1);
+}
+
+/* 2026-12-02（使用者指示）：「當向下捲動 100px 後，bc-scroll 淡出 fade out」。
+   判斷與加 class 由 static/js/bc-scroll-cue.js 負責（純 CSS 無法讀 scrollY；
+   門檻 100px 寫在 JS 的 OUT_AT 常數），這裡只負責淡出與「淡出後不可點」。
+   捲回 100px 以內會移除 .is-out ⇒ 自動淡回（提示只在首屏有意義）。 */
+.bc-scroll-cue.is-out {
+  opacity: 0;
+}
+.bc-scroll-cue.is-out .bc-scroll-cue__link {
+  pointer-events: none;   /* 外盒 pointer-events:none，可點的是 link ⇒ 淡出後要一併關掉 */
 }
 
 /* 落點：≥1200px 貼右緣（與原站 aflac 的右下角一致）；<1200px 貼左緣
@@ -120,12 +141,13 @@
 .bc-scroll-cue__link {
   position: relative;
   display: inline-flex;
+  /* 2026-12-02（使用者指示「SCROLL 和向下箭頭水平對齊」）：
+     文字 .bc-scroll-cue__txt 的 line-height 設 1、圖示盒與文字都置中對齊
+     ⇒ 兩者的視覺中心落在同一條水平線上（原本 1.4 的行高讓文字下沉約 2px）。 */
   align-items: center;
   gap: var(--bc-sc-gap);
   padding-bottom: var(--bc-sc-pad);
   color: #fff;
-  /* 圓框顏色（hover 時跟著文字一起轉淡；箭頭本身用 currentColor 自動跟隨） */
-  --bc-sc-ring: rgba(255, 255, 255, 0.55);
   font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
   font-size: var(--bc-sc-fs);
   line-height: 1.4;
@@ -135,8 +157,15 @@
   transition: color 0.5s cubic-bezier(0.26, 0.06, 0, 1);
 }
 
-/* 圓形外框＋向下箭頭（原站 .c-icon--arrow-down：圓框、箭頭以 mask 著色
-   ⇒ 這裡同樣用 mask ＋ background-color: currentColor，顏色跟著 hover 一起變）。 */
+.bc-scroll-cue__txt {
+  display: block;
+  line-height: 1;
+}
+
+/* 向下箭頭（2026-12-02 使用者指示「向下箭頭不需要圓圈外框」⇒ 移除 border／
+   border-radius；箭頭以 mask 著色，用 background-color: currentColor 跟隨 hover）。
+   仍保留 overflow:hidden：hover 的「往下掉出、由上回來」動畫靠這個（看不到的）
+   盒緣裁切，箭頭出框的那一半才不會露在外面。 */
 .bc-scroll-cue__icon {
   display: inline-flex;
   align-items: center;
@@ -144,14 +173,13 @@
   flex: 0 0 auto;
   width: var(--bc-sc-icon);
   height: var(--bc-sc-icon);
-  border: 1px solid var(--bc-sc-ring);
-  border-radius: 50%;
+  overflow: hidden;
 }
 .bc-scroll-cue__icon::before {
   content: "";
   display: block;
-  width: 62%;
-  height: 62%;
+  width: 100%;
+  height: 100%;
   background-color: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3csvg%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M12.0711%2017.3137L17.7279%2011.6569L19.1421%2013.0711L12.0711%2020.1421L5%2013.0711L6.41421%2011.6569L12.0711%2017.3137Z'%20fill='%23222222'/%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M11.0711%2018L11.0711%205L13.0711%205V18H11.0711Z'%20fill='%23222222'/%3e%3c/svg%3e") no-repeat center / contain;
   mask: url("data:image/svg+xml,%3csvg%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M12.0711%2017.3137L17.7279%2011.6569L19.1421%2013.0711L12.0711%2020.1421L5%2013.0711L6.41421%2011.6569L12.0711%2017.3137Z'%20fill='%23222222'/%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M11.0711%2018L11.0711%205L13.0711%205V18H11.0711Z'%20fill='%23222222'/%3e%3c/svg%3e") no-repeat center / contain;
@@ -187,7 +215,6 @@
      的 (0,1,0) — 加一層容器 class 變 (0,3,0)，確保 hover 就是 50% 白、不跑底線。 */
   .bc-scroll-cue .bc-scroll-cue__link:hover {
     color: rgba(255, 255, 255, 0.5);
-    --bc-sc-ring: rgba(255, 255, 255, 0.28);
     text-decoration: none;
     transition: color 0s;
   }
@@ -199,7 +226,6 @@
 /* 鍵盤操作也給同一個視覺回饋（focus-visible 才顯示，滑鼠點擊不會留框）。 */
 .bc-scroll-cue .bc-scroll-cue__link:focus-visible {
   color: rgba(255, 255, 255, 0.5);
-  --bc-sc-ring: rgba(255, 255, 255, 0.28);
   text-decoration: none;
   outline: 1px solid rgba(255, 255, 255, 0.55);
   outline-offset: 6px;
@@ -261,9 +287,9 @@
   .bc-scroll-cue {
     --bc-sc-fs: 12px;
     --bc-sc-gap: 8px;
-    --bc-sc-pad: 10px;                       /* 同桌面，縮小文字與底線間距（原 20px） */
+    --bc-sc-pad: 4px;                        /* 同桌面，縮小文字與底線間距（原 20px → 10px → 4px） */
     --bc-sc-bar: 2px;
-    --bc-sc-icon: 20px;
+    --bc-sc-icon: 18px;
     --bc-sc-inset: 20px;
   }
 }

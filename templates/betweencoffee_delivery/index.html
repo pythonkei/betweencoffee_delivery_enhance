@@ -189,8 +189,8 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 </div>
 <!-- 2026-12-02（使用者指示）：「SCROLL」使用者提示（移植 aflac-recruit.jp
      新卒採用トップ的 .p-top-mv__scrollDown-link.c-hover）。
-     模組＝partials/bc_scroll_cue.html；樣式 static/css/bc-scroll-cue.css（純 CSS，
-     無 JS 檔）。落點＝貼第一屏下緣、≥1200px 右下角（與原站一致）／<1200px 左下角（窄視窗的
+     模組＝partials/bc_scroll_cue.html；樣式 static/css/bc-scroll-cue.css
+     ＋ static/js/bc-scroll-cue.js（只有「捲動 100px 淡出」需要 JS，見頁尾 script）。落點＝貼第一屏下緣、≥1200px 右下角（與原站一致）／<1200px 左下角（窄視窗的
      右下角被 .tax-nav 公告球佔用，CSS 檔頭有實測表）；文字已改為「SCROLL」，
      貼齊第一屏下緣而非 hero 下緣（#bc-brand-stage 高於視窗，見該 CSS 檔頭）。
      連結目標＝下方推薦雙卡 <aside id="bc-lineup">。想換文字／目標：
@@ -1219,8 +1219,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-12-02（使用者指示）：① 文字與細線間距 28 → 14px（手機 10px）
      ② ≥1200px 水平置中於 bc-yama 圓球中心線（吃 bc-yama-header.css 的
      --bc-yama-ball／--bc-yama-inset-r）③ bc-yama 圓球上移 16px（--bc-yama-lift）。
-     ⇒ 版號 20261202c → 20261202e；bc-yama-header.css 20261123a → 20261202a。 -->
-<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202e">
+     2026-12-02 第二輪（使用者指示）：④ 箭頭移除 1px 圓形外框 ⑤ 文字↔細線
+     再收緊 14 → 6px（手機 4px）、文字與箭頭水平置中對齊 ⑥ 向下捲動 100px
+     後整組淡出（新增 js/bc-scroll-cue.js，只切 .is-out）。
+     ⇒ bc-scroll-cue.css 版號 20261202e → 20261202f；bc-yama-header.css
+     20261123a → 20261202a（上移 16px，與本輪同批）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202f">
 <!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
      .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
@@ -1401,6 +1405,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      prefers-reduced-motion:reduce 都直接跳過（版面停在第一組照片）。
      版號與 CSS 同步：?v=20261124a。 -->
 <script defer src="{% static 'js/bc-shop-footer.js' %}?v=20261124a"></script>
+<!-- 2026-12-02（使用者指示）：「當向下捲動 100px 後，bc-scroll 淡出 fade out」。
+     static/js/bc-scroll-cue.js 只做一件事：scrollY>100 時對 .bc-scroll-cue
+     加 .is-out（淡出／不可點的樣式在 bc-scroll-cue.css）。沒有 GSAP 依賴，
+     找不到 .bc-scroll-cue 就直接 return（about 等頁不載入本檔）。
+     版號與 CSS 分開：改淡出門檻只升本檔 ?v=。 -->
+<script defer src="{% static 'js/bc-scroll-cue.js' %}?v=20261202a"></script>
 {% endblock %}
 
 {% block bcc_footer %}

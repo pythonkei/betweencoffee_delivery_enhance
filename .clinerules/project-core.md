@@ -1,7 +1,6 @@
 # Between Coffee — 專案核心（自動注入精簡版）
 
-> 2026-10-23 由 `.clinerules` 重整；歷史日誌在 `docs/archive/clinerules_history_20261014.md`（只 grep）。
-> 文件導覽見 `docs/INDEX.md`。
+> 2026-10-23 由 `.clinerules` 重整；歷史在 `docs/archive/clinerules_history_20261014.md`；導覽 `docs/INDEX.md`。
 
 ## 0. AI 工作守則（省 token / 加速，優先遵守）
 
@@ -22,7 +21,7 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ⚠ **autoDeploy 已關閉（2026-10-06 起）→ 必須在 dashboard 按 Manual Deploy**。
-- **版本狀態**：live＝`05ac0788`（11-24）⇒ 待部署 48（`git rev-list --count 05ac0788..main`）。部署後驗 `bc-scroll-cue.css?v=20261202e`。
+- **版本狀態**：live＝`05ac0788`（11-24）⇒ 待部署 50（`git rev-list --count 05ac0788..main`）。部署後驗 `bc-scroll-cue.css?v=20261202f`。
 
 ## 2. 核心業務
 
@@ -58,8 +57,7 @@
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
-| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示（aflac、CSS）：貼第一屏下緣，≥1200 右下且置中於 bc-yama 球心（吃 `--bc-yama-ball`／`--bc-yama-inset-r`）／<1200 左下；球落點＝`--bc-yama-lift`；連 #bc-lineup |
-
+| bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示（aflac）：貼第一屏下緣；≥1200 右下對準 bc-yama 球心（`--bc-yama-ball`／`--bc-yama-inset-r`）／<1200 左下；球＝`--bc-yama-lift`；無圓框、距 bar 6px、捲 100px 淡出；連 #bc-lineup |
 
 ## 4. 開發規範
 
