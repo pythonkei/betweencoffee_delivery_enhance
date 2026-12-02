@@ -187,6 +187,14 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        JS 會從 <a aria-label> 填入名稱；該 span 與對應的 JS／CSS 已一併移除）。 -->
   <span class="bc-hand-badge__more">Detail</span>
 </div>
+<!-- 2026-12-02（使用者指示）：「Scroll Down」使用者提示（移植 aflac-recruit.jp
+     新卒採用トップ的 .p-top-mv__scrollDown-link.c-hover）。
+     模組＝partials/bc_scroll_cue.html；樣式 static/css/bc-scroll-cue.css（純 CSS，
+     無 JS 檔）。落點＝第一屏左下角（右下角已被 .tax-nav 公告球佔用），
+     貼齊第一屏下緣而非 hero 下緣（#bc-brand-stage 高於視窗，見該 CSS 檔頭）。
+     連結目標＝下方推薦雙卡 <aside id="bc-lineup">。想換文字／目標：
+     在 include 後加 with sc_label="..." sc_href="#..."（語法見 partial 檔頭）。 -->
+{% include 'betweencoffee_delivery/partials/bc_scroll_cue.html' %}
 </section>
 
 <!-- 2026-10-24（使用者指示）：移植 union-tec.jp/capability 的 recommendedPages 模組
@@ -255,7 +263,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        ★ 2026-11-23 第七項指示：search_img03.png **縮小 8%**、露出上緣 **50%**、
          露出左側 **80%** ⇒ 同一組變數改值（--bg-cup-h 227.74339／≥64rem
          394.75165、x 0.8、y 0.5）；COFFEE 卡（45%／70%）與共用公式仍不動。 -->
-<aside class="bc-lineup" data-bc-lineup data-cols="2">
+<aside class="bc-lineup" id="bc-lineup" data-bc-lineup data-cols="2">
     <div class="bc-lineup__list">
         <a href="{% url 'coffee_menu' %}" class="bc-lineup__link bc-lineup__link--cup">
             <div class="bc-lineup-page__bg" aria-hidden="true">
@@ -1201,6 +1209,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      必須排在 bc-brand-stage.css 之後：本檔對 #bc-brand-stage 補 isolation:isolate，
      讓 z-index:-1 的照片層留在 stage 內（機制與差異見該檔檔頭）。只有首頁載入。 -->
 <link rel="stylesheet" href="{% static 'css/bc-photoarea.css' %}?v=20261116a">
+<!-- 2026-12-02（使用者指示）：「Scroll Down」使用者提示 —— 移植 aflac-recruit.jp
+     新卒採用トップ的 .p-top-mv__scrollDown-link.c-hover（文字＋圓形箭頭＋
+     貼底細線＋品牌金區段滑過；hover 立刻轉 50% 白、移出 .5s 淡回、箭頭
+     掉出再回來）。markup＝partials/bc_scroll_cue.html（掛在 hero section 內），
+     本檔為純 CSS 模組（無 js）。落點改第一屏左下角、貼第一屏下緣
+     （原因見 bc-scroll-cue.css 檔頭）。只有首頁載入。 -->
+<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202a">
 <!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
      .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，

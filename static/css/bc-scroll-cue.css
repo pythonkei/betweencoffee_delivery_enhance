@@ -1,0 +1,253 @@
+/* =====================================================================
+   bc-scroll-cue.css — 首頁第一屏「Scroll Down」提示（使用者提示元件）
+   2026-12-02
+   ---------------------------------------------------------------------
+   [來源] 使用者指示：「使用 https://watchhouse.com/ 內
+     https://www.aflac-recruit.jp/newgraduate/ 的
+     .p-top-mv__scrollDown-link.c-hover 相同 UI 設計效果和響應式設計，
+     針對使用者提示，整合到現有 index.html 中」。
+     原站結構（aflac-recruit.jp 新卒採用トップ）：
+       .p-top-mv__scrollDown
+         └ a.p-top-mv__scrollDown-link.c-hover
+             ├ span.p-top-mv__scrollDown-txt          文字「Scroll Down」
+             ├ span.c-icon.c-icon--arrow-down         圓形外框＋向下箭頭
+             └ .p-top-mv__scrollDown-bar
+                 └ .p-top-mv__scrollDown-bar-inner    強調色區段（跑馬燈）
+   [效果逐項移植]（數值取自原站 computed style：1440 字 14px／gap 12／
+     padding-bottom 28／軌道 3px；767 以下 10.4px／8／20.8／2px）
+     ① 貼第一屏下緣的一條細線：文字與圓形箭頭排在線上方（padding-bottom）
+     ② 軌道 3px 白（手機 2px），上面一條強調色區段以 translateX(-100% →
+        100%) 無限滑過：2s cubic-bezier(.65,0,.35,1)，延遲 1.8s 起跑
+     ③ hover（只在 hover:hover + pointer:fine）：文字與箭頭「立刻」轉為
+        50% 白（transition: color 0s），移出時以 .5s cubic-bezier(.26,.06,0,1)
+        淡回純白——原站就是這種不對稱過渡
+     ④ hover 時箭頭播一次 .2s 的 iconArrowDown（往下掉出、由上回來）
+     ⑤ 進場：整組自下方 1rem 淡入（原站綁 .is-loadingEnd；本站無全頁 loader
+        ⇒ 以 animation-delay .8s 取代，見下方「與原站不同處」）
+   [與原站不同處（本專案調整，原因寫在這裡）]
+     · 顏色：強調色段由原站 --globalAccentColor（#0085c7 藍）改為品牌金
+       var(--bc-gold)；白字／白軌道／50% 白 hover 與原站同值。
+     · 落點：原站貼第一屏「右下角」，本專案改「**左下角**」——首頁右下角
+       已被 yama 公告球 .tax-nav 佔用（fixed，z-index 200，≥769px
+       bottom min(6.25vw,90px)／right min(3.889vw,56px)／直徑
+       min(12.083vw,174px)；行動端亦有同一顆球），右下角沒有空間。
+       hero 左下角實測亮度（截圖平均，0–255）：1440 8.6／768 31.3／390 40.0
+       ⇒ 白字對比充足，不需另加遮罩。
+     · 貼「第一屏下緣」而非 hero 下緣：#bc-brand-stage 實測高 1202px@1440×900、
+       1595px@990×800（都高於視窗）⇒ 若用 bottom:0 會落到首屏之外看不到。
+       改用 top: min(100svh, 100%) ＋ translateY(-100%)：高視窗貼第一屏下緣，
+       hero 本身矮於視窗時（例：390×844 的 hero 730px）自動落在 hero 下緣，
+       不會壓到下一區 .bc-lineup。
+     · 出現時機：原站軌道延遲 2.6s（--mv-delay-scrollBar）；本站縮成 1.6s
+       （沒有 loader，太晚出現會讓提示失去意義）。
+     · 不新增 JS：整組純 CSS（進場／底線／hover 全用 CSS animation＋transition），
+       故本模組**沒有對應的 .js 檔**，改樣式只需升本檔 ?v=。
+   [使用方式]
+     markup：templates/betweencoffee_delivery/partials/bc_scroll_cue.html
+       只由 index.html 在 <section class="hero bc-brand-stage-hero"> 內 include
+       （about 頁不載入）。
+     連結目標：預設 #bc-lineup（推薦雙卡 <aside class="bc-lineup" id="bc-lineup">）。
+     本檔需在 bc-components.css（--bc-gold）之後載入（index.html extra_css
+       排在 bc-photoarea.css 之後）。
+   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 28px／軌道 3px／左內縮
+            clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值）；
+          ≤767.98px：字 12px／圖示 20px／padding-bottom 20px／軌道 2px／
+            左內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
+   [無障礙] 連結文字即「Scroll Down」（不需 aria-label）；箭頭與底線為裝飾，
+           標 aria-hidden。prefers-reduced-motion: reduce ⇒ 不進場、軌道直接
+           顯示、區段不跑（避免持續動態）。
+   ===================================================================== */
+
+/* 定位基準：hero <section> 原本是 static。
+   position:relative 不移動任何元素、也不影響 position:fixed 子層
+   （#bc-stage-hand-badge、捲動式頁尾等照舊），只讓本模組能以 hero 為基準定位。 */
+.hero.bc-brand-stage-hero {
+  position: relative;
+}
+
+.bc-scroll-cue {
+  /* 可調參數：微調尺寸只改這幾行（下方規則全部用變數） */
+  --bc-sc-fs: 14px;
+  --bc-sc-gap: 12px;
+  --bc-sc-pad: 28px;                       /* 文字與底線之間的距離（原站 padding-bottom 2.8rem） */
+  --bc-sc-bar: 3px;
+  --bc-sc-icon: 24px;
+  --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口左緣（原站右下角為 72px@1440） */
+
+  position: absolute;
+  left: var(--bc-sc-inset);
+  /* 第一屏下緣：先寫 vh 給不支援 svh 的瀏覽器，下一行再以 svh 覆寫
+     （行動瀏覽器網址列收合時，vh 會把提示推到畫面外）。 */
+  top: min(100vh, 100%);
+  top: min(100svh, 100%);
+  z-index: 3;              /* 高於 #bc-brand-stage 內容，低於 navbar(100)／tax-nav(200) */
+  transform: translateY(-100%);
+  pointer-events: none;    /* 外盒不吃滑鼠事件：hero 照片格 hover／拖曳完全不受影響 */
+  animation: bc-sc-in 0.6s cubic-bezier(0.26, 0.06, 0, 1) 0.8s both;
+}
+
+.bc-scroll-cue__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-sc-gap);
+  padding-bottom: var(--bc-sc-pad);
+  color: #fff;
+  /* 圓框顏色（hover 時跟著文字一起轉淡；箭頭本身用 currentColor 自動跟隨） */
+  --bc-sc-ring: rgba(255, 255, 255, 0.55);
+  font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
+  font-size: var(--bc-sc-fs);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  pointer-events: auto;    /* 只有文字／圖示這塊可點 */
+  transition: color 0.5s cubic-bezier(0.26, 0.06, 0, 1);
+}
+
+/* 圓形外框＋向下箭頭（原站 .c-icon--arrow-down：圓框、箭頭以 mask 著色
+   ⇒ 這裡同樣用 mask ＋ background-color: currentColor，顏色跟著 hover 一起變）。 */
+.bc-scroll-cue__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--bc-sc-icon);
+  height: var(--bc-sc-icon);
+  border: 1px solid var(--bc-sc-ring);
+  border-radius: 50%;
+}
+.bc-scroll-cue__icon::before {
+  content: "";
+  display: block;
+  width: 62%;
+  height: 62%;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3csvg%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M12.0711%2017.3137L17.7279%2011.6569L19.1421%2013.0711L12.0711%2020.1421L5%2013.0711L6.41421%2011.6569L12.0711%2017.3137Z'%20fill='%23222222'/%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M11.0711%2018L11.0711%205L13.0711%205V18H11.0711Z'%20fill='%23222222'/%3e%3c/svg%3e") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3csvg%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M12.0711%2017.3137L17.7279%2011.6569L19.1421%2013.0711L12.0711%2020.1421L5%2013.0711L6.41421%2011.6569L12.0711%2017.3137Z'%20fill='%23222222'/%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M11.0711%2018L11.0711%205L13.0711%205V18H11.0711Z'%20fill='%23222222'/%3e%3c/svg%3e") no-repeat center / contain;
+}
+
+/* 底線：白軌道（進場後才淡入）＋ 品牌金區段（無限滑過，軌道 overflow:hidden 裁掉）。 */
+.bc-scroll-cue__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bc-sc-bar);
+  overflow: hidden;
+  background-color: #fff;
+  opacity: 0;
+  /* 原站靠「加上 .is-loadingEnd 後 opacity:1 ＋ transition-delay」淡入；
+     本模組沒有 loader、也沒有 JS 切 class ⇒ 用 animation 的延遲達到同樣的
+     「先留白、1.6s 後淡入並固定」。 */
+  animation: bc-sc-bar-in 0.6s ease 1.6s both;
+}
+.bc-scroll-cue__bar-inner {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bc-gold);
+  transform: translateX(-100%);
+  animation: bc-sc-path 2s cubic-bezier(0.65, 0, 0.35, 1) 1.8s infinite;
+}
+
+/* ③ hover：立刻轉 50% 白（transition 0s），移出時由上方 .5s transition 淡回。 */
+@media (hover: hover) and (pointer: fine) {
+  .bc-scroll-cue__link:hover {
+    color: rgba(255, 255, 255, 0.5);
+    --bc-sc-ring: rgba(255, 255, 255, 0.28);
+    transition: color 0s;
+  }
+  /* ④ 箭頭 hover 播一次（原站 .c-hover:hover .c-icon--arrow-down:before） */
+  .bc-scroll-cue__link:hover .bc-scroll-cue__icon::before {
+    animation: bc-sc-arrow 0.2s cubic-bezier(0.65, 0.01, 0.3, 0.97);
+  }
+}
+/* 鍵盤操作也給同一個視覺回饋（focus-visible 才顯示，滑鼠點擊不會留框）。 */
+.bc-scroll-cue__link:focus-visible {
+  color: rgba(255, 255, 255, 0.5);
+  --bc-sc-ring: rgba(255, 255, 255, 0.28);
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 6px;
+}
+
+@keyframes bc-sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 1rem));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+}
+@keyframes bc-sc-path {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+/* 底線軌道淡入（1.6s 後才出現，對齊原站 --mv-delay-scrollBar 的行為）。 */
+@keyframes bc-sc-bar-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 原站 @keyframes iconArrowDown：往下掉出（40–49.9% 淡出）、50% 瞬移到上方，
+   再由上落回原位——視覺上就是「箭頭鑽出去再從上面回來」。 */
+@keyframes bc-sc-arrow {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+  }
+  49.9% {
+    transform: translateY(50%);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 響應式（原站 ≤767 縮一級：字 1rem、gap .8rem、padding-bottom 2rem、軌道 2px） */
+@media (max-width: 767.98px) {
+  .bc-scroll-cue {
+    --bc-sc-fs: 12px;
+    --bc-sc-gap: 8px;
+    --bc-sc-pad: 20px;
+    --bc-sc-bar: 2px;
+    --bc-sc-icon: 20px;
+    --bc-sc-inset: 20px;
+  }
+}
+
+/* 降低動態：不進場、底線直接顯示、區段不跑（提示仍然看得到）。 */
+@media (prefers-reduced-motion: reduce) {
+  .bc-scroll-cue {
+    animation: none;
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  .bc-scroll-cue__bar {
+    opacity: 1;
+    animation: none;
+  }
+  .bc-scroll-cue__bar-inner,
+  .bc-scroll-cue__link:hover .bc-scroll-cue__icon::before {
+    animation: none;
+  }
+  .bc-scroll-cue__bar-inner {
+    opacity: 0;
+  }
+}
