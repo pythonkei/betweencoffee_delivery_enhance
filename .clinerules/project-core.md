@@ -53,12 +53,12 @@
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
-| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/` 首屏「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
+| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics 移植）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝右側 `.bc-attract-buy`（MENU ⇄ CLOSE） |
-| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 Scroll Down 提示（aflac 移植、CSS）：貼第一屏下緣、連 #bc-lineup |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
+| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
+| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示（aflac、CSS）：貼第一屏下緣，≥1200 右下／<1200 左下（避 .tax-nav）；連 #bc-lineup |
 
 
 ## 4. 開發規範
