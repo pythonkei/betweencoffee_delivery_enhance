@@ -1,5 +1,5 @@
 /* =====================================================================
-   bc-scroll-cue.css — 首頁第一屏「Scroll Down」提示（使用者提示元件）
+   bc-scroll-cue.css — 首頁第一屏「SCROLL」提示（使用者提示元件）
    2026-12-02
    ---------------------------------------------------------------------
    [來源] 使用者指示：「使用 https://watchhouse.com/ 內
@@ -9,7 +9,7 @@
      原站結構（aflac-recruit.jp 新卒採用トップ）：
        .p-top-mv__scrollDown
          └ a.p-top-mv__scrollDown-link.c-hover
-             ├ span.p-top-mv__scrollDown-txt          文字「Scroll Down」
+             ├ span.p-top-mv__scrollDown-txt          文字（原站「Scroll Down」，本站改「SCROLL」）
              ├ span.c-icon.c-icon--arrow-down         圓形外框＋向下箭頭
              └ .p-top-mv__scrollDown-bar
                  └ .p-top-mv__scrollDown-bar-inner    強調色區段（跑馬燈）
@@ -27,11 +27,17 @@
    [與原站不同處（本專案調整，原因寫在這裡）]
      · 顏色：強調色段由原站 --globalAccentColor（#0085c7 藍）改為品牌金
        var(--bc-gold)；白字／白軌道／50% 白 hover 與原站同值。
-     · 落點：原站貼第一屏「右下角」，本專案改「**左下角**」——首頁右下角
-       已被 yama 公告球 .tax-nav 佔用（fixed，z-index 200，≥769px
-       bottom min(6.25vw,90px)／right min(3.889vw,56px)／直徑
-       min(12.083vw,174px)；行動端亦有同一顆球），右下角沒有空間。
-       hero 左下角實測亮度（截圖平均，0–255）：1440 8.6／768 31.3／390 40.0
+     · 落點：原站貼第一屏「右下角」⇒ 本站 ≥1200px 同（右下角貼第一屏下緣）。
+       唯一障礙是 yama 公告球 .tax-nav（fixed，z-index 200）：
+         ≥1200px   bottom min(6.25vw,90px)／right min(3.889vw,56px)／直徑 min(12.083vw,174px)
+         744~1199  bottom 44px／right 28px／直徑 min(20vw,150px)（bc-yama-header.css 平板層）
+         ≤743.98  bottom 20px／right 20px／直徑 min(30.769vw,236px)
+       提示本身高 54.8px（≤767 為 45.4px），需要「球底距 ≥ 55px」才不會撞到：
+         1440→90 ✓  1280→80 ✓  1200→75 ✓
+         1199→44 ✗  992→44 ✗  768→20 ✗（平板／行動端球貼底）
+       ⇒ ≥1200px 走右下角（與原站一致）；<1200px 維持左下角（球的底距在平板
+       只剩 44px，放不下 54.8px 高的提示）。
+       左下角實測亮度（截圖平均，0–255）：1440 8.6／768 31.3／390 40.0
        ⇒ 白字對比充足，不需另加遮罩。
      · 貼「第一屏下緣」而非 hero 下緣：#bc-brand-stage 實測高 1202px@1440×900、
        1595px@990×800（都高於視窗）⇒ 若用 bottom:0 會落到首屏之外看不到。
@@ -49,11 +55,12 @@
      連結目標：預設 #bc-lineup（推薦雙卡 <aside class="bc-lineup" id="bc-lineup">）。
      本檔需在 bc-components.css（--bc-gold）之後載入（index.html extra_css
        排在 bc-photoarea.css 之後）。
-   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 28px／軌道 3px／左內縮
+   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 28px／軌道 3px／邊緣內縮
             clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值）；
           ≤767.98px：字 12px／圖示 20px／padding-bottom 20px／軌道 2px／
-            左內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
-   [無障礙] 連結文字即「Scroll Down」（不需 aria-label）；箭頭與底線為裝飾，
+            邊緣內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
+          左右切換：≥1200px 貼右緣、<1200px 貼左緣（原因見上方「落點」）。
+   [無障礙] 連結文字即「SCROLL」（不需 aria-label）；箭頭與底線為裝飾，
            標 aria-hidden。prefers-reduced-motion: reduce ⇒ 不進場、軌道直接
            顯示、區段不跑（避免持續動態）。
    ===================================================================== */
@@ -72,7 +79,7 @@
   --bc-sc-pad: 28px;                       /* 文字與底線之間的距離（原站 padding-bottom 2.8rem） */
   --bc-sc-bar: 3px;
   --bc-sc-icon: 24px;
-  --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口左緣（原站右下角為 72px@1440） */
+  --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口邊緣（原站右下角內縮 72px@1440） */
 
   position: absolute;
   left: var(--bc-sc-inset);
@@ -84,6 +91,19 @@
   transform: translateY(-100%);
   pointer-events: none;    /* 外盒不吃滑鼠事件：hero 照片格 hover／拖曳完全不受影響 */
   animation: bc-sc-in 0.6s cubic-bezier(0.26, 0.06, 0, 1) 0.8s both;
+}
+
+/* 落點：≥1200px 貼右緣（與原站 aflac 的右下角一致）；<1200px 貼左緣
+   ——ORDER 球 .tax-nav 在 744~1199.98px 是 bottom:44px／直徑 150px、
+   ≤743.98px 更貼底（bottom 20px），球底距都不足本提示的 54.8px 高
+   （bc-yama-header.css 的平板層；實測見檔頭「落點」）。
+   兩種情況的底邊都仍是第一屏下緣（top:min(100svh,100%)
+   ＋ translateY(-100%)），只差整組靠哪一側。 */
+@media (min-width: 1200px) {
+  .bc-scroll-cue {
+    left: auto;
+    right: var(--bc-sc-inset);
+  }
 }
 
 .bc-scroll-cue__link {
@@ -151,20 +171,25 @@
 
 /* ③ hover：立刻轉 50% 白（transition 0s），移出時由上方 .5s transition 淡回。 */
 @media (hover: hover) and (pointer: fine) {
-  .bc-scroll-cue__link:hover {
+  /* 選擇器多一層 .bc-scroll-cue：全域 style-bootstrap.css 的 `a:hover`
+     （color 青、text-decoration underline）特異度 (0,1,1) 會蓋掉單一 class
+     的 (0,1,0) — 加一層容器 class 變 (0,3,0)，確保 hover 就是 50% 白、不跑底線。 */
+  .bc-scroll-cue .bc-scroll-cue__link:hover {
     color: rgba(255, 255, 255, 0.5);
     --bc-sc-ring: rgba(255, 255, 255, 0.28);
+    text-decoration: none;
     transition: color 0s;
   }
   /* ④ 箭頭 hover 播一次（原站 .c-hover:hover .c-icon--arrow-down:before） */
-  .bc-scroll-cue__link:hover .bc-scroll-cue__icon::before {
+  .bc-scroll-cue .bc-scroll-cue__link:hover .bc-scroll-cue__icon::before {
     animation: bc-sc-arrow 0.2s cubic-bezier(0.65, 0.01, 0.3, 0.97);
   }
 }
 /* 鍵盤操作也給同一個視覺回饋（focus-visible 才顯示，滑鼠點擊不會留框）。 */
-.bc-scroll-cue__link:focus-visible {
+.bc-scroll-cue .bc-scroll-cue__link:focus-visible {
   color: rgba(255, 255, 255, 0.5);
   --bc-sc-ring: rgba(255, 255, 255, 0.28);
+  text-decoration: none;
   outline: 1px solid rgba(255, 255, 255, 0.55);
   outline-offset: 6px;
 }

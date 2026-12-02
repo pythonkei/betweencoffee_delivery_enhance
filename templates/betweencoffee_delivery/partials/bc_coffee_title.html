@@ -15,9 +15,11 @@
         裝飾動畫元件 class — bean_menu 傳 "ani_bean_line_il"（動態豆線），
         幾何／層級見 static/css/bc-coffee-title.css [K]；元件本體仍由
         static/css/animate-custom.css 的 .ani_bean_line_il 提供。
-      · ct_featured（預設 "Line up: Featured"，2026-11-30 新增）：大字上方那行小標
+      · ct_featured（預設 "Line Up: Featured"，2026-11-30 新增）：大字上方那行小標
         的文案 — bean_menu 傳 "Line Up: Selected"（2026-12-02 依使用者指示把
-        "Line up:" 改成 "Line Up:"）；不帶＝coffee_menu 原字串。
+        "Line up:" 改成 "Line Up:"）；2026-12-02 再依「修改 localhost:8081/coffee_menu/
+        文字 Line up: Featured -> Line Up: Featured」把預設值也改成 "Line Up: Featured"
+        ⇒ 兩頁字首統一為大寫（coffee_menu 不帶參數＝吃預設）。
         ⚠ 不要在 partial 內改成 bean／coffee 判斷：文案一律由呼叫端傳。
       · ct_count（預設空＝不輸出節點，2026-11-30 新增）：大字「結尾右上角」的數量
         小字，partial 會自動補上括號 → 輸出 `(數量)`；bean_menu 傳
@@ -26,7 +28,7 @@
         `ct_count=coffee_count`（同邏輯的咖啡數量，2026-12-02 使用者指示
         「套用相同的顯示功能於 /coffee_menu/ → COFFEE(數量)」）；
         不帶＝沒有這個小字。版面（與大字同一列、墨跡頂對齊）見 css [L]。
-      · 不帶參數＝原 coffee_menu 版（含小標「Line up: Featured」、無數量小字）。
+      · 不帶參數＝原 coffee_menu 版（含小標「Line Up: Featured」、無數量小字）。
     ⚠ class 仍沿用 .bc-coffee-title*：樣式只有一份（static/css/bc-coffee-title.css），
       不另開 bean 版樣式體系；banner 需同時掛 .subpage-banner-h500.bc-banner-bgonly
       （見 css [J]）。
@@ -48,7 +50,7 @@
                                  （2026-11-20 起 kicker 已移除，見下方 [kicker]）
     .bc-coffee-title__word   ＝ 原站 h1.init-anim（文字原文就寫在這裡）
     .bc-coffee-title__featured ＝ 字上方的小標（2026-11-18 新增；文案由 partial 的
-                                 ct_featured 參數給，預設「Line up: Featured」、
+                                 ct_featured 參數給，預設「Line Up: Featured」、
                                  bean_menu 為「Line up: Selected」；
                                  11-22 改花括號、11-28 去掉花括號、11-30 參數化；
                                  2026-11-20 改文案；h1 的兄弟節點，不可放進 h1，
@@ -124,7 +126,7 @@
 
 ============================================================
 {% endcomment %}
-{% with ct_word=ct_word|default:"COFFEE" ct_bg=ct_bg|default:"images/title_bg_img_01.svg" ct_featured=ct_featured|default:"Line up: Featured" ct_count=ct_count|default_if_none:"" %}
+{% with ct_word=ct_word|default:"COFFEE" ct_bg=ct_bg|default:"images/title_bg_img_01.svg" ct_featured=ct_featured|default:"Line Up: Featured" ct_count=ct_count|default_if_none:"" %}
 <div class="bc-coffee-title" data-bc-coffee-title>
     <!-- 2026-11-30（使用者指示「將 ani_bean_line_il svg 動畫移至 .bc-coffee-title
          內部，調整 z-index 到下層」）：動態豆線從 bean_menu 的

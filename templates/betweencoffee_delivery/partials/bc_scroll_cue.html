@@ -1,5 +1,5 @@
 {% comment %} =====================================================================
-   bc_scroll_cue.html — 首頁第一屏「Scroll Down」使用者提示（2026-12-02）
+   bc_scroll_cue.html — 首頁第一屏「SCROLL」使用者提示（2026-12-02）
    ---------------------------------------------------------------------
    [來源] 使用者指示：「使用 https://watchhouse.com/ 內
      https://www.aflac-recruit.jp/newgraduate/ 的
@@ -8,19 +8,19 @@
      結構與原站一對一：文字 ＋ 圓形箭頭（同一列）＋ 貼底的細線，
      線上一條品牌金區段無限滑過；hover 時文字／箭頭立刻轉 50% 白、
      移出以 .5s 淡回，箭頭同時播一次「往下掉出、由上回來」。
-     完整對照與本專案差異（落點改左下角、貼第一屏下緣）見
+     完整對照與本專案差異（落點：≥1200px 右下角／<1200px 左下角、貼第一屏下緣）見
      static/css/bc-scroll-cue.css 檔頭。
    [掛載] 只由 index.html 在 <section class="hero bc-brand-stage-hero"> 內
      include（about 頁不載入）。必須是該 section 的直屬子節點：
      .bc-scroll-cue 是 position:absolute，靠 CSS 給 hero section
      position:relative 當基準，放進 #bc-brand-stage 會被其 overflow:hidden 裁掉。
    [參數] sc_href  連結目標（預設 #bc-lineup＝推薦雙卡 <aside id="bc-lineup">）
-          sc_label 顯示文字（預設 Scroll Down）
+          sc_label 顯示文字（預設 SCROLL；2026-12-02 使用者指示由「Scroll Down」改）
    [無 JS] 進場／底線／hover 全為 CSS，沒有對應的 .js 檔。
    ===================================================================== {% endcomment %}
 <div class="bc-scroll-cue">
   <a class="bc-scroll-cue__link" href="{{ sc_href|default:'#bc-lineup' }}">
-    <span class="bc-scroll-cue__txt">{{ sc_label|default:"Scroll Down" }}</span>
+    <span class="bc-scroll-cue__txt">{{ sc_label|default:"SCROLL" }}</span>
     <span class="bc-scroll-cue__icon" aria-hidden="true"></span>
     <span class="bc-scroll-cue__bar" aria-hidden="true"><span class="bc-scroll-cue__bar-inner"></span></span>
   </a>

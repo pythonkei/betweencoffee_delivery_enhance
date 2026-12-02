@@ -15,13 +15,16 @@
   2026-11-28（使用者指示）：小標去掉花括號 →「Line up: Featured」（只改 template 文案，
   CSS 僅同步註解）⇒ CSS 版號 → 20261128b。
   2026-11-30（使用者指示）：bean_menu 的小標改「Line up: Selected」⇒ partial 新增
-  ct_featured 參數；本頁（coffee_menu）不帶 ⇒ 文案仍是「Line up: Featured」，
+  ct_featured 參數；本頁（coffee_menu）不帶 ⇒ 文案仍是「Line up: Featured」（2026-12-02 起改為「Line Up: Featured」，見下），
   CSS／JS 未動 ⇒ CSS 版號不變。
   2026-12-02（使用者指示「套用相同的顯示功能於 localhost:8081/coffee_menu/ ->
   COFFEE(數量)」＋「數量的顯示應該是 BEAN 同一列右上角」）：本頁 include 改帶
   ct_count=coffee_count（views.CoffeeMenu.get 新增，同 bean_count 的邏輯）⇒
   本頁首屏多出「(N)」小字；同時 css [L] 的垂直對位改成「與大字同一列、
   墨跡頂對齊」⇒ 版號 20261130e → 20261202a。
+  2026-12-02（使用者指示「修改 localhost:8081/coffee_menu/ 文字 Line up: Featured ->
+  Line Up: Featured」）：本頁仍不帶 ct_featured ⇒ 只改 partial 的預設值
+  （partial／本頁都吃「Line Up: Featured」）；CSS／JS 未動 ⇒ 版號不變。
   2026-11-28（使用者指示「/bean_menu/ header 與 .bc-coffee-title 相同設計」）：
   把本頁 inline 的 banner 樣式搬進 css [J]（兩頁共用）⇒ CSS 版號 → 20261128a。
   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，跨行會把內文印在頁面上。
@@ -40,7 +43,7 @@
      本頁寫在 extra_css 末端，兩者都只影響自己那一頁）。
      插畫＝partial 的 ct_bg（預設 title_bg_img_01.svg），節點 .bc-coffee-title-bg；
      藏掉後 .bc-coffee-title__stage 兩欄 grid 的第 1 欄沒有內容 ⇒ auto 欄寬歸零，
-     整組（h1 COFFEE ＋「Line up: Featured」小標）仍由 __pin 的 place-items:center
+     整組（h1 COFFEE ＋「Line Up: Featured」小標）仍由 __pin 的 place-items:center
      置中 ⇒ COFFEE 字框中心＝視窗中心。
      ※ 刻意寫在本頁而不是共用的 css [J]：/bean_menu/ 有自己的一份，兩頁互不影響。
      ※ 節點只是 display:none，標記與 ct_bg 參數都還在，要恢復插畫刪掉這一條即可。 -->
