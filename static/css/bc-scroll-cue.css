@@ -65,11 +65,12 @@
      連結目標：預設 #bc-lineup（推薦雙卡 <aside class="bc-lineup" id="bc-lineup">）。
      本檔需在 bc-components.css（--bc-gold）之後載入（index.html extra_css
        排在 bc-photoarea.css 之後）。
-   [斷點] ≥768px：字 14px／箭頭盒 22px（無外框，箭頭視覺高≈13px）／
+   [斷點] ≥768px：字 14px／500（2026-12-02 使用者指示「增加 SCROLL 文字字體 font weight」，原 400）／
+            箭頭盒 18px（無外框，箭頭視覺高≈11px）／
             padding-bottom 6px／軌道 3px／邊緣內縮
             clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值；
             ≥1200px 貼右時改用「球心」定位，此內縮值只作用於 <1200px 的左緣）；
-          ≤767.98px：字 12px／箭頭盒 18px／padding-bottom 4px／軌道 2px／
+          ≤767.98px：字 12px／箭頭盒 15px／padding-bottom 4px／軌道 2px／
             邊緣內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
           左右切換：≥1200px 貼右緣、<1200px 貼左緣（原因見上方「落點」）。
    [無障礙] 連結文字即「SCROLL」（不需 aria-label）；箭頭與底線為裝飾，
@@ -90,7 +91,7 @@
   --bc-sc-gap: 12px;
   --bc-sc-pad: 6px;                        /* 文字／箭頭與底線之間的距離（原站 2.8rem＝28px → 2026-12-02 兩次收緊 14px → 6px） */
   --bc-sc-bar: 3px;
-  --bc-sc-icon: 22px;                      /* 2026-12-02：圓形外框移除後略縮（22px 盒內放滿版箭頭，視覺高度≈13px） */
+  --bc-sc-icon: 18px;                      /* 2026-12-02 使用者指示「向下箭頭縮小尺寸」：22px → 18px（無外框，箭頭視覺高≈11px） */
   --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口邊緣（原站右下角內縮 72px@1440） */
 
   position: absolute;
@@ -150,6 +151,9 @@
   color: #fff;
   font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
   font-size: var(--bc-sc-fs);
+  /* 2026-12-02（使用者指示「增加 SCROLL 文字字體 font weight」）：預設 400 → 500。
+     Josefin Sans 在 base.html 載入 300;400;500;600;700 ⇒ 500 有真字重、不會落到合成粗體。 */
+  font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -289,7 +293,7 @@
     --bc-sc-gap: 8px;
     --bc-sc-pad: 4px;                        /* 同桌面，縮小文字與底線間距（原 20px → 10px → 4px） */
     --bc-sc-bar: 2px;
-    --bc-sc-icon: 18px;
+    --bc-sc-icon: 15px;                      /* 同桌面，隨使用者指示再縮小（原 18px） */
     --bc-sc-inset: 20px;
   }
 }
