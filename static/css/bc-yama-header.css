@@ -34,6 +34,16 @@
 :root {
   --bc-yama-circle: #131211;   /* 圓球背景：三端統一近黑（≥769 取用此變數；≤768 於 media 內直接寫同值） */
   --bc-yama-circle-hover: #1a1919;   /* hover 掃過層：三端統一近黑微亮（≥769 不再覆寫為白色） */
+
+  /* 2026-12-02 使用者指示「bc-yama 往上移一點」：圓球與其下方帳號列一起上移的距離
+     （各斷點的 .tax-nav／.header-bot bottom 都加這個值，維持兩者相對關係）。
+     想再高／低只改這一行；改回 0px 即還原原本落點。 */
+  --bc-yama-lift: 16px;
+
+  /* 桌機層圓球直徑／右內距（bc-scroll-cue.css 用它們把 SCROLL 提示置中到球心垂直線，
+     改這裡兩檔會一起對齊）。桌機 .tax-nav 直接取用；平板／手機會各自覆寫。 */
+  --bc-yama-ball: min(12.083vw, 174px);
+  --bc-yama-inset-r: min(3.889vw, 56px);
 }
 
 /* 2026-09-06：tax-nav .init 後圓形外陰影（桌面與 ≤768 通用；init 延遲淡入後出現） */
@@ -60,9 +70,9 @@
          即文字列貼於圓球底部下方居中 */
   .bc-yama .header-bot {
     position: fixed;
-    bottom: calc(min(6.25vw, 90px) - 1.2em - min(1.111vw, 16px));   /* fallback */
-    bottom: calc(min(6.25vw, 90px) + var(--bc-vis-gap, 0px) - 1.2em - min(1.111vw, 16px));  /* 圓底下方 gap（2026-09-04：8px → 14px 級；2026-09-16 加 --bc-vis-gap） */
-    right: calc(min(3.889vw, 56px) + min(12.083vw, 174px) / 2);
+    bottom: calc(min(6.25vw, 90px) + var(--bc-yama-lift, 0px) - 1.2em - min(1.111vw, 16px));   /* fallback */
+    bottom: calc(min(6.25vw, 90px) + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) - 1.2em - min(1.111vw, 16px));  /* 圓底下方 gap（2026-09-04：8px → 14px 級；2026-09-16 加 --bc-vis-gap；2026-12-02 加 --bc-yama-lift 隨球上移） */
+    right: calc(var(--bc-yama-inset-r, min(3.889vw, 56px)) + var(--bc-yama-ball, min(12.083vw, 174px)) / 2);
     transform: translateX(50%);
     color: #c2c2bf;
     font-family: "Noto Sans TC", "Noto Sans JP", "Work Sans", sans-serif;
@@ -129,9 +139,9 @@
     /* 2026-09-16：+ --bc-vis-gap（JS 以 visualViewport 量測的瀏覽器底部工具列高度）
        + env(safe-area-inset-bottom)。iOS/行動 Safari 的 layout viewport 延伸至底部工具列後方，
        原本的 bottom 值會被分頁列／工具列蓋住 → 實機只露出圓球上緣一小部分。 */
-    bottom: min(6.25vw, 90px);   /* fallback（舊瀏覽器不支援 calc 內的 env()） */
-    bottom: calc(min(6.25vw, 90px) + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
-    right: min(3.889vw, 56px);
+    bottom: calc(min(6.25vw, 90px) + var(--bc-yama-lift, 0px));   /* fallback（舊瀏覽器不支援 calc 內的 env()） */
+    bottom: calc(min(6.25vw, 90px) + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
+    right: var(--bc-yama-inset-r, min(3.889vw, 56px));
     opacity: 0;
     pointer-events: none;
     transition: opacity .6s ease;
@@ -151,8 +161,8 @@
     justify-content: center;
     overflow: hidden;   /* 2026-09-04：還原原站 overflow:hidden — 灰層(:after)靠 a 圓形裁切成圓（原站 radius:0） */
     position: relative;
-    width: min(12.083vw, 174px);
-    height: min(12.083vw, 174px);
+    width: var(--bc-yama-ball, min(12.083vw, 174px));
+    height: var(--bc-yama-ball, min(12.083vw, 174px));
     z-index: 1;
     text-decoration: none;
   }
@@ -452,8 +462,8 @@
   .bc-yama .tax-nav {
     /* 2026-09-16：平板圓球 bottom 需 ≥44px，否則下方 .header-bot（購物車 [ n ]）
        會算出負值被切掉（1133px 寬時：24 − 1.2em(16px) − 11px = −3px，Air 820 僅 +1.5px）。 */
-    bottom: 44px;   /* fallback（舊瀏覽器不支援 calc 內的 env()） */
-    bottom: calc(44px + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + var(--bc-yama-lift, 0px));   /* fallback（舊瀏覽器不支援 calc 內的 env()） */
+    bottom: calc(44px + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
     /* 2026-11-14 使用者指示（平板：「右邊緣太近，增加一些邊距」）：20px → 28px
        （圓球外圈 ORDER NOW 文字環比球大 15%，原本圓球右緣 20px 時文字只剩約 4px 留白）。 */
     right: 28px;
@@ -483,8 +493,8 @@
   .bc-yama .header-bot {
     display: block;
     font-size: 13px;   /* 桌面 min(1.172vw,16px) 在平板寬度只剩 9~10px 過小 → 平板固定 13px */
-    bottom: calc(44px - 1.2em - 11px);   /* fallback */
-    bottom: calc(44px + var(--bc-vis-gap, 0px) - 1.2em - 11px);
+    bottom: calc(44px + var(--bc-yama-lift, 0px) - 1.2em - 11px);   /* fallback */
+    bottom: calc(44px + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) - 1.2em - 11px);
     right: calc(28px + min(20vw, 150px) / 2);   /* 2026-11-14：20px → 28px（同 .tax-nav） */
   }
 }
@@ -504,15 +514,15 @@
 @media screen and (max-width: 743.98px) {
   /* 圓球底部上移，讓出下方 .header-bot（購物車 [ n ]）的空間 */
   .bc-yama .tax-nav {
-    bottom: 44px;   /* fallback */
-    bottom: calc(44px + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + var(--bc-yama-lift, 0px));   /* fallback */
+    bottom: calc(44px + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) + env(safe-area-inset-bottom, 0px));
   }
   /* 2026-09-16：手機端原本 ≤768 將 header-bot 設 display:none → 改為顯示（與平板一致） */
   .bc-yama .header-bot {
     display: block;
     font-size: 10px;
-    bottom: calc(44px - 1.2em - 8px);   /* fallback */
-    bottom: calc(44px + var(--bc-vis-gap, 0px) - 1.2em - 8px);
+    bottom: calc(44px + var(--bc-yama-lift, 0px) - 1.2em - 8px);   /* fallback */
+    bottom: calc(44px + var(--bc-yama-lift, 0px) + var(--bc-vis-gap, 0px) - 1.2em - 8px);
     right: calc(20px + min(24.615vw, 189px) / 2);   /* 2026-11-14：10px → 20px（同 .tax-nav） */
   }
   .bc-yama .tax-nav a {

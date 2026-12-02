@@ -1152,7 +1152,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-09-06：reviews 水平跑馬燈（首頁 feed 下方反向版） -->
 <!-- 2026-10-07：首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）→ 整個模組全端放大 15% -->
 <link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261124b">
-<link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261123a">
+<link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261202a">
 <!-- 2026-11-23（使用者指示「bc-yama-deco『按照之前落單?』文字顏色設定為第二主題色」）：
      `.bc-yama .tax-nav a p > span:first-child` 的 #ba833a → var(--bc-theme2)
      （桌機／手機兩處規則；登入前後共用 ⇒ 同步變色）→ 版號 20261114b → 20261123a。
@@ -1215,8 +1215,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      貼底細線＋品牌金區段滑過；hover 立刻轉 50% 白、移出 .5s 淡回、箭頭
      掉出再回來）。markup＝partials/bc_scroll_cue.html（掛在 hero section 內），
      本檔為純 CSS 模組（無 js）。落點＝貼第一屏下緣、≥1200px 右／<1200px 左
-     （原因見 bc-scroll-cue.css 檔頭）。只有首頁載入。 -->
-<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202c">
+     （原因見 bc-scroll-cue.css 檔頭）。只有首頁載入。
+     2026-12-02（使用者指示）：① 文字與細線間距 28 → 14px（手機 10px）
+     ② ≥1200px 水平置中於 bc-yama 圓球中心線（吃 bc-yama-header.css 的
+     --bc-yama-ball／--bc-yama-inset-r）③ bc-yama 圓球上移 16px（--bc-yama-lift）。
+     ⇒ 版號 20261202c → 20261202e；bc-yama-header.css 20261123a → 20261202a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202e">
 <!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
      .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，

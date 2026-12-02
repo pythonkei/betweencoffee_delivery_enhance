@@ -15,7 +15,8 @@
                  └ .p-top-mv__scrollDown-bar-inner    強調色區段（跑馬燈）
    [效果逐項移植]（數值取自原站 computed style：1440 字 14px／gap 12／
      padding-bottom 28／軌道 3px；767 以下 10.4px／8／20.8／2px）
-     ① 貼第一屏下緣的一條細線：文字與圓形箭頭排在線上方（padding-bottom）
+     ① 貼第一屏下緣的一條細線：文字與圓形箭頭排在線上方（padding-bottom；
+        本站 2026-12-02 縮為 14px／手機 10px，原站 2.8rem＝28px）
      ② 軌道 3px 白（手機 2px），上面一條強調色區段以 translateX(-100% →
         100%) 無限滑過：2s cubic-bezier(.65,0,.35,1)，延遲 1.8s 起跑
      ③ hover（只在 hover:hover + pointer:fine）：文字與箭頭「立刻」轉為
@@ -27,7 +28,8 @@
    [與原站不同處（本專案調整，原因寫在這裡）]
      · 顏色：強調色段由原站 --globalAccentColor（#0085c7 藍）改為品牌金
        var(--bc-gold)；白字／白軌道／50% 白 hover 與原站同值。
-     · 落點：原站貼第一屏「右下角」⇒ 本站 ≥1200px 同（右下角貼第一屏下緣）。
+     · 落點：原站貼第一屏「右下角」⇒ 本站 ≥1200px 同（右下角貼第一屏下緣），
+       且**水平置中於 yama 圓球中心線**（right=球心、translate:50%）；<1200px 貼左下角。
        唯一障礙是 yama 公告球 .tax-nav（fixed，z-index 200）：
          ≥1200px   bottom min(6.25vw,90px)／right min(3.889vw,56px)／直徑 min(12.083vw,174px)
          744~1199  bottom 44px／right 28px／直徑 min(20vw,150px)（bc-yama-header.css 平板層）
@@ -39,6 +41,8 @@
        只剩 44px，放不下 54.8px 高的提示）。
        左下角實測亮度（截圖平均，0–255）：1440 8.6／768 31.3／390 40.0
        ⇒ 白字對比充足，不需另加遮罩。
+     · yama 圓球自 2026-12-02 起整體上移（bc-yama-header.css 的 --bc-yama-lift，
+       目前 16px），本模組不隨之移動，只跟著球心水平線走。
      · 貼「第一屏下緣」而非 hero 下緣：#bc-brand-stage 實測高 1202px@1440×900、
        1595px@990×800（都高於視窗）⇒ 若用 bottom:0 會落到首屏之外看不到。
        改用 top: min(100svh, 100%) ＋ translateY(-100%)：高視窗貼第一屏下緣，
@@ -55,9 +59,10 @@
      連結目標：預設 #bc-lineup（推薦雙卡 <aside class="bc-lineup" id="bc-lineup">）。
      本檔需在 bc-components.css（--bc-gold）之後載入（index.html extra_css
        排在 bc-photoarea.css 之後）。
-   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 28px／軌道 3px／邊緣內縮
-            clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值）；
-          ≤767.98px：字 12px／圖示 20px／padding-bottom 20px／軌道 2px／
+   [斷點] ≥768px：字 14px／圖示 24px／padding-bottom 14px／軌道 3px／邊緣內縮
+            clamp(16px,5vw,72px)（1440 → 72px，同原站右下角內縮值；
+            ≥1200px 貼右時改用「球心」定位，此內縮值只作用於 <1200px 的左緣）；
+          ≤767.98px：字 12px／圖示 20px／padding-bottom 10px／軌道 2px／
             邊緣內縮 20px（原站 25px，本站兩側另有 16px gutter，取 20px 對齊內文）。
           左右切換：≥1200px 貼右緣、<1200px 貼左緣（原因見上方「落點」）。
    [無障礙] 連結文字即「SCROLL」（不需 aria-label）；箭頭與底線為裝飾，
@@ -76,7 +81,7 @@
   /* 可調參數：微調尺寸只改這幾行（下方規則全部用變數） */
   --bc-sc-fs: 14px;
   --bc-sc-gap: 12px;
-  --bc-sc-pad: 28px;                       /* 文字與底線之間的距離（原站 padding-bottom 2.8rem） */
+  --bc-sc-pad: 14px;                       /* 文字與底線之間的距離（原站 2.8rem＝28px；2026-12-02 使用者指示「縮小間距」→ 14px） */
   --bc-sc-bar: 3px;
   --bc-sc-icon: 24px;
   --bc-sc-inset: clamp(16px, 5vw, 72px);   /* 距視口邊緣（原站右下角內縮 72px@1440） */
@@ -102,7 +107,13 @@
 @media (min-width: 1200px) {
   .bc-scroll-cue {
     left: auto;
-    right: var(--bc-sc-inset);
+    /* 2026-12-02 使用者指示「bc-scroll 對齊 bc-yama 圓形中心位置」：
+       右緣先落在球心（右內距 + 半徑＝143px＠1440），再用 translate 往右推半個自身寬度
+       ⇒ 提示中心線 = 圓球中心線；標籤改長短（sc_label）也會自動維持置中。
+       ball／inset 兩個變數由 bc-yama-header.css 的 :root 提供（同檔可調），
+       這裡保留 fallback 值以免載入順序或單獨載入時失效。 */
+    right: calc(var(--bc-yama-inset-r, min(3.889vw, 56px)) + var(--bc-yama-ball, min(12.083vw, 174px)) / 2);
+    translate: 50% 0;   /* 往右推半個自身寬度（右緣先落在球心，再右移一半才置中）；Y 由下方 transform/動畫控制 */
   }
 }
 
@@ -250,7 +261,7 @@
   .bc-scroll-cue {
     --bc-sc-fs: 12px;
     --bc-sc-gap: 8px;
-    --bc-sc-pad: 20px;
+    --bc-sc-pad: 10px;                       /* 同桌面，縮小文字與底線間距（原 20px） */
     --bc-sc-bar: 2px;
     --bc-sc-icon: 20px;
     --bc-sc-inset: 20px;

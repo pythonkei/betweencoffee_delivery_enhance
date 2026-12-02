@@ -58,7 +58,7 @@
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
-| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示（aflac、CSS）：貼第一屏下緣，≥1200 右下／<1200 左下（避 .tax-nav）；連 #bc-lineup |
+| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示（aflac、CSS）：貼第一屏下緣，≥1200 右下且置中於 bc-yama 球心（吃 `--bc-yama-ball`／`--bc-yama-inset-r`）／<1200 左下；球落點＝`--bc-yama-lift`；連 #bc-lineup |
 
 
 ## 4. 開發規範
@@ -66,7 +66,7 @@
 - Python：flake8 + black + isort（`pyproject.toml`）；JS：ES6 class；CSS：`bc-` 前綴、BEM-ish。
 - **字型**：中文一律 `Noto Sans TC`（`Noto Serif TC`／`JP` 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
 - Commit：`feat|fix|docs|style|refactor|test|chore`；分支 `main`（生產）/ `develop` / `feature/*` / `bugfix/*`。
-- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（格式 `YYYYMMDDx`，同檔同日多次改就換字母）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`，換 `hero_*.webm` 直接覆蓋同名檔即可。
+- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`，同日多次改換字母）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`，換 `hero_*.webm` 直接覆蓋同名檔即可。
 - 前端改動完成定義：`manage.py check` 0 issue + 實際載入頁面無 console error + 目標尺寸/狀態實測。
 
 ## 5. 常見任務速查
@@ -75,9 +75,9 @@
 - **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）+ `.option-item`（nowrap）+ `.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（模組自帶 `#0e0e0e` 底）。
-- **首頁隱藏品牌舞台社群列**：只用 extra_css 的 `.bc-brand-stage-hero #bc-stage-socials{display:none}`，不要改 partial（about 頁要保留）。
+- **首頁隱藏品牌舞台社群列**：只在 extra_css 寫 `.bc-brand-stage-hero #bc-stage-socials{display:none}`，不改 partial（about 頁要保留；原因見地雷段）。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
-- **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何 `bubble_safe_left/right`、`bubble_photo_ratio`、`bubble_scale` 存檔時由 `measure_bubble_geometry()` 自動量測，換照片會重算。
+- **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 
 ## 6. 除錯速查
 
@@ -93,7 +93,7 @@
 - **`.bc-attract` 負 margin** 會讓「外層盒」與「可見長條」差 24px，量測一律量可見元素。
 - **Render free plan** 無 Redis：不要引入需要 Redis 的功能；Celery 任務同步執行。
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。
-- **`hidden` 屬性在品牌舞台無效**：`static/css/bc-brand-stage.css:230` `#bc-brand-stage .bc-stage-socials{display:flex}`（特異度 1,1,0）壓過 UA `[hidden]`（0,1,0）→ 要隱藏必須寫作者 CSS。
+- **`hidden` 在品牌舞台無效**：bc-brand-stage.css:230 `#bc-brand-stage .bc-stage-socials{display:flex}`(1,1,0) 壓過 UA `[hidden]`(0,1,0) → 要隱藏得寫作者 CSS。
 - **`#bc-brand-stage` 是明確 `grid-area` 版面**：藏掉一列（社群列 `grid-area:6/3/7/7`，≤991px 為 `grid-column:1/7`）整列連 `padding-top` 一起消失，下方自動上移，不必補留白。
 - **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB／4K，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
 - **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。push 後用 `git ls-tree -r origin/main --name-only static/css static/js | grep <檔名>` 對照。
