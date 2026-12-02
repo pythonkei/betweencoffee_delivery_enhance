@@ -35,7 +35,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `betweencoffee_delivery/settings.py` | 全站設定（含 WhiteNoise、CHANNEL_LAYERS） |
+| `betweencoffee_delivery/settings.py` | 全站設定（WhiteNoise、CHANNEL_LAYERS） |
 | `eshop/models/order.py`、`eshop/models/base.py` | 訂單／商品模型 |
 | `eshop/order_status_manager.py`、`eshop/queue_manager_refactored.py` | 狀態流轉／隊列 |
 | `eshop/serializers.py` | 訂單序列化（選項顯示的第一層） |
@@ -46,18 +46,19 @@
 | `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接品牌舞台 `[2b]`；原 `bc-recommended-pages`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段輪播）：`/about/` `.bc-search` 下方 |
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈＋社群；grid-area 版面） |
-| `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；細節見 `docs/home-photoarea.md` |
-| `bc-catch.css` | `/about/` 品牌宣言「字體輪播」（3 行 × 4 種字體、step-end 硬切；`.bc-reviews-section` 下方） |
-| `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片直接覆蓋同名檔）。細節見 `docs/about-sticky-mv.md` |
+| `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
+| `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end 硬切；`.bc-reviews-section` 下方） |
+| `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail`＝字級 1.4×＋頂距） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
-| `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入重播／hover 1.1；置於 `</footer>` 之後） |
-| `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋逐字往上滾掉）＋插畫 `.svg-bg` 同套互動 |
+| `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
+| `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/` 首屏「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics 移植）：300svh＋sticky pin、`--bc-sf-p` 驅動滿版照／中央方框換位、資訊列最後一屏才捲入 |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全站「全頁 MENU」覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤（英文 Mogra）；開關＝右側 `.bc-attract-buy`（MENU ⇄ CLOSE） |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics 移植）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
+| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝右側 `.bc-attract-buy`（MENU ⇄ CLOSE） |
+| bc-scroll-cue.css＋partials/bc_scroll_cue.html | 首頁 Scroll Down 提示（aflac 移植、CSS）：貼第一屏下緣、連 #bc-lineup |
 
 
 ## 4. 開發規範
@@ -106,6 +107,6 @@
 | UI/UX 規範 | `.clinerules/uiux-core.md`（已注入）／細節 `docs/uiux-full-reference.md` |
 | 系統現況 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` |
 | 待辦／優先序 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` |
-| 當前任務進度 | `task_progress.md`（只留現況，歷史已封存） |
+| 當前任務進度 | `task_progress.md`（只留現況） |
 | 目錄索引 | `docs/INDEX.md` |
 | 歷史決策／舊任務 | `docs/archive/**`（僅 grep） |
