@@ -144,7 +144,9 @@
   display: inline-flex;
   /* 2026-12-02（使用者指示「SCROLL 和向下箭頭水平對齊」）：
      文字 .bc-scroll-cue__txt 的 line-height 設 1、圖示盒與文字都置中對齊
-     ⇒ 兩者的視覺中心落在同一條水平線上（原本 1.4 的行高讓文字下沉約 2px）。 */
+     ⇒ 兩者的「盒子」中心落在同一條水平線上（原本 1.4 的行高讓文字下沉約 2px）。
+     ※ 盒子對齊不等於「墨跡」對齊：文字墨跡會比盒中心高約 2.3px，箭頭沒有這個問題，
+       所以 .bc-scroll-cue__icon 另外上提 0.17em（見該規則註解；實測殘差 0~0.2px）。 */
   align-items: center;
   gap: var(--bc-sc-gap);
   padding-bottom: var(--bc-sc-pad);
@@ -178,6 +180,14 @@
   width: var(--bc-sc-icon);
   height: var(--bc-sc-icon);
   overflow: hidden;
+  /* 2026-12-02（使用者回報「箭頭比 SCROLL 文字低 2~4px」）：
+     flex 的 align-items:center 對齊的是「盒子」中心，不是「墨跡」中心 ——
+     Josefin Sans 在 line-height:1 的盒子裡仍留 descender 空間，SCROLL 的墨跡
+     （只有大寫、無下伸部）因此比盒中心高約 2.3px；箭頭 mask 的墨跡則幾乎就在盒中心。
+     把箭頭往上提 0.17em（跟著 --bc-sc-fs 縮放：14px→2.4px、12px→2.0px），
+     兩者的墨跡中心才會同高。translate 不影響排版（底線位置、--bc-sc-pad 間距不變），
+     提升後墨跡仍在 overflow:hidden 的盒內，hover 掉落動畫不受影響。 */
+  translate: 0 calc(var(--bc-sc-fs) * -0.17);
 }
 .bc-scroll-cue__icon::before {
   content: "";

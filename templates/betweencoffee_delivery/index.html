@@ -1225,8 +1225,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      ⇒ bc-scroll-cue.css 版號 20261202e → 20261202f；bc-yama-header.css
      20261123a → 20261202a（上移 16px，與本輪同批）。
      2026-12-02 第三輪（使用者指示）：⑦ SCROLL 文字 font-weight 400 → 500
-     ⑧ 向下箭頭縮小 22 → 18px（手機 18 → 15px）⇒ 版號再升 20261202g。 -->
-<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202g">
+     ⑧ 向下箭頭縮小 22 → 18px（手機 18 → 15px）。
+     2026-12-02 第四輪（使用者回報「箭頭比文字低 2~4px」）：⑨ 箭頭墨跡上提
+     0.17em（align-items:center 只對齊盒子、不對齊墨跡）⇒ 版號 20261202h。 -->
+<link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202h">
 <!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
      .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
      捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
