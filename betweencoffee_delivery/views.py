@@ -533,9 +533,17 @@ class CoffeeMenu(View):
         coffee_menu = CoffeeItem.objects.all().order_by("sort_order", "id")
         cart = Cart(request)  # Initialize the cart
 
+        # 2026-12-02（使用者指示「套用相同的顯示功能於 localhost:8081/coffee_menu/
+        # -> COFFEE(數量)」）：與 BeanMenu.get 的 bean_count 完全同一套邏輯 ——
+        # 標題數量小字＝「後台已發布 (is_published=True)」且「模板真的列出來」的交集。
+        # 模板列的正是下面這份 coffee_menu（全量，尚未篩 is_published），故取交集。
+        # ⚠ 若日後把 coffee_menu 改成 filter(is_published=True)，這行要同步簡化成
+        #   coffee_menu.count()（同一個值，不要重複篩），否則數量會與卡片對不上。
+        # ⚠ 只給標題用（partial 的 ct_count 參數），不影響列表本身。
         context = {
             "coffee_menu": coffee_menu,
             "cart": cart,  # keep cart count fn
+            "coffee_count": coffee_menu.filter(is_published=True).count(),
         }
         return render(request, "betweencoffee_delivery/coffee_menu.html", context)
 
@@ -601,9 +609,17 @@ class BeanMenu(View):
         bean_items = BeanItem.objects.all().order_by("sort_order", "id")
         cart = Cart(request)  # Initialize the cart
 
+        # 2026-11-30（使用者指示「新增顯示功能在 /bean_menu/, 根據後台已發布 and
+        # 模板已顯示咖啡豆的數量。在 BEAN 標題結尾的右上角, 顯示小字 48px 包含 "()"」）：
+        # 標題數量小字＝「後台已發布 (is_published=True)」且「模板真的列出來」的交集。
+        # 模板列的正是下面這份 bean_items（全量，尚未篩 is_published），故取兩者交集。
+        # ⚠ 若日後把 bean_items 改成 filter(is_published=True)，這行要同步簡化成
+        #   bean_items.count()（同一個值，不要重複篩），否則數量會與卡片對不上。
+        # ⚠ 只給標題用（partial 的 ct_count 參數），不影響列表本身。
         context = {
             "bean_items": bean_items,
             "cart": cart,  # keep cart count fn
+            "bean_count": bean_items.filter(is_published=True).count(),
         }
         return render(request, "betweencoffee_delivery/bean_menu.html", context)
 

@@ -14,11 +14,27 @@
   （插畫固定 0.86em、--bc-ct-fs 40vw → 33vw）⇒ CSS 版號 → 20261122a。
   2026-11-28（使用者指示）：小標去掉花括號 →「Line up: Featured」（只改 template 文案，
   CSS 僅同步註解）⇒ CSS 版號 → 20261128b。
+  2026-11-30（使用者指示）：bean_menu 的小標改「Line up: Selected」⇒ partial 新增
+  ct_featured 參數；本頁（coffee_menu）不帶 ⇒ 文案仍是「Line up: Featured」，
+  CSS／JS 未動 ⇒ CSS 版號不變。
+  2026-12-02（使用者指示「套用相同的顯示功能於 localhost:8081/coffee_menu/ ->
+  COFFEE(數量)」＋「數量的顯示應該是 BEAN 同一列右上角」）：本頁 include 改帶
+  ct_count=coffee_count（views.CoffeeMenu.get 新增，同 bean_count 的邏輯）⇒
+  本頁首屏多出「(N)」小字；同時 css [L] 的垂直對位改成「與大字同一列、
+  墨跡頂對齊」⇒ 版號 20261130e → 20261202a。
   2026-11-28（使用者指示「/bean_menu/ header 與 .bc-coffee-title 相同設計」）：
   把本頁 inline 的 banner 樣式搬進 css [J]（兩頁共用）⇒ CSS 版號 → 20261128a。
   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，跨行會把內文印在頁面上。
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128b">
+<!-- 2026-11-30（使用者指示「將 ani_bean_line_il svg 動畫移至 .bc-coffee-title 內部，
+     調整 z-index 到下層」）：本頁不帶 ct_line，只有 bean_menu 的 banner 會多出豆線；
+     css [K] 亦只在該節點存在時命中 ⇒ 本頁輸出不變，版號同步 20261130a → 20261130b；
+     同日 [K] 的 ::after 落點再 50% → 62% → 74%（使用者「初始位置太高」→「還要低點」）
+     ⇒ 版號 20261130a → b → c → d。
+     同日再依「新增顯示功能…在 BEAN 標題結尾的右上角, 顯示小字 48px 包含 "()"」：
+     共用 css 新增 [L]（.bc-coffee-title__count，本頁沒有節點 ⇒ 不輸出、不受影響）
+     ⇒ 版號 20261130d → e。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261202a">
 <!-- 2026-11-30（使用者指示）：「隱藏 SVG，將 COFFEE 標題頁面置中對齊」——
      與 /bean_menu/ 同日同一做法（該頁的規則寫在 content block 的 style 區塊，
      本頁寫在 extra_css 末端，兩者都只影響自己那一頁）。
@@ -61,7 +77,7 @@
   鋪滿 banner 的覆蓋層，不吃滑鼠事件、不畫底色）。
   說明見 partials/bc_coffee_title.html 檔頭；樣式 static/css/bc-coffee-title.css。
   {% endcomment %}
-  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' %}
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count %}
 </section>
 <!-- End Header Banner-->
 
@@ -134,6 +150,7 @@
 {% endblock content %}
 
 {# 首屏「COFFEE」巨型字模組的觸發腳本（見 partials/bc_coffee_title.html 檔頭） #}
+{# 2026-11-30：js 的 attached 多了數量小字（.bc-coffee-title__count），本頁沒有該節點 ⇒ 不影響；版號 20261130a → b #}
 {% block extra_scripts %}
-<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261118c"></script>
+<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261202b"></script>
 {% endblock %}

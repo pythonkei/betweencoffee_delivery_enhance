@@ -8,7 +8,16 @@
 <!-- 2026-11-28（使用者指示「/bean_menu/ header 與 /coffee_menu/ 的 .bc-coffee-title
      相同設計一致」）：首屏巨型字模組的樣式，與 coffee_menu 共用同一份
      （banner 版面規則在該檔 [J]），只由 partial 的 ct_word／ct_bg 換內容。 -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261128b">
+<!-- 2026-11-30（使用者指示「將 ani_bean_line_il svg 動畫移至 .bc-coffee-title 內部，
+     調整 z-index 到下層」）：豆線搬進 partial ⇒ css 多一段 [K] ⇒ 版號 20261130a → 20261130b；
+     同日再依「初始位置太高，可以調低？」把 [K] 的 ::after 落點 50% → 62%，
+     使用者回「還要低點」後再 62% → 74% ⇒ 版號 20261130a → b → c → d。
+     同日再依「新增顯示功能…在 BEAN 標題結尾的右上角, 顯示小字 48px 包含 "()"」：
+     css 新增 [L]（.bc-coffee-title__count）⇒ 版號 20261130d → e。
+     2026-12-02（使用者指示「數量的顯示右上角 Line up: Selected 右側, 應該是 BEAN
+     同一列右上角」）：[L] 的垂直對位由「浮在大字上方」改成「與大字同一列、墨跡
+     頂對齊」⇒ 版號 20261130e → 20261202a（coffee_menu 同步）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261202a">
 {% endblock %}
 
 {% block content %}
@@ -25,7 +34,7 @@
   /* 2026-11-30（使用者指示「隱藏 SVG，將 BEAN 標題頁面置中對齊」）：
      首屏插畫（partial 的 ct_bg＝title_bg_img_02.svg，節點 .bc-coffee-title-bg）
      不顯示；.bc-coffee-title__stage 的兩欄 grid 的第 1 欄沒有內容 ⇒ auto 欄寬
-     歸零，整組（h1 BEAN ＋「Line up: Featured」小標）仍由 __pin 的
+     歸零，整組（h1 BEAN ＋「Line Up: Selected」小標）仍由 __pin 的
      place-items:center 置中 ⇒ BEAN 水平置中於視窗（實測 1440/992/768/390
      字框中心與視窗中心差 0px、無水平捲軸）。
      ⚠ 只寫在本頁的 inline 區塊（不進共用的 bc-coffee-title.css）：/coffee_menu/
@@ -44,7 +53,24 @@
     要恢復插畫就把那條規則刪掉。）
   ⇒ banner 改成與 coffee_menu 一模一樣的結構：只留 #section-counter 空殼
     ＋ {% templatetag openblock %} include 'betweencoffee_delivery/partials/bc_coffee_title.html'
-      with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" {% templatetag closeblock %}
+      with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg"
+           ct_line="ani_bean_line_il" ct_featured="Line Up: Selected"
+           ct_count=bean_count
+      {% templatetag closeblock %}
+    （ct_line 為 2026-11-30 新增：把動態豆線搬進 .bc-coffee-title 的下層，
+      見 partial 該參數說明與 css [K]；coffee_menu 不帶此參數。）
+    （ct_featured 亦為 2026-11-30 新增，只在用法上新增：原 partial 寫死
+      「Line up: Featured」，本頁改傳「Line up: Selected」（使用者指示
+      「修改 bean_menu 標題 Line up: featured -> Line up: Selected」）；
+      2026-12-02 再依「修改文字 Line up: Selected -> Line Up: Selected」把
+      兩個字的字首大寫 ⇒ 本頁定為「Line Up: Selected」；
+      coffee_menu 不帶 ⇒ 維持原字串。）
+    （ct_count 亦為 2026-11-30 新增：大字結尾右上角的數量小字「BEAN(數量)」，
+      值＝views.BeanMenu.get 算好的 bean_count（後台已發布且本頁有列出的咖啡豆
+      數量）；partial 會自己補括號。2026-12-02 起 coffee_menu 也帶
+      ct_count=coffee_count（COFFEE(數量)），兩頁共用同一份 css [L]。
+      版面（與大字同一列、墨跡頂對齊）見 css [L]，出場由 bc-coffee-title.js 的
+      attached 一起帶走。）
     （partial 的 ct_word／ct_bg 參數見該檔檔頭；不帶參數就是 coffee_menu 的 COFFEE 版）
   · 需要 .bc-banner-bgonly：bc-coffee-title.css [J] 的所有選擇器都以前綴它來蓋掉
     style-bootstrap 的 `.subpage-banner-h500 .svg-bg`（拆字模組的插畫用的是 .svg-bg）。
@@ -60,14 +86,18 @@
 {% endcomment %}
 <section class="subpage-banner-h500 py-lg-4 bc-banner-bgonly">
   <div class="ftco-subpage-banner" id="section-counter"></div>
-  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" %}
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_word="BEAN" ct_bg="images/title_bg_img_02.svg" ct_line="ani_bean_line_il" ct_featured="Line Up: Selected" ct_count=bean_count %}
 </section>
 <!-- End Header Banner-->
 
 
 <section class="ftco-subpage-section">
-    <!-- bean 動態背景線：從左到右橫跨整個視窗（2026-08-10 修復：移到 section 直接子層 + left:0 + width:100vw） -->
-    <div class="ani_bean_line_il"></div>
+    <!-- 2026-11-30（使用者指示「將 ani_bean_line_il svg 動畫移至 .bc-coffee-title
+         內部，調整 z-index 到下層」）：原本寫在這裡的 <div class="ani_bean_line_il">
+         （2026-08-10 為修掉位移問題而搬到 section 直接子層）已改由上方 banner 的
+         partial 輸出、放在 .bc-coffee-title 的下層 ⇒ 這裡不留節點。
+         豆子底圖／15° 位移仍在 animate-custom.css，鋪滿 banner 與垂直落點見
+         static/css/bc-coffee-title.css [K]。 -->
     <div class="container post_archive">
         <!-- Search bar -->
         <div hidden class="row justify-content-center">
@@ -452,6 +482,8 @@
 <!-- 2026-09-04: .bc-product-real 模組動畫（js-img/is-acrive/js-hover/c-cl） -->
 <script src="{% static 'js/bc-bean-product.js' %}?v=20260904c"></script>
 <!-- 2026-11-28：首屏「BEAN」巨型字模組的觸發腳本（拆字／托住／逐字出場），
-     與 coffee_menu 共用（見 partials/bc_coffee_title.html 與 bc-coffee-title.js 檔頭）。 -->
-<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261118c"></script>
+     與 coffee_menu 共用（見 partials/bc_coffee_title.html 與 bc-coffee-title.js 檔頭）。
+     2026-11-30：js 的 attached 多了數量小字（.bc-coffee-title__count，見檔頭 [count]）
+     ⇒ 版號 20261130a → b。 -->
+<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261202b"></script>
 {% endblock %}

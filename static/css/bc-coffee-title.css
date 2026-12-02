@@ -6,6 +6,8 @@
    ※ 2026-11-28 起本檔同時服務 /bean_menu/（大字 BEAN＋title_bg_img_02.svg，
      版面／動畫／響應式完全相同，只由 partial 的 ct_word／ct_bg 換內容；
      banner 層級的共用版面集中在 [J]）
+   ※ 2026-11-30 起 [K] 收留 /bean_menu/ 原本掛在商品區的動態豆線
+     （.ani_bean_line_il，由 partial 的 ct_line 參數輸出到本層的下層）
    ------------------------------------------------------------
    [1] 來源（und-ny.com/about/，2026-11-16 於 live 站實測 1440×900）
        <main data-categoryslug="about"> > section > .pin > h1.init-anim
@@ -219,6 +221,33 @@
     text-transform: uppercase;
     white-space: nowrap;
     color: inherit;
+
+    /* 2026-11-30（使用者指示「BEAN 標題與 COFFEE 標題文字內縮，目前未對齊
+       Line up: Featured 左側」）：字形左側留白（left side bearing）補正，
+       把小標的左緣與大字的「墨跡」左緣對到同一條垂直線上。
+       · 字框左緣 ≠ 墨跡左緣：trade-gothic（League Gothic）每個大寫字的 LSB
+         都是 0.03125em（canvas measureText 實測 448px → 14px、320px → 10px、
+         253.4px → 8px，與字級等比；小標的 'L' 也是同一個比例）。
+       · 但小標的字級只有 --bc-ct-fs × .1071（見 [I]）⇒ 它的墨跡只內縮
+         0.03125 × .1071 ≈ 0.0033em，比大字少 ⇒ **未補正時小標左緣凸出大字
+         0.0279em**（448px 時 12.5px、253px 時 7px、128.7px 時 3.6px，桌機最明顯；
+         1440 實測：小標墨跡 x=280、'C' 墨跡 x=293）。
+       · 補正值＝大字 LSB − 小標 LSB ＝ 0.03125 × (1 − .1071) ≈ 0.0279em。
+       ⚠ 用 `translate` 而不是 margin-left／position:relative：
+         ① 不改變 grid 欄寬 ⇒ __stage 的置中、插畫欄（[G]／[J]）都不動，
+            只有字的墨跡往左移；
+         ② bc-coffee-title.js 的 measure() 讀的是 offsetTop／offsetHeight，
+            translate 不影響 ⇒ 托住距離（holdMax）與出場距離（lift）維持原值；
+         ③ JS 只對 __pin 與 .__char-inner 寫 transform，字框這一層沒有
+            transform ⇒ 兩條屬性相加、不互蓋（同 [I] 的 ⚠）。
+       ⚠ 0.0279 ＝「font metrics 的 LSB ＋ [I] 的小標字級比例」推出來的**備援值**
+         （與 [A] 的 --bc-ct-cap-offset 同一套做法），只在 JS 還沒跑到時頂著用：
+         metrics 的 actualBoundingBoxLeft 會被四捨五入、而且每個字形不一樣
+         （實測光柵 448px：'C' 15px、'B' 17px，圓體外緣比平切豎筆更凸）⇒
+         bc-coffee-title.js 的 calibrateInk() 會掃 canvas 像素量出實際留白，把
+         --bc-ct-ink-ratio 覆寫成量到的比值（見 js 檔頭 [ink]）⇒ COFFEE（C 起頭）
+         與 BEAN（B 起頭）兩頁都能精準對齊，換字型也不必回來改這個常數。 */
+    translate: calc(var(--bc-ct-fs) * var(--bc-ct-ink-ratio, -0.0279)) 0;
 }
 
 /* ---- [D] 單字：＝原站 .char（JS 產生；進場已於 2026-11-18 移除） ------------- */
@@ -350,10 +379,11 @@
 
 /* 文字、kicker 與「Featured」小標疊在第 2 欄同一格（寬高仍由字決定，
    另外兩個都不會撐大版面）；插畫（.bc-coffee-title-bg）在第 1 欄，見 [G]。
-   「Featured」見 [I]。 */
+   「Featured」見 [I]，數量小字「(N)」見 [L]。 */
 .bc-coffee-title__word,
 .bc-coffee-title__kicker,
-.bc-coffee-title__featured {
+.bc-coffee-title__featured,
+.bc-coffee-title__count {
     grid-area: 1 / 2;
 }
 
@@ -458,7 +488,10 @@
 
     margin: 0;
     align-self: start;   /* 頂端先對齊 h1 的字框頂，再由 translate 往上推 */
-    justify-self: start; /* 左緣對齊 'C' 左緣 */
+    /* 左緣＝字框左緣：小標自己的墨跡只再內縮 0.0033em（≈1.5px@448，可忽略）；
+       大字的墨跡原本比字框再內縮 0.03125em，2026-11-30 起由 [C] 的 translate
+       補回 ⇒ 兩者墨跡左緣實際上是同一條線（1440 實測都是 x=280）。 */
+    justify-self: start;
 
     font-family: inherit; /* trade-gothic（與大字同一套 condensed gothic） */
     font-size: clamp(14px, calc(var(--bc-ct-fs) * 0.1071), 48px);
@@ -476,6 +509,56 @@
         );
 }
 
+/* ---- [L] 大字結尾右上角的數量小字「(N)」（2026-11-30 建立） ----------------
+   使用者原話：「新增顯示功能在 localhost:8081/bean_menu/, 根據後台已發布 and
+   模板已顯示咖啡豆的數量。在 BEAN 標題結尾的右上角, 顯示小字 48px 包含 "()"；
+   最終呈現效果如 -> BEAN(數量)」
+     · 標記：<span class="bc-coffee-title__count">(6)</span>，**h1 的兄弟節點**
+       （bc-coffee-title.js 的 splitChars() 會清空 h1 再逐字重建，塞進去會被拆掉；
+        見 partial 檔頭 ⚠）。括號由 partial 輸出，呼叫端只給數字（ct_count）。
+     · 水平：疊在 h1 同一格（grid-area 1/2，見上方群組規則）＋justify-self:end
+       ⇒ 自身右緣先貼齊 h1 的**字框**右緣，再 translate 右推一個自身寬度
+       ⇒ 左緣落在 h1 字框右緣 ⇒ 視覺上緊接在大字「墨跡結尾」的右側
+       （字框右緣與 'N' 墨跡還差一個 right side bearing ≈0.03125em，
+         正好當成小字與大字的自然空隙，任何字級都等比，不必另加 gap）。
+     · 垂直：2026-12-02（使用者指示「目前數量的顯示右上角 Line up: Selected 右側,
+       應該是 BEAN 同一列右上角」）改成「與大字同一列」——
+       原本把小字的**底邊**對到 cap-offset（＝大字墨跡頂）⇒ 整顆小字浮在大字上方，
+       讀起來像右側接著小標那一行；現在改把小字的**墨跡頂**對到大字墨跡頂
+       ⇒ 小字落在'B'／'C' 同一條上緣、貼在大字右上角。
+       位移 0.022em（＝large 0.0317em 墨跡頂內縮 − 小字自身墨跡內縮 ≈0.0097em）
+       全寫成 --bc-ct-fs 的比例 ⇒ 任何字級都等比；1440 實測位移 9.9px、
+       小字墨跡頂 293 ＝ 大字墨跡頂 293。
+     · 字級：**與 [I] 小標完全同一條換算**（--bc-ct-fs × .1071、clamp 14~48px）
+       ⇒ ≥1120px 就是使用者指定的 48px（448 封頂時 448 × .1071 ≈ 48），
+       窄螢幕等比縮（1024 → 43.9、768 → 32.9、390 → 16.7、320 觸 14 下限），
+       不會出現「大字縮小、數量還是 48px」的失衡。
+     · 不撐大版面：`translate` 不進 grid 版面（與 [C] 的補正同一招）⇒ stage 欄寬、
+       __pin 置中、JS 的 offsetTop／offsetHeight 量測全部不變。
+       ⚠ 出場時會連同小字一起被推到視窗上方 ⇒ 超出 banner 右側只在小視窗才會發生，
+         且 __pin／banner 都無 overflow:hidden（實測 320~1920 無水平捲軸）。
+     · 互動：在 __pin 內 ⇒ 托住由 __pin 帶著走；出場由 bc-coffee-title.js ②d 的
+       attached 陣列（第 3 個成員）跟第 0 個字同步 ⇒ 字往上飛時小字一起離開。
+   ------------------------------------------------------------------------- */
+.bc-coffee-title__count {
+    margin: 0;
+    align-self: start;  /* 頂端對齊 h1 字框頂，再由 translate 下推到大字墨跡頂 */
+    justify-self: end;  /* 右緣先對齊 h1 字框右緣 */
+    /* 定位一律走 `translate`（不是 transform／margin）：JS 只對 __pin 與
+       .__char-inner 寫 transform，兩條屬性相加、互不覆蓋（同 [I]／[C] 的 ⚠） */
+    translate: 100%
+        calc(var(--bc-ct-fs) * var(--bc-ct-count-top, 0.022));
+
+    font-family: inherit; /* trade-gothic（與大字、[I] 小標同一套 condensed gothic） */
+    font-size: clamp(14px, calc(var(--bc-ct-fs) * 0.1071), 48px);
+    font-weight: 400;
+    line-height: 1; /* 元素高 ＝ 字級 ⇒ 上面 translate 的百分比（水平 100%）好算 */
+    letter-spacing: 0.04em;
+    text-transform: none; /* 不繼承大字的 uppercase */
+    white-space: nowrap;
+    color: inherit;
+}
+
 /* ---- [F] 減少動態：不做任何位移（見 [7]） ------------------------------ */
 @media (prefers-reduced-motion: reduce) {
     /* 字的進場已於 2026-11-18 移除（[4]/[D]）⇒ 只剩出場位移要歸零 */
@@ -487,6 +570,11 @@
        （括號列 transform:none、標籤 max-height 已展開）⇒ 直接顯示完整直排字樣 */
     .bc-coffee-title__kicker-anim,
     .bc-coffee-title__kicker-label {
+        animation: none !important;
+    }
+
+    /* 動態豆線（見 [K]）：停止 2s 的水平漂移，只留靜態豆子底圖 */
+    .bc-coffee-title > .ani_bean_line_il::after {
         animation: none !important;
     }
 }
@@ -570,5 +658,74 @@
      日後若插入其他 section，這條會失效（留白變回 2rem，不是壞掉）。 */
 .subpage-banner-h500.bc-banner-bgonly + .ftco-subpage-section .bean-mix-grid {
     padding-top: 0;
+}
+
+/* ---- [K] 動態豆線：/bean_menu/ 的 .ani_bean_line_il 搬進本模組（2026-11-30） ---
+   使用者指示（2026-11-30）：「將 ani_bean_line_il svg 動畫移至 .bc-coffee-title
+   內部，調整 z-index 到下層」。
+   · 標記：partial 的 ct_line 參數（bean_menu 傳 "ani_bean_line_il"）⇒ 由 partial
+     輸出成 .bc-coffee-title 的**第 1 個子節點**（在 __pin 之前）。
+   · 元件本體仍是 static/css/animate-custom.css 的 .ani_bean_line_il：
+     豆子底圖（ani_bean.svg）、::after 200vw × 2vw、15° 傾斜、loop-line01
+     2s 無限水平漂移、opacity .1、filter brightness(0) invert(1)。
+     這裡只改「容器鋪滿 banner」「::after 垂直落點」「層級」，並補上掛進本模組後
+     不再命中的 background-image／animation 兩條宣告（見 ③ 下方）。
+
+   ① 層級（z-index:-1）：.bc-coffee-title 是 position:absolute ＋ z-index:2
+      （[A]）⇒ 自成堆疊脈絡 ⇒ 負值子節點塗在「本層所有內容」之下
+      （＝插畫／小標／大字全部之下），但仍在本層自己的背景與 banner 之上
+      ⇒ 豆線是從大字「後面」穿過。
+      整層又屬於 banner（banner z-index:0，見 [J] 末尾）⇒ 大字捲進商品區時
+      豆線跟著一起被商品卡片蓋過，不會在商品列表上漂浮
+      （2026-08-10~11-30 掛在 .ftco-subpage-section 時是反過來：線在卡片後面
+      橫過整個商品區）。
+      ⚠ z-index:-1 成立的前提是 .bc-coffee-title 有自己的堆疊脈絡（[A] 的
+        z-index:2）；若日後把它拿掉，負值會穿到 banner 底下而整條不見。
+   ② 容器：inset:0 ＋ width:100% ＋ height:auto ⇒ 蓋掉 base 的
+      left:0／width:100vw／height:30vw（原本是商品區上方那條 30vw 高的帶狀區），
+      改成鋪滿 banner。base 的 overflow:hidden 一併蓋掉 200vw 的溢出
+      ⇒ 任何斷點都不出現水平捲軸（實測 320~1920：scrollWidth ＝ 視窗寬）。
+   ③ ::after 落點：top:74%（base 是 bottom:calc(8vw - 2vw)）⇒ 豆線的「中心」
+      落在 banner 高度 74% 處，15° 傾斜後整條從左上斜降到右下、從大字下半穿過、
+      帶尾剛好滑到大字底線之下。
+      · 2026-11-30（使用者指示「ani_bean_line_il svg 動畫初始位置太高，可以調低？」）：
+        原本是 top:50%（＝banner 垂直中央）。豆線是 15° 的斜線（每 1px 橫向 →
+        0.268px 縱向），左端比中心高 0.268 × 半個視窗寬、右端比中心低同樣的量
+        ⇒ 桌機時左端的豆子會頂到導覽列下緣、整條看起來「偏高」。
+        同日兩次下移：50% → 62%（先降一階）→ 74%（使用者再回「還要低點」）。
+      · 實測（on/off 兩張截圖像素差分，只取 banner 內；格式＝豆子帶 y 範圍；
+        動畫相位會讓數字有 ±5px 抖動）：
+        320×640（banner 60~322）  188→270　大字底 252 ⇒ 帶尾在字底下方 18px
+        390×844（banner 60~380）  216→318　大字底 289 ⇒ 下方 29px
+        768×900（banner 72~572）  284→482　大字底 446 ⇒ 下方 36px
+        1024×768（banner 100~720）348→612　大字底 581 ⇒ 下方 31px
+        1440×900（banner 100~720）266→636　大字底 621 ⇒ 下方 15px
+        1920×1000（banner 100~720）167→660　大字底 621 ⇒ 下方 39px
+        以上 320~1920 全部「底邊切邊 0px」（豆子沒被 overflow:hidden 切掉）。
+      · 上限：78~80% 開始在寬螢幕切邊（實測 1920 於 80% 時底邊有 68px 被切、
+        2560 於 74% 時底邊 105px 被切）；原因是 15° 斜線的縱向跨度＝0.268 × 視窗寬，
+        2560 時已超過 banner 的 620px 高 ⇒ 極寬螢幕左右兩角必然有一角貼邊。
+      · 這個百分比是唯一的手調旋鈕：要再低就往上加（每 +1% ≈ 1440 再下移 6px，
+        +6% ≈ 37px），要更高就往回減；改完務必重跑上面那種「banner 內切邊」檢查。
+      ⚠ 位置只能用 top／left 給：loop-line01 的 keyframes 會整條覆寫 transform
+        （rotate(15deg) ＋ translateX），用 translate／translateY 定位會被蓋掉。
+   ④ 減少動態：prefers-reduced-motion 時停掉漂移，只留靜態豆子底圖（見 [F]）。 */
+.bc-coffee-title > .ani_bean_line_il {
+    inset: 0;      /* ② 鋪滿 banner（一起蓋掉 base 的 left／width／height） */
+    width: 100%;
+    height: auto;
+    z-index: -1;   /* ① 下層：塗在 __pin（插畫／小標／大字）之下 */
+}
+
+.bc-coffee-title > .ani_bean_line_il::after {
+    top: 74%;      /* ③ 落點：banner 高度 74%（原本 50%＝垂直中央；2026-11-30 使用者
+                      「初始位置太高」→ 62% → 同日再「還要低點」→ 74%；
+                      上限與各斷點實測見上方 ③） */
+    bottom: auto;
+    /* 以下兩條與 animate-custom.css 的
+       `.ftco-subpage-section > .ani_bean_line_il:after` 等價：豆線搬進本模組後
+       那條選擇器不再命中，少了它們就沒有底圖、也不會動。 */
+    background-image: url(../images/ani_bean.svg);
+    animation: loop-line01 2s infinite cubic-bezier(0.87, 0, 0.13, 1) 0s both;
 }
 
