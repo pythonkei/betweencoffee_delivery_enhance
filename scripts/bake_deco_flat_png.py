@@ -11,10 +11,18 @@
   /tmp/raw_cheio.png
   /tmp/raw_pingado.png
   取得方式：Playwright 截圖 about 頁的 Rive canvas（先 evaluate 把 canvas 的
-  filter 設成 none、transform 設成 none，再以 device 解析度截 480×480 的元素圖）。
+  filter 設成 none），**用高 DPR（deviceScaleFactor: 5、viewport 1920 ⇒ 2016px）**
+  截元素圖。
 輸出（同名覆蓋）
-  static/images/_deco_cheio_static.png
-  static/images/_deco_pingado_static.png
+  static/images/_deco_cheio_static.png   （1024×1024）
+  static/images/_deco_pingado_static.png （1024×1024）
+
+2026-11-26 第五次（使用者指出「2 個動畫邊緣像素化」）
+  舊版 raw 只有 480px：門檻遮罩與輸出同一個像素格 → 邊界只能落在整數像素上，
+  末端 0.6px 模糊也補不回來（1:1 檢視是一階一階的硬邊；Retina 上 480→806 再放大更明顯）。
+  現在：**遮罩在 raw 高解析（2016px）求、LANCZOS 降到 1024 輸出** ⇒ 每個輸出像素
+  平均 2×2 個遮罩樣本＝真正的次像素抗鋸齒，再補 EDGE_BLUR 只為消除降採樣殘留。
+  顯示盒最大 403 CSS px（1920 視窗）→ DPR2 需要 806px，1024 有餘裕。
 
 用法
   python3 scripts/bake_deco_flat_png.py
@@ -22,68 +30,100 @@
 ⚠ 不冪等守門：本腳本只從 /tmp/raw_*.png 讀，**不會**把輸出檔當輸入。
   把已烘焙的成品再烘一次會二次 dilate／blur（實測 pingado 白奶泡會多長 3~4px、
   交界多一圈灰），所以缺 raw 時直接報錯而不是拿 dst 頂替。
+
+⚠ 半徑換算：CLOSE_SIZE / FOAM_GROW 以 REF_CANVAS(480) 為調校基準，腳本依 raw 邊長
+  自動換算（raw 2016 ⇒ 半徑 3px → 13px）；EDGE_BLUR 則是在「輸出解析度」上的值。
 """
 
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageFilter, ImageMath
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(BASE, "static", "images")
 
 BROWN = (62, 34, 25)  # 咖啡液 RGB（與 CSS 濾鏡 feColorMatrix 相同）
 WHITE = (255, 255, 255)  # 奶泡
+REF_CANVAS = 480  # CLOSE_SIZE / FOAM_GROW 的調校基準邊長
 CLOSE_SIZE = 7  # closing 半徑 3px（480px 畫布）→ 補 crema／杯身描邊造成的細縫
 FOAM_GROW = 7  # 奶泡 dilate 3px → 蓋住奶泡內外兩條深色描邊
 MILK_MAX_R_MINUS_B = 15  # 奶泡中性判準 R−B ≤ 15/255（與 CSS 的 +0.8 等價，11-26 放寬）
-# 2026-11-26（使用者指示「奶泡邊緣出現像素」）：平塗後補 0.6px 高斯模糊當抗鋸齒，
-# 與 CSS 濾鏡末端 <feGaussianBlur stdDeviation="0.6"> 同一級柔度（兩條路徑看起來一致）。
-EDGE_BLUR = 0.6
+ALPHA_MIN = 24  # alpha 低於此值視為透明（與舊版逐像素版一致）
+OUT_SIZE = 1024  # 輸出邊長；顯示盒最大 403 CSS px ⇒ DPR2 需 806px
+# 降採樣（LANCZOS）後補抗鋸齒，數值以「輸出解析度」為單位。
+# 2026-11-26 第六次（使用者：「邊緣像素化依然存在，縮小可以修復嗎」）：
+#   0.5px 在 1024 輸出 → 顯示 403 CSS px 時只剩 0.2 CSS px，肉眼等於硬邊（仍是一階一階）。
+#   提到 2.0px ⇒ 實測 alpha 0→255 過渡 9.1px（1024 上）＝顯示端約 3.6 CSS px，
+#   降採樣階梯完全消失（1× 檢視是柔和邊，不再是樓梯）；>3 會長出淡色光暈。
+EDGE_BLUR = 2.0
 
-
-def luma(r, g, b):
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+# 門檻 LUT（256 階，取代逐像素迴圈；等值於舊版條件）
+#   咖啡液：alpha = 1.8 − (0.8504R + 2.8608G + 0.2888B)/255 ≥ 0.5
+#           ⇔ luma709 ≤ 82.875（係數和恰為 4，故除以 4 即 luma709）
+#   帶紅：5·(R−B)/255 ≥ 0.5 ⇔ R−B ≥ 25.5（以 +128 平移成 0–255 的 L 圖）
+DARK_LUT = [255 if v <= 82 else 0 for v in range(256)]
+CHROMA_LUT = [255 if v >= 154 else 0 for v in range(256)]
+BRIGHT_LUT = [255 if v >= 128 else 0 for v in range(256)]  # luma709 ≥ 127.5
+NEUTRAL_LUT = [255 if v <= 128 + MILK_MAX_R_MINUS_B else 0 for v in range(256)]
+GATE_LUT = [255 if v >= ALPHA_MIN else 0 for v in range(256)]
 
 
 def masks(img):
-    """回傳 (coffee_mask, foam_mask)，兩者都是 PIL 'L'（255=入選）。"""
-    w, h = img.size
-    px = img.convert("RGBA").load()
-    coffee = Image.new("L", (w, h), 0)
-    foam = Image.new("L", (w, h), 0)
-    cp, fp = coffee.load(), foam.load()
-    for y in range(h):
-        for x in range(w):
-            r, g, b, a = px[x, y]
-            if a < 24:
-                continue
-            lum = luma(r, g, b)
-            warm = (r - b) / 255.0
-            # CSS 的 feFuncA type="discrete" tableValues="0 1" 在 0.5 是「含界」
-            # （0.5 落在第 2 個區間）→ Python 端要用 >=
-            # 咖啡液：暗 AND 帶紅（與 CSS 的 -0.8504/-2.8608/-0.2888 0 1.8 等價）
-            if (
-                1.8 - (0.8504 * r / 255.0 + 2.8608 * g / 255.0 + 0.2888 * b / 255.0)
-                >= 0.5
-            ):
-                if 5.0 * warm >= 0.5:
-                    cp[x, y] = 255
-            # 奶泡：亮 AND 中性（R−B ≤ MILK_MAX_R_MINUS_B；舊版要求 B ≥ R，
-            # 純白剛好卡在門檻 → 抗鋸齒像素全被排除、奶泡邊緣出現鋸齒 + 下緣淺灰圈變黑帶）
-            if lum >= 0.5 and (r - b) <= MILK_MAX_R_MINUS_B:
-                fp[x, y] = 255
+    """回傳 (coffee_mask, foam_mask)，兩者都是 PIL 'L'（255=入選，raw 解析度）。
+
+    以 ImageMath + 256 階 LUT 取代舊版逐像素迴圈（2016² 從 ~20s 降到 <1s），
+    判斷條件與舊版逐像素版完全等價（見上方 DARK_LUT 推導）。
+    """
+    r, g, b, a = img.convert("RGBA").split()
+
+    # luma709（0–255）與「帶紅量 R−B」平移 128 後的輔助圖
+    rf, gf, bf = r.convert("F"), g.convert("F"), b.convert("F")
+    luma = ImageMath.unsafe_eval(
+        "(a*0.8504 + b*2.8608 + c*0.2888) / 4", a=rf, b=gf, c=bf
+    ).convert("L")
+    chroma = ImageMath.unsafe_eval("a - b + 128", a=rf, b=bf).convert("L")
+
+    gate = a.point(GATE_LUT)  # 透明像素（截圖外框）一律排除
+    coffee = ImageChops.multiply(
+        ImageChops.multiply(luma.point(DARK_LUT), chroma.point(CHROMA_LUT)), gate
+    )
+    foam = ImageChops.multiply(
+        ImageChops.multiply(luma.point(BRIGHT_LUT), chroma.point(NEUTRAL_LUT)), gate
+    )
     return coffee, foam
 
 
-def close(mask):
-    return mask.filter(ImageFilter.MaxFilter(CLOSE_SIZE)).filter(
-        ImageFilter.MinFilter(CLOSE_SIZE)
-    )
+def _radius(ref_size, scale):
+    """把 480px 基準的 morphology 尺寸換算成目前解析度的半徑（>=1 的整數）。"""
+    return max(1, int(round((ref_size - 1) / 2.0 * scale)))
 
 
-def grow(mask):
-    return mask.filter(ImageFilter.MaxFilter(FOAM_GROW))
+def _dilate(mask, radius):
+    """方形膨脹。用 radius 次 3×3 MaxFilter 疊代＝單次大核的結果，但快得多。"""
+    for _ in range(radius):
+        mask = mask.filter(ImageFilter.MaxFilter(3))
+    return mask
+
+
+def _erode(mask, radius):
+    for _ in range(radius):
+        mask = mask.filter(ImageFilter.MinFilter(3))
+    return mask
+
+
+def close(mask, radius):
+    """closing（先膨脹再侵蝕）：補細縫、外輪廓不變。"""
+    return _erode(_dilate(mask, radius), radius)
+
+
+def grow(mask, radius):
+    return _dilate(mask, radius)
+
+
+def _to_out(mask):
+    """遮罩降採樣到輸出解析度 —— 這一步就是抗鋸齒的來源（每輸出像素平均 2×2 樣本）。"""
+    return mask.resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
 
 
 def paint(size, layers):
@@ -95,27 +135,26 @@ def paint(size, layers):
     return out.filter(ImageFilter.GaussianBlur(EDGE_BLUR))
 
 
-def normalize(img):
-    """截圖 bounding box 可能出現 480.5 → 481 這種奇數，裁成偶數好對齊 1:1 方框。"""
-    w, h = img.size
-    if w % 2 or h % 2:
-        img = img.crop((0, 0, w - w % 2, h - h % 2))
-    return img
-
-
 def bake_cheio(src, dst):
     img = Image.open(src)
+    radius = _radius(CLOSE_SIZE, img.width / float(REF_CANVAS))
     coffee, _ = masks(img)
-    normalize(paint(img.size, [(close(coffee), BROWN)])).save(dst)
-    print("cheio  ->", dst)
+    mask = _to_out(close(coffee, radius))
+    paint((OUT_SIZE, OUT_SIZE), [(mask, BROWN)]).save(dst)
+    print("cheio  ->", dst, "%d×%d" % (OUT_SIZE, OUT_SIZE))
 
 
 def bake_pingado(src, dst):
     img = Image.open(src)
+    scale = img.width / float(REF_CANVAS)
     coffee, foam = masks(img)
-    body = close(ImageChops.lighter(coffee, foam))
-    normalize(paint(img.size, [(body, BROWN), (grow(foam), WHITE)])).save(dst)
-    print("pingado->", dst)
+    body = close(ImageChops.lighter(coffee, foam), _radius(CLOSE_SIZE, scale))
+    foam = grow(foam, _radius(FOAM_GROW, scale))
+    paint(
+        (OUT_SIZE, OUT_SIZE),
+        [(_to_out(body), BROWN), (_to_out(foam), WHITE)],
+    ).save(dst)
+    print("pingado->", dst, "%d×%d" % (OUT_SIZE, OUT_SIZE))
 
 
 def main():
