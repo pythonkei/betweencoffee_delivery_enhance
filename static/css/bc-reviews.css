@@ -8,7 +8,8 @@
    - .reviewsTarget：inline-block（每組評論單元）
    - .reviewsBox：inline-flex / 31px 高 / 1px 邊框（--line 透明底 / --bgColor 填充 /
      --borderR 膠囊圓角 / --maru 圓形）
-   - .reviewsBox__text：16.5px（maru 15.5px）/ scaleX(1.15) / line-height 23px
+   - .reviewsBox__text：16.5px（maru 15.5px）/ scaleX(1.15) / line-height 23px / font-weight 500
+     （2026-12-03 字重 600 → 500「稍微縮小一點 font weight」；字重不影響幾何）
      （2026-11-13 由 15px/21px、maru 14px 放大約 10%；膠囊高度／左右內距同步 25→27→29→31px、
      15→16.5→18px，垂直呼吸固定 3px（31 − 2 邊框 − 23 行高），見下方 2026-11-13 註解）
    - .reviewsMark__box / .reviewsMark / .reviewsMark__inner：十字圓點標記
@@ -106,7 +107,11 @@
   margin: 0;
   font-family: "Noto Sans TC", sans-serif;
   font-size: calc(16.5px * var(--rv-scale, 1));
-  font-weight: 600;
+  /* 2026-12-03（使用者指示「bc-reviews 內的文字稍微縮小一點 font weight」）：600 → 500。
+     Noto Sans TC 在 base.html 載 300;400;500;700;900 ⇒ 500 是真字重、不是合成細體。
+     line-height 固定 23px／膠囊高度由 flex 置中 ⇒ 字重變輕不影響任何幾何（只讓跑馬燈
+     內容變窄一點，bc-reviews.js 的半寬/80 duration 會自動重算，線性速度仍 80px/s）。 */
+  font-weight: 500;
   line-height: calc(23px * var(--rv-scale, 1));
   /* 只留左右內距（同時吸收 transform:scaleX(1.15) 的橫向外擴）；上下交給 flex 置中 */
   padding: 0 calc(18px * var(--rv-scale, 1));
