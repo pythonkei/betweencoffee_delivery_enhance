@@ -185,9 +185,64 @@ INSTALLED_APPS = [
     "django_htmx",
 ]
 
+# jazzmin admin skin（需 Python ≥3.10；本機 3.8 環境未安裝時自動略過）
+try:
+    import jazzmin  # noqa: F401
+
+    JAZZMIN_INSTALLED = True
+except ImportError:
+    JAZZMIN_INSTALLED = False
+
 # daphne 必须放在 channels 前面，但只在已安装时添加
 if DAPHNE_INSTALLED:
     INSTALLED_APPS.insert(0, "daphne")
+
+# jazzmin 必须排在 django.contrib.admin 之前
+if JAZZMIN_INSTALLED:
+    INSTALLED_APPS.insert(0, "jazzmin")
+
+# ==================== Admin 介面（jazzmin）====================
+# 只影響 /admin/，前台不受影響；jazzmin 未安裝時這兩個 dict 會被忽略（不報錯）。
+JAZZMIN_SETTINGS = {
+    # 品牌文字
+    "site_title": "Between Coffee 管理後台",
+    "site_header": "Between Coffee",
+    "site_brand": "Between Coffee",
+    "welcome_sign": "Between Coffee 訂單管理",
+    "copyright": "Between Coffee",
+    # 表單維持一頁到底（不分頁 tabs），18 組選項與氣泡位置一眼看完
+    "changeform_format": "single",
+    # 側欄順序：自有 app 置頂
+    "order_with_respect_to": ["eshop", "socialuser", "auth"],
+    # 精簡側欄：allauth／sites 的內部資料表平常不需手改（仍可用網址直接進入）
+    "hide_apps": ["sites", "socialaccount", "account"],
+    "icons": {
+        "eshop": "fas fa-mug-hot",
+        "eshop.coffeeitem": "fas fa-coffee",
+        "eshop.beanitem": "fas fa-seedling",
+        "eshop.sticker": "fas fa-image",
+        "eshop.ordermodel": "fas fa-receipt",
+        "eshop.coffeequeue": "fas fa-stream",
+        "eshop.barista": "fas fa-user-tie",
+        "eshop.coffeepreparationtime": "fas fa-clock",
+        "socialuser": "fas fa-id-card",
+        "socialuser.profile": "fas fa-id-card",
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.group": "fas fa-users",
+    },
+    # 品牌色微調（金 #c49b63）＋ 徽章相容性修正（jazzmin 用 Bootstrap 5，舊 .badge-* 已無色）
+    "custom_css": "css/admin-jazzmin-brand.css",
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "accent": "accent-warning",
+    "navbar": "navbar-dark",
+    "sidebar": "sidebar-dark-warning",
+    "sidebar_fixed": True,
+    "no_navbar_border": True,
+    "theme": "default",
+}
 
 SITE_ID = 1
 

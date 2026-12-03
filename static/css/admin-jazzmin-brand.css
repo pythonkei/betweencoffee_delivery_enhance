@@ -1,0 +1,106 @@
+/* Between Coffee × django-jazzmin 品牌微調（2026-12-03）
+   僅在 jazzmin 的 /admin/ 載入（settings.JAZZMIN_SETTINGS["custom_css"]），
+   前台與原生 admin 完全不受影響。 */
+
+:root {
+    --bc-gold: #c49b63;
+    --bc-gold-hover: #d4ab73;
+    --bc-bg: #0e0e0e;
+}
+
+/* ---------- 1. 品牌列：隱藏 AdminLTE 預設圓形 Logo，只留「Between Coffee」文字 ---------- */
+#jazzy-logo img.brand-image,
+.sidebar-brand img.brand-image,
+.app-sidebar .brand-link img.brand-image,
+.login-logo img,
+.login-logo img.logo-light,
+.login-logo img.logo-dark {
+    display: none !important;
+}
+
+#jazzy-logo .brand-text,
+.sidebar-brand .brand-text {
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- 2. 側欄選中項改品牌金（Bootstrap warning 是 #ffc107，偏黃） ---------- */
+.sidebar-dark-warning .sidebar-menu .nav-link.active,
+.sidebar-dark-warning .sidebar-menu .nav-link.active:hover,
+.sidebar-dark-warning .sidebar-menu .nav-link.active:focus {
+    background-color: var(--bc-gold) !important;
+    color: var(--bc-bg) !important;
+}
+
+.sidebar-dark-warning .sidebar-menu .nav-link.active .nav-icon,
+.sidebar-dark-warning .sidebar-menu .nav-link.active i {
+    color: var(--bc-bg) !important;
+}
+
+/* ---------- 3. 按鈕統一品牌金（jazzmin 給存檔鈕 .btn-success／.btn-info，篩選鈕 .btn-primary） ----------
+   刪除維持紅（.btn-danger）、歷史維持灰（.btn-secondary）。 */
+.btn-primary,
+.btn-success,
+.btn-info {
+    background-color: var(--bc-gold) !important;
+    border-color: var(--bc-gold) !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active,
+.btn-info:hover,
+.btn-info:focus,
+.btn-info:active {
+    background-color: var(--bc-gold-hover) !important;
+    border-color: var(--bc-gold-hover) !important;
+    color: #fff !important;
+}
+
+/* ---------- 4. 徽章相容性修正 ----------
+   jazzmin 3.x 內建 Bootstrap 5，已移除 .badge-success 等 contextual class；
+   專案 admin（eshop/admin.py:359、396）仍輸出 `badge badge-{color}`，
+   在預設主題下會變成白字透明底（看不見）→ 這裡補回底色。 */
+.badge-success {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.badge-primary {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.badge {
+    padding: 0.35em 0.6em;
+    font-weight: 500;
+}
+
+/* ---------- 5. 自訂選項組（admin-option-order.css）的 #555 深邊框在淺色底過重 ---------- */
+.og-row {
+    border-color: rgba(0, 0, 0, 0.15) !important;
+}
