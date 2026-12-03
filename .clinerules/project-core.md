@@ -106,5 +106,4 @@
 | 系統現況 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` |
 | 待辦／優先序 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` |
 | 當前任務進度 | `task_progress.md`（只留現況） |
-| 目錄索引 | `docs/INDEX.md` |
 | 歷史決策／舊任務 | `docs/archive/**`（僅 grep） |

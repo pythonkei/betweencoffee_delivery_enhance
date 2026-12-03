@@ -8,13 +8,14 @@
 |---|---|---|
 | `.clinerules/uiux-core.md` | UI/UX 規範精簡版（**已自動注入**，通常不需再讀） | 3.6K |
 | `.clinerules/project-core.md` | 專案核心規則（**已自動注入**） | 8.5K |
-| `docs/uiux-full-reference.md` | UI/UX 完整參考（設計流程、四角色分析、審查清單、SVG 範例）→ 只在做新 UI 元件時讀 | 34K |
+| `docs/uiux-full-reference.md` | UI/UX 完整參考（設計流程、四角色分析、審查清單）→ 只在做新 UI 元件時讀 | 34K |
 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` | 系統現況、DB 現況、部署版本 | 5.4K |
 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 10.2K |
 | `task_progress.md` | 當前任務進度（只留現況；歷史已封存） | 10.7K |
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV 實作細節（尺寸變數、地雷、`.mv-stage` 格位、驗證方式）→ 改這塊前必讀 | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 背景照片視差（`.bc-photoarea`；兩層 scrub、圖層/isolation、遠端素材換法、驗收清單）→ 改這塊前必讀 | 6K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
+| `docs/keep-alive.md` | 防休眠／健康監控設定 | 3K |
 | `docs/guides/WEBSOCKET_MIGRATION_GUIDE.md` | WebSocket 三層架構與遷移 | 8K |
 | `docs/security/git-history-cleanup.md` | 金鑰清除與 repo 安全待辦 | — |
 | `docs/verify/CDP_SETUP.md` | CDP 驗證環境啟動方式（port 9222、snap chromium 注意事項）→ 跑驗證腳本前讀一次 | 35K（只讀前 80 行即可） |

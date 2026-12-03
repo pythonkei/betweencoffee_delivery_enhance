@@ -6,6 +6,7 @@ import time
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -736,24 +737,23 @@ def health_check(request):
             cursor.execute("SELECT 1")
             db_ok = True
 
-        # 檢查隊列系統
+        # 檢查隊列系統（2026-12-03：改用 ORM aggregate。原 CoffeeQueueManager.get_queue_stats()
+        # 方法不存在，導致此端點長期回 503 degraded，無法當 keep-alive 監測目標）
         queue_ok = True
         try:
-            from eshop.queue_manager_refactored import CoffeeQueueManager
-
-            manager = CoffeeQueueManager()
-            stats = manager.get_queue_stats()
-            queue_stats = stats
+            queue_stats = CoffeeQueue.objects.aggregate(
+                waiting=Count("id", filter=Q(status="waiting")),
+                preparing=Count("id", filter=Q(status="preparing")),
+                ready=Count("id", filter=Q(status="ready")),
+            )
         except Exception:
             queue_ok = False
             queue_stats = None
 
-        # 檢查時間服務
+        # 檢查時間服務（方法名為 get_hong_kong_time()）
         time_ok = True
         try:
-            from eshop.time_calculation import unified_time_service
-
-            current_time = unified_time_service.get_current_hk_time()
+            current_time = unified_time_service.get_hong_kong_time().isoformat()
         except Exception:
             time_ok = False
             current_time = None

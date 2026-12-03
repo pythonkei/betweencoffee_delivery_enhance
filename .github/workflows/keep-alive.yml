@@ -1,0 +1,47 @@
+# 免費方案防休眠（Render 免費 Web Service 15 分鐘無流量會 spin down；
+# Supabase 免費專案 7 天無 DB 活動會 pause）。
+# 每 10 分鐘打一次 /eshop/api/health/（會做 SELECT 1 → 同時喚醒 Render 並讓 Supabase 保持 active）。
+# 說明：docs/keep-alive.md
+#
+# 注意：GitHub 的 scheduled workflow 在「repo 60 天沒有任何 commit」時會被自動停用，
+#       收到 GitHub 通知後到 Actions 頁按 Enable workflow 即可恢復。
+name: Keep Alive (Render + Supabase)
+
+on:
+  schedule:
+    # 每 10 分鐘（UTC；GitHub 對排程會有 1~15 分鐘延遲，屬正常）
+    - cron: "*/10 * * * *"
+  workflow_dispatch: # 可在 Actions 頁手動按 Run workflow 測試
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /eshop/api/health/
+        env:
+          HEALTH_URL: https://betweencoffee-delivery-enhance-v1.onrender.com/eshop/api/health/
+        run: |
+          set -u
+          code="000"
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 60 "$HEALTH_URL" || echo "000")
+            echo "第 $attempt 次：HTTP $code"
+            head -c 500 /tmp/health.json 2>/dev/null || true
+            echo
+            if [ "$code" = "200" ]; then
+              echo "✅ 站台與資料庫正常"
+              exit 0
+            fi
+            # 免費方案 cold start 約 30~60 秒，失敗就等一下再試
+            sleep 25
+          done
+          echo "::error::健康檢查連續 3 次失敗（最後一次 HTTP $code）"
+          exit 1
