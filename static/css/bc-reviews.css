@@ -8,7 +8,10 @@
    - .reviewsTarget：inline-block（每組評論單元）
    - .reviewsBox：inline-flex / 31px 高 / 1px 邊框（--line 透明底 / --bgColor 填充 /
      --borderR 膠囊圓角 / --maru 圓形）
-   - .reviewsBox__text：16.5px（maru 15.5px）/ scaleX(1.15) / line-height 23px / font-weight 500
+   - .reviewsBox__text：16px（maru 15px）/ scaleX(1.15) / line-height 23px / font-weight 400
+     （2026-12-04 字重 500 → 400、字級 16.5 → 16px（maru 15.5 → 15）「文字稍微縮小一點 font weight」；
+      字重與字級都不影響膠囊幾何——高度 31px 與行高 23px 不變，垂直由 flex 置中，
+      水平內距不變 ⇒ 只有文字本身變小變輕、跑馬燈內容變窄，bc-reviews.js 的 duration 自動重算）
      （2026-12-03 字重 600 → 500「稍微縮小一點 font weight」；字重不影響幾何）
      （2026-11-13 由 15px/21px、maru 14px 放大約 10%；膠囊高度／左右內距同步 25→27→29→31px、
      15→16.5→18px，垂直呼吸固定 3px（31 − 2 邊框 − 23 行高），見下方 2026-11-13 註解）
@@ -106,12 +109,14 @@
   display: block;
   margin: 0;
   font-family: "Noto Sans TC", sans-serif;
-  font-size: calc(16.5px * var(--rv-scale, 1));
-  /* 2026-12-03（使用者指示「bc-reviews 內的文字稍微縮小一點 font weight」）：600 → 500。
-     Noto Sans TC 在 base.html 載 300;400;500;700;900 ⇒ 500 是真字重、不是合成細體。
-     line-height 固定 23px／膠囊高度由 flex 置中 ⇒ 字重變輕不影響任何幾何（只讓跑馬燈
-     內容變窄一點，bc-reviews.js 的半寬/80 duration 會自動重算，線性速度仍 80px/s）。 */
-  font-weight: 500;
+  font-size: calc(16px * var(--rv-scale, 1));
+  /* 2026-12-04（使用者再次指示「bc-reviews 內的文字稍微縮小一點 font weight」）：
+     字重 500 → 400、字級 16.5 → 16px。Noto Sans TC 在 base.html 載 300;400;500;700;900
+     ⇒ 400 是真字重、不是合成細體。
+     line-height 固定 23px／膠囊高度 31px 由 flex 置中 ⇒ 文字變小變輕都不影響幾何
+     （只有跑馬燈內容寬度變窄，bc-reviews.js 的半寬/80 duration 自動重算，線性速度仍 80px/s）。
+     2026-12-03：600 → 500。 */
+  font-weight: 400;
   line-height: calc(23px * var(--rv-scale, 1));
   /* 只留左右內距（同時吸收 transform:scaleX(1.15) 的橫向外擴）；上下交給 flex 置中 */
   padding: 0 calc(18px * var(--rv-scale, 1));
@@ -127,9 +132,9 @@
 .bc-reviews .reviewsBox--bgColor .reviewsBox__text {
   color: var(--bc-gold, #c49b63);
 }
-/* 圓形（--maru）：15.5px（2026-11-13 原 14px 放大約 10%）/ 無 padding / 由 flex 置中 */
+/* 圓形（--maru）：15px（2026-12-04 15.5 → 15，與主文字同步微縮；2026-11-13 原 14px 放大約 10%）/ 無 padding / 由 flex 置中 */
 .bc-reviews .reviewsBox--maru .reviewsBox__text {
-  font-size: calc(15.5px * var(--rv-scale, 1));
+  font-size: calc(15px * var(--rv-scale, 1));
   padding: 0;
   text-align: center;
 }
@@ -189,7 +194,7 @@
     height: calc(28px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsBox__text {
-    font-size: calc(14.5px * var(--rv-scale, 1));
+    font-size: calc(14px * var(--rv-scale, 1));
     line-height: calc(20px * var(--rv-scale, 1));
     padding: 0 calc(14.5px * var(--rv-scale, 1));
   }
@@ -200,7 +205,7 @@
     width: calc(28px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsBox--maru .reviewsBox__text {
-    font-size: calc(13.5px * var(--rv-scale, 1));
+    font-size: calc(13px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsMark__box {
     width: calc(24px * var(--rv-scale, 1));
@@ -225,7 +230,7 @@
     height: calc(24px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsBox__text {
-    font-size: calc(12px * var(--rv-scale, 1));
+    font-size: calc(11.5px * var(--rv-scale, 1));
     line-height: calc(16px * var(--rv-scale, 1));
     padding: 0 calc(11.5px * var(--rv-scale, 1));
   }
@@ -236,7 +241,7 @@
     width: calc(24px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsBox--maru .reviewsBox__text {
-    font-size: calc(11px * var(--rv-scale, 1));
+    font-size: calc(10.5px * var(--rv-scale, 1));
   }
   .bc-reviews .reviewsMark__box {
     width: calc(20px * var(--rv-scale, 1));
