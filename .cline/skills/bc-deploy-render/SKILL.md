@@ -43,6 +43,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $BASE/health/            # 200（純存
 curl -s -o /dev/null -w '%{http_code}\n' $BASE/eshop/api/health/  # 200 healthy（會 SELECT，keep-alive 打這支）
 curl -s -o /dev/null -w '%{http_code}\n' $BASE/                   # 200
 curl -s -o /dev/null -w '%{http_code}\n' $BASE/coffee/2/          # 200
+curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}\n' $BASE/eshop/staff/order-management/  # 302→/accounts/login/
 curl -s $BASE/ | grep -o 'bc-[a-z-]*\.css?v=[0-9a-z]*' | sort -u  # 要看到剛升的版號
 ```
 - 版號沒變 ⇒ 部署沒生效或 `?v=` 忘了升（不是瀏覽器問題，先查這兩件事）。
