@@ -64,3 +64,12 @@ curl -s $BASE/ | grep -o 'bc-[a-z-]*\.css?v=[0-9a-z]*' | sort -u  # 要看到剛
 - 不要把任何 key／連線字串寫進 repo 或技能文件（repo 是 public）。
 - 不要為了「看起來有更新」去改無關檔案觸發重建。
 - 不要在未驗證 health 前就回報「已上線」。
+
+## 8. 資料殘留清理（只能在 Render Shell 跑）
+本機 `.env` 是 dev DB，**本機跑命令清不到正式資料**。正式站健康檢查若報 `queue_system.ready` 很大：
+```bash
+python manage.py purge_stale_ready_queue --dry-run    # 先看數量／清單（days 預設 7）
+python manage.py purge_stale_ready_queue --days 7      # 標記為已提取，不刪資料
+```
+`cleanup_queue` 只把 waiting 推成 ready、`cleanup_old_queues` 只刪 completed，**都清不掉 ready**。
+
