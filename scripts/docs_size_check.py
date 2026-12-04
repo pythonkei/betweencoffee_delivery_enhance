@@ -24,6 +24,7 @@ WATCHED = [
     ("betweencoffee_memory_bank/0[045]*.md", 12_000, "只留摘要；歷史封存"),
     ("betweencoffee_memory_bank/0[13]*.md", 40_000, "架構／規範，可稍大"),
     ("docs/INDEX.md", 8_000, "索引要短"),
+    (".cline/skills/*/SKILL.md", 6_000, "技能本體要短；細節丟 docs/"),
     ("docs/uiux-full-reference.md", 45_000, "只在做新 UI 元件時讀"),
     ("docs/guides/*.md", 40_000, "操作指南"),
     ("docs/verify/CDP_SETUP.md", 45_000, "驗證環境說明"),

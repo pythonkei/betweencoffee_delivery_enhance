@@ -93,8 +93,8 @@
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。
 - **`hidden` 在品牌舞台無效**：bc-brand-stage.css:230 `#bc-brand-stage .bc-stage-socials{display:flex}`(1,1,0) 壓過 UA `[hidden]`(0,1,0) → 要隱藏得寫作者 CSS。
 - **`#bc-brand-stage` 是明確 `grid-area` 版面**：藏掉一列（社群列 `grid-area:6/3/7/7`，≤991px 為 `grid-column:1/7`）整列連 `padding-top` 一起消失，下方自動上移，不必補留白。
-- **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB／4K，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
-- **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。push 後用 `git ls-tree -r origin/main --name-only static/css static/js | grep <檔名>` 對照。
+- **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。
+- **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
 - **商品圖走 `get_index_image()`**：`image_index` 空 → fallback 詳情圖（`860×1100`），列表圖 `840×1200`；同 3:4 `contain` 盒下杯身寬差 40%。**補 `image_index`（data migration），不要針對單品加 CSS**。
 - **`/about/` 首屏輪播品項＝`views.About` 的 `MV_EXCLUDE_IDS`**（現為 `{7}` → 5 張）；`series_coffees` 仍是完整 6 筆。改常數，不要在模板加 `{% if coffee.id != 7 %}`。
 
@@ -103,7 +103,7 @@
 | 想做什麼 | 讀哪個 |
 |---|---|
 | UI/UX 規範 | `.clinerules/uiux-core.md`（已注入）／細節 `docs/uiux-full-reference.md` |
-| 系統現況 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` |
-| 待辦／優先序 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` |
+| 系統現況／待辦 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md`／`05_PRIORITY_TASKS.md` |
 | 當前任務進度 | `task_progress.md`（只留現況） |
 | 歷史決策／舊任務 | `docs/archive/**`（僅 grep） |
+| 重複流程 SOP | `.cline/skills/`（按需載入） |
