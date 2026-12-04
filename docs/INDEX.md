@@ -8,24 +8,25 @@
 |---|---|---|
 | `.clinerules/uiux-core.md` | UI/UX 規範精簡版（**已自動注入**，通常不需再讀） | 3.6K |
 | `.clinerules/project-core.md` | 專案核心規則（**已自動注入**） | 8.5K |
-| `docs/uiux-full-reference.md` | UI/UX 完整參考（設計流程、四角色分析、審查清單）→ 只在做新 UI 元件時讀 | 34K |
+| `docs/uiux-full-reference.md` | UI/UX 完整參考（流程、四角色、審查清單）→ 做新 UI 元件時讀 | 34K |
 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` | 系統現況、DB 現況、部署版本 | 5.4K |
 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 10.2K |
 | `task_progress.md` | 當前任務進度（只留現況；歷史已封存） | 10.7K |
-| `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV 實作細節（尺寸變數、地雷、`.mv-stage` 格位、驗證方式）→ 改這塊前必讀 | 3K |
-| `docs/home-photoarea.md` | 首頁 hero 背景照片視差（`.bc-photoarea`；兩層 scrub、圖層/isolation、遠端素材換法、驗收清單）→ 改這塊前必讀 | 6K |
+| `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸變數、地雷、`.mv-stage` 格位）→ 改前必讀 | 3K |
+| `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、圖層 isolation、素材換法、驗收）→ 改前必讀 | 6K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
 | `docs/keep-alive.md` | 防休眠／健康監控設定 | 3K |
 | `docs/guides/WEBSOCKET_MIGRATION_GUIDE.md` | WebSocket 三層架構與遷移 | 8K |
 | `docs/security/git-history-cleanup.md` | 金鑰清除與 repo 安全待辦 | — |
-| `docs/verify/CDP_SETUP.md` | CDP 驗證環境啟動方式（port 9222、snap chromium 注意事項）→ 跑驗證腳本前讀一次 | 35K（只讀前 80 行即可） |
+| `docs/verify/CDP_SETUP.md` | CDP 啟動方式（9222、snap chromium 注意）→ 跑腳本前讀一次 | 35K（只讀前 80 行即可） |
 
-## 一之二、Skills（按需載入，不必手動讀）
+## 一之二、Skills（按需載入；資料夾名＝`SKILL.md` 的 name）
 
-`.cline/skills/<name>/SKILL.md`：標題常駐、內容按需。
-
-- `bc-new-frontend-module`：新增／修改 bc-* 前端模組（建 3 檔→同 commit 引用→升 `?v=`→驗證）
-- `bc-scroll-sticky-module`：sticky pin／捲動進度變數／視差／clip-path 揭幕
+- `bc-new-frontend-module`：bc-* 模組（建 3 檔→同 commit→升 `?v=`→驗證）
+- `bc-scroll-sticky-module`：sticky pin／`--p` 進度變數／視差／clip-path
+- `bc-order-option-pipeline`：訂單選項六層同步（定義→API→員工端→詳情）
+- `bc-deploy-render`：手動部署→版號／health 驗收→失敗排查
+- `bc-docs-hygiene`：大小預算→封存 archive→更新 INDEX
 
 ## 二、驗證腳本（`docs/verify/`，改前端後挑一支跑）
 
@@ -60,10 +61,10 @@
 | `docs/archive/task_progress_20261123_{blob_reveal,visual_regression_345,theme2_colors}.md` | 11-23：膠囊揭幕（結構／時序／上線 smoke）＋視覺回歸 #3–#5＋主題色 | 改該模組幾何／時序／配色時比對 |
 | `docs/archive/task_progress_20261124_{bc_sf,fullmenu}.md` | 11-24：`.bc-sf` 捲動頁尾／`.bc-fm` 全頁 MENU（白紙框＋`difference`） | 比對舊值 |
 | `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo`、黑縫成因、量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
-| `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-28~11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸複驗點 | 回歸或追舊值 |
+| `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸點 | 回歸或追舊值 |
 | `docs/archive/task_progress_20261130_batch.md` | 11-30 四則：首頁天氣貼齊時鐘列／兩頁首屏隱藏插畫＋置中／首頁頁尾隱藏 `.bc-sf__main` | 追舊值 |
-| `docs/archive/task_progress_20261105_weather_navbar.md` | navbar 天氣模組手機／平板位移的根因與舊值對照 | 再動 `bc-weather.css` 時比對 |
-| `docs/archive/task_progress_20261105_baker_ring_badge.md` | 氣泡頭像換 `baker_01–04.svg`（box 換算）＋首頁環形照片列改名／hover 徽章 | 再動 `bc-coffee-comment.css`／`bc-hand-ring.css` 時比對 |
+| `docs/archive/task_progress_20261105_weather_navbar.md` | navbar 天氣手機／平板位移根因與舊值 | 再動 `bc-weather.css` 時比對 |
+| `docs/archive/task_progress_20261105_baker_ring_badge.md` | 氣泡頭像換 `baker_01–04.svg`＋環形照片列改名／hover 徽章 | 再動 `bc-coffee-comment.css`／`bc-hand-ring.css` 時比對 |
 | `docs/reports/**`（47 份） | 2026 年完成／遷移／優化方案 | 只 `grep` |
 | `docs/*.md`（頂層 20+ 份一次性報告、MCP／MB 紀錄） | 已完成任務 | 只 `grep` |
 
