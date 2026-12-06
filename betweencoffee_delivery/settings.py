@@ -369,6 +369,12 @@ def parse_database_url(url):
     # TCP/TLS 握手連 Supabase（實測全站 baseline ≈0.85s/請求，與頁面用幾條 query 無關）。
     # 改為 60 秒內重用連線；並開啟 Django 4.1+ 的 CONN_HEALTH_CHECKS，
     # 避免拿到已被 Supabase 切斷的閒置連線（Render 免費方案 1 實例 ≒ 個位數連線，安全）。
+    # 可用環境變數 DB_CONN_MAX_AGE 覆寫（正式站若出現連線異常 → 設 0 即回到舊行為，免改程式）。
+    default_conn_max_age = 60 if IS_RENDER else 600
+    try:
+        conn_max_age = int(os.environ.get("DB_CONN_MAX_AGE", default_conn_max_age))
+    except (TypeError, ValueError):
+        conn_max_age = default_conn_max_age
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": db_name,
@@ -376,7 +382,7 @@ def parse_database_url(url):
         "PASSWORD": password,
         "HOST": host,
         "PORT": port,
-        "CONN_MAX_AGE": 60 if IS_RENDER else 600,
+        "CONN_MAX_AGE": conn_max_age,
         "CONN_HEALTH_CHECKS": True,
         "ATOMIC_REQUESTS": False,
     }
