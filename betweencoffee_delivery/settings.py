@@ -365,6 +365,10 @@ def parse_database_url(url):
         port = parsed.port or 5432
         db_name = parsed.path.lstrip("/") if parsed.path else "postgres"
 
+    # 2026-12-06（效能修正）：正式站原本 CONN_MAX_AGE=0 ⇒ **每個請求**都要重做
+    # TCP/TLS 握手連 Supabase（實測全站 baseline ≈0.85s/請求，與頁面用幾條 query 無關）。
+    # 改為 60 秒內重用連線；並開啟 Django 4.1+ 的 CONN_HEALTH_CHECKS，
+    # 避免拿到已被 Supabase 切斷的閒置連線（Render 免費方案 1 實例 ≒ 個位數連線，安全）。
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": db_name,
@@ -372,7 +376,8 @@ def parse_database_url(url):
         "PASSWORD": password,
         "HOST": host,
         "PORT": port,
-        "CONN_MAX_AGE": 0 if IS_RENDER else 600,
+        "CONN_MAX_AGE": 60 if IS_RENDER else 600,
+        "CONN_HEALTH_CHECKS": True,
         "ATOMIC_REQUESTS": False,
     }
 
@@ -472,7 +477,10 @@ DATABASES = get_database_config()
 # Session设置
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # 明确指定会话后端
 SESSION_COOKIE_AGE = 1209600  # 2周，以秒为单位
-SESSION_SAVE_EVERY_REQUEST = True
+# 2026-12-06（效能修正）：原本 True ⇒ 每個請求都對 django_session 做一次 UPDATE（DB 寫入）。
+# Django 的 `request.session["k"] = v` / del 都會自動標記 modified，購物車（cart.py:224,303）、
+# 結帳（pending_order）等真正改動仍會正常存檔；只有「純瀏覽」不再寫 DB。
+SESSION_SAVE_EVERY_REQUEST = False
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 # 认证设置

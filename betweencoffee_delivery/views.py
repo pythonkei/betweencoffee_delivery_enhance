@@ -133,10 +133,8 @@ def _photoarea_slots(count=PHOTOAREA_TILES):
 # 當使用者向伺服器發送 GET 請求時渲染 HTML template模板
 class Index(View):
     def get(self, request, *args, **kwargs):
-        shop_hot_coffees = CoffeeItem.objects.filter(
-            is_shop_hot_item=True, is_published=True
-        ).order_by("hot_item_order", "id")[:4]
-
+        # 2026-12-06（效能修正）：原本這裡先查一次 shop_hot_coffees 但 context 完全沒用到
+        # （builder 內已提供同名 key）⇒ 每次首頁多一組查詢，已移除。
         # 简化：上下文处理器已经处理了cart，这里不需要重复
         context = _build_landing_context(request)
         # 2026-11-09：hero 背景照片每次載入重排落點（見上方 _photoarea_slots 說明）
@@ -154,17 +152,29 @@ class LandingNew(View):
 
 
 def _build_landing_context(request):
-    """共用：首頁 / landing 的商品 + 登入狀態 + 社交頭像 context"""
-    hot_coffees = CoffeeItem.objects.filter(
-        is_shop_hot_item=True, is_published=True
-    ).order_by("hot_item_order", "id")[:4]
-    all_coffees = CoffeeItem.objects.filter(is_published=True)[:9]
+    """共用：首頁 / landing 的商品 + 登入狀態 + 社交頭像 context
+
+    2026-12-06（效能修正）：所有清單一律 `list(...)` **先求值一次**。
+    原因：模板（index.html:620-626 與 partials/bc_brand_stage_hero.html:233-280）對
+    `hero_coffees.0` ~ `.6` 逐一寫死數字索引，共 65 次解析；Django 對「未求值的
+    QuerySet」做整數索引會各發一次 `LIMIT 1 OFFSET n` 且不回填 _result_cache
+    ⇒ 首頁每次渲染多達 65 次 DB round trip（跨區 Supabase 約 +4.5s TTFB，
+    正式站實測 5.6s vs landing 1.0s）。改成 list 後索引走記憶體，DB 只查 1 次。
+    """
+    hot_coffees = list(
+        CoffeeItem.objects.filter(is_shop_hot_item=True, is_published=True).order_by(
+            "hot_item_order", "id"
+        )[:4]
+    )
+    all_coffees = list(CoffeeItem.objects.filter(is_published=True)[:9])
     # 2026-09-07：GUNTE hero 手套圓 → coffee menu 照片（排序同 coffee_menu 頁）
-    hero_coffees = CoffeeItem.objects.filter(is_published=True).order_by("sort_order", "id")[:7]
+    hero_coffees = list(
+        CoffeeItem.objects.filter(is_published=True).order_by("sort_order", "id")[:7]
+    )
     # 2026-09-07：bc-search 背景浮動圖改用 BeanItem（id7 / id6）
     search_bean_01 = BeanItem.objects.filter(pk=7).first()
     search_bean_02 = BeanItem.objects.filter(pk=6).first()
-    beans = BeanItem.objects.filter(is_published=True)[:3]
+    beans = list(BeanItem.objects.filter(is_published=True)[:3])
 
     context = {
         "shop_hot_coffees": hot_coffees,
