@@ -295,6 +295,23 @@
   transition: opacity 1s var(--lineup-ease-3);
 }
 
+/* 2026-12-07（使用者指示「手機與平板版面影片應自動播放，不需要像桌機版
+   懸停狀態才播放」）：自動播放模式由 bc-lineup.js 在 root 掛
+   data-lineup-autoplay="1"（條件＝<64rem 直向堆疊 或 無 hover 的觸控機）。
+   CSS 只負責「外觀等於桌機 hover 完成態」：影片直接停在終點
+   （opacity 1、scale 1、不跑過渡）、40% 黑色遮罩常駐維持文字對比。
+   桌機（有 hover）不掛此屬性 ⇒ 上面的 hover 規則完全不變。 */
+.bc-lineup[data-lineup-autoplay="1"] .bc-lineup-page__bg-video {
+  opacity: 1;
+  transform: scale(1);
+  transition: none;
+}
+
+.bc-lineup[data-lineup-autoplay="1"] .bc-lineup-page__bg::after {
+  opacity: 1;
+  transition: none;
+}
+
 /* ---------- 標題 ---------- */
 .bc-lineup-page__title {
   display: flex;
