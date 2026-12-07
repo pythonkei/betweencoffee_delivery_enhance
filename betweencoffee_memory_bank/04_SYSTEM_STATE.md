@@ -18,7 +18,7 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 部署（Render） | ⚠️ 部署落後 9 筆 | 現行 `live`＝`226f2785`（11-19，coffee-dirs v8）／trigger `manual`；`origin/main` 尖端＝`19bdcacb`（11-20 `/coffee_menu/` 首屏定版）⇒ **待部署 `226f2785..origin/main`（9 筆）**：coffee-dirs v8/v9、`bc-popeye50`→`bc-coffee-ring` 改名＋詳情頁名稱放大與上距、`/coffee_menu/` 首屏（kicker 隱藏／`[Line up]: Featured`／banner 620／`__pin` 上內距／商品列表上緣 734）。**autoDeploy＝off，push 不會觸發部署** |
+| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`0816b78a`（12-07 09:30 手動觸發、09:32 完成／`dep-dcb7pbs9v7es73cis230`），內容＝who 區塊 capabilities 迷你版＋推薦雙卡縮小／間距 80／標籤 15.3px・500。**autoDeploy 已於 12-07 重新開啟（trigger: commit）⇒ push main 即自動部署**；開啟前已 push 的 commit 不會補部署，需手動按一次。線上複驗：5 支新版號 HTTP 200、雙卡 616×459、console 0 error、`/about/` 200 |
 | 版本控制 | ✅ 已推齊 | `origin/main` 尖端＝`19bdcacb`（2026-11-20 `/coffee_menu/` 首屏定版）；本機 `main`＝`origin/main`，另有**未 commit** 的 11-20 品牌舞台時鐘冒號閃爍＋11-21 詳情頁字輪 hover 徽章（`bc-coffee-ring`）＋11-22 `/coffee_menu/` 首屏插畫與字改單一比例尺（`bc-coffee-title.css?v=20261122a`）、產品卡間距與小標花括號＋價格字級加大（`bc-components.css?v=20261122b`）、11-22 首頁 who 區 3 支手繪 SVG 改品牌金（`bc-who.css?v=20261122a`）、11-22 首頁推薦雙卡改名 `bc-lineup`（`bc-recommended-pages.css/js` → `bc-lineup.css/js`，class／data／變數同步改）＋標題右側插畫（`bc-lineup.css/js?v=20261122a`）。工作區僅未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀

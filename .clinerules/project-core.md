@@ -1,6 +1,6 @@
 # Between Coffee — 專案核心（自動注入精簡版）
 
-> 2026-10-23 由 `.clinerules` 重整；歷史在 `docs/archive/clinerules_history_20261014.md`；導覽 `docs/INDEX.md`。
+> 歷史在 `docs/archive/clinerules_history_20261014.md`；導覽 `docs/INDEX.md`。
 
 ## 0. AI 工作守則（省 token / 加速，優先遵守）
 
@@ -20,8 +20,10 @@
 - **模組**：`eshop/`（商品/訂單/支付/隊列）、`cart/`、`socialuser/`、`restaurant/`、`core/`。
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
-  ⚠ **autoDeploy 已關閉（2026-10-06 起）→ 必須在 dashboard 按 Manual Deploy**。
-- **版本狀態**：live＝`182740cd`（12-06 08:58 部署；autoDeploy 仍為關閉，須以 API／dashboard 手動觸發）⇒ 待部署 0。首頁 N+1 已修，TTFB 5.77s → 1.1s。
+  ✅ autoDeploy 2026-12-07 重啟（commit 觸發）→ push 即部署；重啟前已 push 的需手動按一次。
+- **版本狀態**：live＝`0816b78a`（12-07 09:32、待部署 0）。內含 who 區塊 capabilities 迷你版＋
+  首頁推薦雙卡 616×459／間距 80／標籤 15.3px・500（版號 bc-lineup `20261207c`、bc-who／
+  bc-capabilities `20261206c`、bc-components `20261206a`）。
 
 ## 2. 核心業務
 
