@@ -21,9 +21,9 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 2026-12-07 重啟（commit 觸發）→ push 即部署；重啟前已 push 的需手動按一次。
-- **版本狀態**：live＝`0816b78a`（12-07 09:32、待部署 0）。內含 who 區塊 capabilities 迷你版＋
-  首頁推薦雙卡 616×459／間距 80／標籤 15.3px・500（版號 bc-lineup `20261207c`、bc-who／
-  bc-capabilities `20261206c`、bc-components `20261206a`）。
+- **版本狀態**：live＝`05a46db6`（12-07 15:04、待部署 0）：who capabilities 迷你版＋推薦雙卡
+  616×459／間距 80／標籤 15.3px・500＋手機／平板自動播放（bc-lineup `20261207d`、
+  bc-who／bc-capabilities `20261206c`、bc-components `20261206a`）。
 
 ## 2. 核心業務
 
