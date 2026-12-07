@@ -35,7 +35,7 @@
 [樣式] static/css/bc-gt-mv.css（圖片動畫沿用 bc-photoarea.css 的 bc-pa-* keyframes）
 [腳本] static/js/bc-gt-mv.js（進視口才起播＋每 5s 換片；沒有 JS 時＝靜態完成態）
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'css/bc-gt-mv.css' %}?v=20261123a">
+<link rel="stylesheet" href="{% static 'css/bc-gt-mv.css' %}?v=20261206b">
 <div class="bc-gtmv" data-bc-gtmv>
   <div class="bc-gtmv__row">
     <div class="bc-gtmv__text" aria-hidden="true">
@@ -57,8 +57,20 @@
          2026-11-16 第二批（使用者指示「錯位疊印圖片效果現有照片依序更改為
          who_01.jpg／who_02.jpg／who_03.jpg」）：第 3 片 who_01 → who_03
          （1080×1080 正方形；cover 會裁成直條，仍只取中間區塊，不需要改任何數值）。 -->
+    <!-- 2026-12-06（使用者指示「bc-gtmv__media 先將其隱藏，在相同位置使用
+         .capabilities bc-capabilities 替換它並縮小調整至現有 bc-gtmv__media 的尺寸」）：
+         ① 原 3 片照片輪播（who_01／02／03 各印 3 條直排切片）整組加 `hidden` 保留 ——
+            markup 與 bc-gt-mv.js 的換片邏輯都不動，日後移除 `hidden` 就回到舊版。
+            `hidden` 這裡有效：本檔沒有任何 display 規則寫在 .bc-gtmv__shots 上，
+            UA 的 [hidden]{display:none} 不會被覆蓋（對照地雷：品牌舞台的社群列）。
+         ② 同一個位置改放 sukima capabilities-gallery 的**迷你版**（partial 與 index
+            [2c] 共用同一份 markup，差別只有 --media 修飾類與 cap_id）。
+            尺寸：寬度吃父層 .bc-gtmv__media（≥640 36.4167vw／手機 88.96vw，
+            2026-12-06 第二批 ×1.2 放大，原 30.3472／74.1333vw），
+            高度鎖 aspect-ratio 439:380（＝原 3 條切片的高度公式 293:380）
+            ⇒ 區塊總高不變，文字與下方內文的相對位置不會跳。 -->
     <div class="bc-gtmv__media">
-      <div class="bc-gtmv__shots">
+      <div class="bc-gtmv__shots" hidden>
         <!-- 2026-11-14：is-on 由 bc-gt-mv.js 在「進視口」時才加上（模組在 who section，
              首屏看不到）；沒有 JS 時停在基底樣式＝照片與文字都完整顯示。 -->
         <div class="bc-gtmv__item -index-1" data-bc-gtmv-item>
@@ -82,6 +94,12 @@
             <div class="bc-gtmv__px -index-3"><img src="{% static 'images/who_03.jpg' %}?v=20261116b" alt="" loading="lazy" decoding="async"></div>
           </div>
         </div>
+      </div>
+      <!-- 迷你版 capabilities-gallery（見上方 2026-12-06 說明）：
+           36 幀「！」動畫與 who-content 的 .wwa 動畫共用 animations/wwcd/*.webp，
+           團隊照與 index [2c] 同一組檔案 ⇒ 不多發任何圖片請求（瀏覽器快取命中）。 -->
+      <div class="capabilities bc-capabilities bc-capabilities--media">
+        {% include 'betweencoffee_delivery/partials/bc_capabilities_gallery.html' with cap_id='gtmv' %}
       </div>
     </div>
   </div>

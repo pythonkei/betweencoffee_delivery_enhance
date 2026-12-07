@@ -10,11 +10,11 @@
 (function () {
     "use strict";
 
-    function initCapabilities() {
-        var wrapper = document.querySelector(".bc-capabilities");
-        if (!wrapper) {
-            return;
-        }
+    // 2026-12-06（使用者指示「who section 用 .capabilities bc-capabilities 替換
+    // bc-gtmv__media」）：同一頁現在有兩個 .bc-capabilities（index [2c] 原尺寸＋
+    // who section 的 .bc-capabilities--media 迷你版）⇒ 由 querySelector 改
+    // querySelectorAll 逐一初始化，每個實例各自吃自己的 rect（滾動進度互不干擾）。
+    function initOne(wrapper) {
         var gallery = wrapper.querySelector(".capabilities-gallery");
         var left = wrapper.querySelector(".cgi-left");
         var right = wrapper.querySelector(".cgi-right");
@@ -113,6 +113,12 @@
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onResize);
         update();
+    }
+
+    // 逐一初始化頁面上所有 .bc-capabilities（含 who section 的迷你版）
+    function initCapabilities() {
+        var wrappers = document.querySelectorAll(".bc-capabilities");
+        Array.prototype.forEach.call(wrappers, initOne);
     }
 
     if (document.readyState === "loading") {

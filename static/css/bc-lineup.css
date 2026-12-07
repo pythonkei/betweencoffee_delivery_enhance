@@ -24,6 +24,7 @@
              mobile 高 240、圓角 16、內距 20 24 22。
      · 卡片間距：gap 8（× spacing）；2026-11-14 起手機／平板直向堆疊改用
        --gap-stack（clamp 20–36px），見下方 --gap / --gap-stack 註解。
+       2026-12-07（使用者指示）起 ≥64rem 橫向排列改 80×spacing（下限 32px）。
      · 桌機 hover 寬度：active ＝ (100% - gap) × 2/3、
                          inactive ＝ (100% - gap) / 3；
        mobile 不套寬度規則（卡片維持 100%，原站規則只在 ≥64rem 生效）。
@@ -91,6 +92,29 @@
        （194.720598 → 200.562216；≥64rem 337.512663 → 347.638043）且「露出上緣 60%、
        露出左側 85%」⇒ 只改 `.bc-lineup__link--bean` 的 x 0.8 → 0.85、y 0.5 → 0.6；
        共用公式（right/bottom 負值、clip-path、`--label-reserve`）自動跟著變。
+     · 2026-12-07（使用者指示）：①「左右卡片區塊看起來大了 ⇒ 縮減這兩個卡片區塊及
+       內部所有相關內容」——卡片內所有長度吃的都是同一個 --spacing，故在 ≥64rem 的
+       `.bc-lineup__link` 把它覆寫成 `--spacing-base × --card-scale(0.85)`
+       （--spacing-base＝外層未被覆寫的原值，見 .bc-lineup 的註解）：
+       @1440 高度 540 → 459、內距 32/40/40 → 27.2/34/34、圓角 24 → 20.4、
+       標題 52 → 44.2、clip top 201／高 166 → 170.9／141.1、標籤 16 → 13.6、
+       --bg-cup-h 336.73／347.64 → 286.2／295.5（BEANS）；子元素繼承同值 ⇒
+       全部同步，不必逐一改常數。②「同時增加兩個卡片中間的間距」——
+       --gap 8 → 96 spacing（@1440 由 8px → 96px，下限 12px → 32px），
+       同日稍後再指示「兩個卡片中間的間距稍微縮減一點」⇒ 96 → **80**
+       spacing（@1440 80px、@1024 56.9px；兩卡各寬 +8px）。
+       ③ 左右留白 24 → 64 spacing（@1440 卡片外緣內縮 40px）⇒ 卡片寬
+       692 → 608 → 616（－11.0%）、高 540 → 459（－15%）。
+       <64rem 直向堆疊（手機／平板）完全不動。
+     · 2026-12-07 另一項（使用者指示「『擁抱餘韻悠長的咖啡』and『用五感烘焙…』
+       文字尺寸及 font-weight 稍微加大」）：只動底部標籤
+       `.bc-lineup-page__label`——① font-size 12 → 13 spacing（base）、
+       16 → 18 spacing（pc ⇒ @1440 13.6 → 15.3px）、未 hover 卡片
+       14 → 15 spacing（@1440 11.9 → 12.75px）；② font-weight 300（繼承 body）
+       → **500**（Noto Sans TC 已載入 300/400/500/700/900）。
+       標題、clip、卡片尺寸、間距皆未動；1/3 寬卡片仍有 60px 以上餘裕（實測
+       overflow 0、維持 1 行）。要再調只改這兩個屬性。
+
      · 標題結尾原本另加裝飾 APNG（2026-10-24 使用者指示，非常駐原站元素）：
        來源 static/images/ani_{coffee,bean}_apng.png，離線縮成 176×176 的
        static/images/recommended-pages/title-*-ani.png。
@@ -121,8 +145,14 @@
 .bc-lineup {
   /* 流體等比單位（原站 spacing-unit） */
   --spacing: calc(100vw / 400);
+  /* 2026-12-07：卡片層要覆寫自己的 --spacing（＝外層值 × 縮放係數）時取用。
+     自訂屬性在「宣告元素」上求值 ⇒ 這裡的 --spacing-base 會跟著 ≥64rem 的
+     --spacing（100vw/1440）自動更新，且不會被子孫的覆寫影響（無循環引用）。 */
+  --spacing-base: var(--spacing);
   /* 卡片間距（2026-11-14 使用者指示：手機／平板兩卡之間太擠 → 分開兩種）：
-     · --gap      ：≥64rem 橫向排列用（8×spacing，並加 12px 下限，見下方 pc 區塊）。
+     · --gap      ：≥64rem 橫向排列用。**2026-12-07 起 pc 區塊覆寫為
+                    96×spacing（下限 32px）**，讓兩卡之間明顯拉開、卡片同時變窄；
+                    下面這行只是 <64rem 時用不到的預設值。
      · --gap-stack：<64rem 直向堆疊用 → clamp(20px, 24×spacing, 36px)
                     （@375 22.5px、@768 以上 36px；原本 8×spacing 只有 7.5／15.4px）。 */
   --gap: calc(var(--spacing) * 8);
@@ -401,7 +431,12 @@
   width: 100%;
   margin: 0;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: calc(var(--spacing) * 12);
+  /* 2026-12-07（使用者指示「文字尺寸及 font-weight 稍微加大」）：
+     font-size 12 → 13 spacing；weight 原本繼承 body 的 300（偏細）→ 500。
+     只動標籤文字，標題／卡片尺寸不受影響；<64rem 卡片寬 359px（@390），
+     文字仍有充裕行內寬度。 */
+  font-size: calc(var(--spacing) * 13);
+  font-weight: 500;
   line-height: 1.6;
   letter-spacing: 0.02em;
   transition: color 0.5s var(--lineup-ease-2);
@@ -426,9 +461,24 @@
   .bc-lineup {
     --spacing: calc(100vw / 1440);
     /* 2026-11-14（使用者指示，平板橫向）：8×spacing 在 1024px 只有 5.7px，
-       iPad 橫向兩卡幾乎貼在一起 → 加 12px 下限（≥2160px 之後才回到 8×spacing）。 */
-    --gap: max(12px, calc(var(--spacing) * 8));
-    padding: calc(var(--spacing) * 240) calc(var(--spacing) * 24)
+       iPad 橫向兩卡幾乎貼在一起 → 加 12px 下限（≥2160px 之後才回到 8×spacing）。
+       2026-12-07（使用者指示「增加兩個卡片中間的間距」）：8 → **96** spacing
+       （@1440 由 8px → 96px、@1024 68.3px；下限 32px 只在 <480px 會觸發，
+       pc 斷點用不到）。卡片寬度公式吃 --gap ⇒ 間距變寬會自動讓兩卡各窄 gap/2。
+       同日稍後使用者指示「兩個卡片中間的間距稍微縮減一點」：96 → **80** spacing
+       （@1440 96 → 80px、@1024 68.3 → 56.9px；兩卡各寬 +8px）。
+       要再調只改這裡一個數字。 */
+    --gap: max(32px, calc(var(--spacing) * 80));
+    /* 2026-12-07（使用者指示「左右卡片區塊看起來大了，縮減這兩個卡片區塊及
+       內部所有相關內容」）：卡片整體縮放係數。卡片內所有長度都是
+       `--spacing × 常數`（高度 540、內距 32/40/40、圓角 24、標題 52、
+       clip 位置／高度、底部標籤 16、右下角插畫 --bg-cup-h…）⇒ 在卡片層
+       覆寫 --spacing 即可整卡等比縮小（見下方 .bc-lineup__link）。
+       只作用在 ≥64rem（手機直向堆疊的卡片不動）。
+       左右留白同時 24 → 64 spacing（@1440 卡片外緣內縮 40px），
+       讓「卡片變小」在橫向也看得出來。 */
+    --card-scale: 0.85;
+    padding: calc(var(--spacing) * 240) calc(var(--spacing) * 64)
       calc(var(--spacing) * 80);
   }
 
@@ -438,6 +488,14 @@
   }
 
   .bc-lineup__link {
+    /* 2026-12-07（使用者指示「縮減這兩個卡片區塊及內部所有相關內容」）：
+       卡片內每個長度都是 `calc(var(--spacing) * N)` ⇒ 在這裡把 --spacing
+       換成「外層原值 × --card-scale（0.85）」，整張卡（高度、內距、圓角、
+       標題字級、clip 位置／高度、底部標籤、右下角插畫 --bg-cup-h、
+       --label-reserve）一次等比縮小；子元素繼承同一個值 ⇒ 全部同步。
+       ⚠ 必須用 --spacing-base（未被覆寫的外層值），不能寫 var(--spacing)（循環）。
+       寬度公式吃外層的 --gap／--cols，不受影響（hover 2/3、1/3 仍正確）。 */
+    --spacing: calc(var(--spacing-base) * var(--card-scale));
     flex-shrink: 0;
     width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols));
     height: calc(var(--spacing) * 540);
@@ -517,9 +575,11 @@
   .bc-lineup-page__label {
     /* 2026-11-23（使用者指示）：icon↔文字間距縮小 12 → 6（實際距離 24px → 12px，
        見基礎區塊的 gap 註解）。縮小後 1/3 寬的卡片（＝另一張卡被 hover）才有
-       足夠的行內寬度讓「擁抱餘韻悠長的咖啡」維持 1 行。 */
+       足夠的行內寬度讓「擁抱餘韻悠長的咖啡」維持 1 行。
+       2026-12-07（使用者指示「文字尺寸及 font-weight 稍微加大」）：
+       16 → 18 spacing（@1440 13.6 → 15.3px，實際字級已含 --card-scale）。 */
     gap: calc(var(--spacing) * 6);
-    font-size: calc(var(--spacing) * 16);
+    font-size: calc(var(--spacing) * 18);
   }
 
   .bc-lineup-page__label-icon {
@@ -536,9 +596,13 @@
      1440 11px／1280 9.2px／1024 6.3px（bbox 左緣本身有 15/351 的透明留白，
      bbox 看似 0 相交其實沒有壓線）。
      文字 `white-space: nowrap` 雙重保險；hover 中的卡片（is-hover-active）
-     與平常（idle，兩卡各 1 行）字級仍是 16，完全沒動。 */
+     與平常（idle，兩卡各 1 行）字級 2026-12-07 起是 18，完全沒動這個狀態的
+     相對關係。
+     2026-12-07（使用者指示「文字尺寸及 font-weight 稍微加大」）：14 → 15
+     spacing（@1440 11.9 → 12.75px）。標籤變大後此狀態仍有 ≥60px 行內餘裕
+     （1440 可用 220px／文字 167px），1 行與 60% 預留皆維持不變。 */
   .bc-lineup__link.is-hover-inactive .bc-lineup-page__label {
-    font-size: calc(var(--spacing) * 14);
+    font-size: calc(var(--spacing) * 15);
     padding-right: calc(var(--label-reserve, 0px) * 0.6);
   }
 

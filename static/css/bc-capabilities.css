@@ -27,6 +27,15 @@
     position: relative;
     padding: 96px 0; /* 區塊間距（對應原站 section 之間） */
 }
+/* 2026-12-06（使用者指示「bc-who-section 內 bc-capabilities OK 了，隱藏下方相同的」）：
+   index.html 的 [2c] 整頁版區塊加 `hidden`（markup 保留，日後移除屬性即可恢復）。
+   ⚠ `.bc-capabilities` 自帶 display:flex（0,1,0）會壓過 UA 的 `[hidden]`（0,1,0 但作者樣式
+   優先序較高）⇒ 必須寫這條作者 CSS 才真的不渲染（同 `.bc-stage-socials` 的地雷）。
+   隱藏後 bc-capabilities.js 仍會初始化它（querySelectorAll 掃全部實例），但 rect 全為 0
+   ⇒ 進度恆為 1、只寫入不可見節點的 style，不會報錯。 */
+.bc-capabilities[hidden] {
+    display: none;
+}
 .bc-capabilities .capabilities-gallery {
     position: relative;
     display: flex; /* 原站 class 含 flx（display:flex）；缺此導致兩圖垂直分離 */
@@ -138,3 +147,68 @@
         width: calc(81px * var(--cap-scale));
     }
 }
+
+/* ============================================================
+   2026-12-06（使用者指示「bc-gtmv__media 先將其隱藏，在相同位置使用
+   .capabilities bc-capabilities 替換它，並縮小調整至現有 bc-gtmv__media 的尺寸」）
+   ----------------------------------------------------------------------------
+   .bc-capabilities--media ＝ 同一組 gallery 的**迷你版**，塞進首頁 who section 的
+   .bc-gtmv__media（2026-12-06 第二批 ×1.2 後：≥640 寬 36.4167vw、手機寬 88.96vw）。
+
+   [尺寸怎麼對上] 原 .bc-gtmv__media 的高度由第 3 條切片 aspect-ratio 293:380 決定，
+   三條寬度 49:97:293（合計 439）⇒ 高度 ＝ 寬度 × 380/439。迷你版直接鎖
+   aspect-ratio: 439 / 380 ⇒ 兩張團隊照放進去後，區塊總高與舊版一致（不改下方內文位置）。
+   [等比] --cap-scale 固定 1（原站 834／1280／1920 的 1.3／1.4／1.6 是給「整頁區塊」用的，
+   迷你版不需要再放大）。照片（.cgi）、36 幀角色（.capabilities-anim-char）本來就是
+   % 定位 ⇒ 自動跟著縮；唯一例外是閃電 SVG 的寬度（見本段最後，改吃 vw）。
+   [裁切] 團隊照 606×1140（0.532）在迷你版是 object-fit: cover，上下各裁掉一點點。
+   ============================================================ */
+.bc-capabilities.bc-capabilities--media {
+    --cap-scale: 1;
+    display: flex;
+    padding: 0; /* 原 96px／60px×scale 是整頁區塊之間的間距 */
+    width: 100%;
+}
+.bc-capabilities.bc-capabilities--media .capabilities-gallery {
+    width: 100%;
+    max-width: none; /* 蓋掉 ≥834 的 min(606px × scale, 100% - 48px) */
+    padding: 0;
+    gap: 5%; /* 原站 34px×1.3 / 848 ≈ 5.2% */
+    aspect-ratio: 439 / 380;
+    min-height: 0; /* 不讓內容（照片）把 aspect-ratio 撐高 */
+    overflow: hidden;
+}
+/* 照片改成絕對定位填滿 .cgi：
+   ① .cgi 的高度才不會被 img 的 606×1140 內在比例拉高（實測會多 12px）
+   ② object-fit: cover 從中心裁切，兩張照片維持等高、上緣對齊 */
+.bc-capabilities.bc-capabilities--media .cgi {
+    position: relative;
+    display: block;
+    min-width: 0; /* img 帶 width="606" 屬性 ⇒ 不設 0 會被內容寬度撐開 */
+    overflow: hidden;
+}
+.bc-capabilities.bc-capabilities--media .cgi img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* 閃電 SVG 的寬度是「父層 .capabilities-anim-char 的百分比」,
+   不是 gallery 的百分比（anim-char 只佔 gallery 26%）⇒ 不能用 %；
+   改成直接吃 viewport：gallery 寬 ＝ .bc-gtmv__media 寬
+   （≥640 36.4167vw ／ <640 88.96vw）× 7.2%（原位 61 / 848）。
+   ⚠ .bc-gtmv__media 的寬度一改（bc-gt-mv.css），這兩個值要同步乘同一個倍率。 */
+.bc-capabilities.bc-capabilities--media .surprise-anim-svg {
+    top: 1%;
+    right: 1%;
+    width: 2.622vw; /* 36.4167vw × 7.2% */
+    height: auto;
+}
+@media all and (max-width: 639px) {
+    .bc-capabilities.bc-capabilities--media .surprise-anim-svg {
+        width: 6.405vw; /* 88.96vw × 7.2% */
+    }
+}
+

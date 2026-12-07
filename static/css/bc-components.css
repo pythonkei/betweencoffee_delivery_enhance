@@ -2140,7 +2140,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.25s ease, transform 0.25s ease;
+  transition: color 0.25s ease;
   position: relative;
   color: #fff;
   font-size: var(--bc-fc-size, 37px);  /* 圖示＝按鈕字級（2026-09-21 使用者三度縮小：52 → 48 → 44 → 37px＝再 −15%） */
@@ -2224,12 +2224,12 @@ body {
 .bc-floating-cart-btn:hover {
   color: var(--bc-gold);   /* 僅顏色變化（無底色、無陰影） */
   background: none;
-  transform: translateY(-1px);
 }
 
-.bc-floating-cart-btn:active {
-  transform: translateY(0);
-}
+/* 2026-12-06（使用者指示「bc-floating-cart-btn 移除滑鼠懸停時的向上動畫」）：
+   hover 不再 translateY(-1px)，連帶移除 :active 的 translateY(0)（沒有位移就不需回正）；
+   上面 .bc-floating-cart-btn 的 transition 也同步拿掉 transform，只留顏色過渡。
+   ⇒ 浮動購物車 hover 現在只有「白 → 品牌金」。 */
 
 .bc-floating-cart-badge {
   position: absolute;

@@ -65,7 +65,11 @@
        #main-top-sections-wrapper gap:96px（section 之間距離）→ 折衷為上下 96px */
     padding: 96px 80px;
     max-width: 1920px;
-    margin: 0 auto;
+    /* 2026-12-06（使用者指示「bc-lineup 和 bc-who-section 之間增加間距」）：
+       原本 margin:0 auto ⇒ 與上一塊（推薦雙卡 .bc-lineup）的距離只靠它的下緣留白
+       （pc 80px）＋本區 padding-top 96px。改為在上緣再加一段 fluid 間距
+       （@1440 +130px、@1920 +144px、@390 +56px），下緣與左右置中不變。 */
+    margin: clamp(56px, 9vw, 144px) auto 0;
     /* kicker 標籤展開寬度（原站預設 100px；等比調整後避免截字；實測文字寬 109px）
        2026-11-14：文案改 `About` 後文字寬大幅縮短（18px ≈50px／26px ≈72px），
        133px 僅作上限（`max-width`），不會截字；保留原值以維持展開動畫時長感。 */
@@ -121,7 +125,11 @@
        只有**文字**縮小：三張小圖仍是 px 值（--who-visual01-w 66／103／165、
        --who-visual03-w 62／88／145），尺寸不變（使用者明示「照片不要修改」）。
        ⇒ 小圖相對字級變得稍大一點點，是本指示的預期結果。 */
-    font-size: clamp(20px, 5.45vw, 25px);
+    /* 2026-12-06（使用者再次指示「who-content-text 整個文字縮小一點，照片不要修改尺寸」）：
+       同 11-16 的倍率再用一次 ×0.93 ⇒ 25 → 23px、下限 20 → 19px、vw 5.45 → 5.07；
+       ≥834 36 → 33px（字距 2.9 → 2.7）、≥1920 53 → 49px（字距 4.3 → 4.0）。
+       三張小圖與 gif 的 px 尺寸一律不動。 */
+    font-size: clamp(19px, 5.07vw, 23px);
     font-weight: 500;
     line-height: 180%;
     /* 2026-11-14：2.2px → 0.0815em（＝ 27px 時的 2.2px）。字級被 clamp 縮小後
@@ -422,9 +430,10 @@
     }
     .bc-who-section .who-content-text {
         /* 2026-11-16：39 → 36px（字距 3.1 → 2.9px，維持原比例；max-width／
-           min-height 不動 ⇒ 區塊寬度與捲動節奏不變，只是字變小一行多放幾個字） */
-        font-size: 36px;
-        letter-spacing: 2.9px;
+           min-height 不動 ⇒ 區塊寬度與捲動節奏不變，只是字變小一行多放幾個字）
+           2026-12-06：36 → 33px（字距 2.9 → 2.7px，同上：只縮字級，不動區塊寬度） */
+        font-size: 33px;
+        letter-spacing: 2.7px;
         max-width: 736px;
         min-height: 486px;
     }
@@ -464,9 +473,9 @@
         font-size: 26px;
     }
     .bc-who-section .who-content-text {
-        /* 2026-11-16：57 → 53px（字距 4.6 → 4.3px） */
-        font-size: 53px;
-        letter-spacing: 4.3px;
+        /* 2026-11-16：57 → 53px（字距 4.6 → 4.3px）；2026-12-06：53 → 49px（4.3 → 4.0px） */
+        font-size: 49px;
+        letter-spacing: 4.0px;
         max-width: 986px;
     }
     .bc-who-section .wwa-anim-visual {
