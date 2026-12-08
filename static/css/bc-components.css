@@ -3071,6 +3071,25 @@ body {
 .bc-total-gold {
   color: #c49b63;
 }
+
+/* ---- 價格數字字型（全站統一，2026-12-08） ----
+   產品頁價格 `.price`（/coffee/<id>/、/bean/<id>/）與全站內文都是 Noto Sans TC；
+   但價格若掛在 `.h5`／`h5`／`h3` 這些標題節點上，會被 style-bootstrap.css 的
+   `font-family: "Josefin Sans", ...` 蓋掉，數字字型與產品頁不一致。
+   `.bc-price` 一律指定與產品頁價格相同的字型；字級／字重／顏色／字距維持各頁原設定。 */
+.bc-price,
+.price,
+.bc-cart-item-price,
+.bc-cart-total-amount,
+.bc-checkout-item-total,
+.bc-order-collapse__total,
+.bc-summary-value,
+.bc-summary-discount,
+.bc-summary-total-value,
+.order-total-price,
+.pending-order-warning-item-price {
+  font-family: "Noto Sans TC", Arial, sans-serif;
+}
 .bc-payment-btn {
   min-width: 200px;
   text-align: center;

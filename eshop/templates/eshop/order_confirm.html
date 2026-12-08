@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 <div class="text bc-order-item-text">
                     <h3 class="heading">{{ item.name }}</h3>
-                    <p class="h5">${{ item.total_price |floatformat:"-2" }}</p>
+                    <p class="h5 bc-price">${{ item.total_price |floatformat:"-2" }}</p>
                     {% if item.type == 'coffee' %}
                     <div class="meta pb-2 d-flex bc-order-item-meta-sm">
                         {% if item.extra_options %}
@@ -513,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </div>
                                 <div class="text bc-order-item-text">
                                     <h3 class="heading">{{ item.name }}</h3>
-                                    <p class="h5">${{ item.total_price |floatformat:"-2" }}</p>
+                                    <p class="h5 bc-price">${{ item.total_price |floatformat:"-2" }}</p>
 
                                     {% if item.type == 'coffee' %}
                                     <div class="meta pb-2 d-flex bc-order-item-meta-sm">
@@ -606,7 +606,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="dividerline mb-4"></div>
                         <div class="total-price d-flex justify-content-between">
                             <p class="h5">小計: </p>
-                            <p class="h5" id="bc-subtotal-amount">${{ total_price|floatformat:"-2" }}</p>
+                            <p class="h5 bc-price" id="bc-subtotal-amount">${{ total_price|floatformat:"-2" }}</p>
                         </div>
                         <div class="text-right px-1" id="bc-discount-row" style="{% if not user.is_authenticated or not best_reward %}display:none;{% endif %}">
                             <span class="bc-total-discount" id="bc-discount-text">
@@ -617,7 +617,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="total-price mb-2 mt-2 d-flex justify-content-between">
                             <span class="h5 bc-total-gold">總計: </span>
-                            <span class="h5 bc-total-gold" id="bc-total-amount">
+                            <span class="h5 bc-total-gold bc-price" id="bc-total-amount">
                                 {% if user.is_authenticated and best_reward %}
                                 ${{ discounted_total|floatformat:"-2" }}
                                 {% else %}

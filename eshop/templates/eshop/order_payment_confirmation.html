@@ -430,7 +430,7 @@ websocket-core.js v3.0.1 起改為 opt-in：只有在此注入 autoConnect: true
                                 <strong>支付狀態:</strong> 
                                 <span class="badge badge-{{ summary.payment_status_badge }}">{{ summary.payment_status }}</span>
                             </p>
-                            <p class="h5 mb-0">{{ summary.total_price }}</p>
+                            <p class="h5 mb-0 bc-price">{{ summary.total_price }}</p>
                         </div>
                     </div>
                 </div>
@@ -473,7 +473,7 @@ websocket-core.js v3.0.1 起改為 opt-in：只有在此注入 autoConnect: true
                             </div>
                             <div class="flex-grow-1 align-self-baseline">
                                 <div class="text-right">
-                                    <span class="h5 text-white">{{ item.total_price_formatted|default:item.price_formatted|cut:"HK$" }}</span>
+                                    <span class="h5 text-white bc-price">{{ item.total_price_formatted|default:item.price_formatted|cut:"HK$" }}</span>
                                     <div class="text-muted">{{ item.price_formatted|cut:"HK$" }} / 單價</div>
                                 </div>
                             </div>

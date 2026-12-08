@@ -329,7 +329,7 @@ class ReadyOrdersRendererV2 extends BaseOrderRendererV2 {
                     </p>
                 </div>
                 <div class="text-right">
-                    <span class="h5 pr-2">$${totalPrice}</span>
+                    <span class="h5 pr-2 bc-price">$${totalPrice}</span>
                 </div>
             </div>
 
