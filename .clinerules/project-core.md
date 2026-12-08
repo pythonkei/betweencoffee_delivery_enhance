@@ -21,8 +21,10 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 2026-12-07 重啟（commit 觸發）→ push 即部署；重啟前已 push 的需手動按一次。
-- **版本狀態**：live＝`68754aeb`（12-08 08:49、待部署 0）：價格字型全站統一 Noto Sans TC（`.bc-price`／
-  `bc-components.css?v=20261208a`）＋bc-lineup 手機／平板插畫 -10%＋自動播放（`20261207e`）＋who capabilities。
+- **版本狀態**：live＝`0f42d2e3`（12-08 14:53、待部署 0）：首頁新增 `.bc-deco-who` 置中區塊
+  （上層 about 同款雙杯 Rive＋下層 who 文字動畫；`bc-deco-who.css?v=20261208a`／`bc-who.js?v=20261208a`
+  多實例化／`partials/bc_deco_duo.html`＋`bc_who_content.html` 抽為共用 partial）；前次＝價格字型
+  全站統一 Noto Sans TC（`bc-components.css?v=20261208a`）＋bc-lineup 手機／平板插畫 -10%＋自動播放。
 
 ## 2. 核心業務
 
@@ -48,6 +50,7 @@
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈＋社群；grid-area 版面） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end 硬切；`.bc-reviews-section` 下方） |
+| `bc-deco-who.css`、`partials/bc_deco_duo.html`＋`bc_who_content.html` | 首頁 `#bc-deco-who`：上層雙杯 Rive（about 同款）＋下層 who 文字動畫，兩層皆頁面置中；`bc-who.js` 多實例、`bc_who_content.html` 吃 `wwa_sfx` 加 SVG id 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail`＝字級 1.4×＋頂距） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
