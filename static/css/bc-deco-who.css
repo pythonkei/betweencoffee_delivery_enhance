@@ -1,0 +1,152 @@
+/* ============================================================
+   bc-deco-who.css — 首頁「雙杯液體動畫 ＋ who 文字」置中區塊
+   （2026-12-08 使用者指示：index.html 新增一個 section，
+     上層＝about.html 的 .bc-deco-duo__half 動畫效果，
+     下層＝who-content flx 的文字與動畫效果，兩層都置於頁面正中央）
+
+   markup：partials/bc_deco_duo.html（雙杯，與 about 品牌舞台共用）
+           ＋ partials/bc_who_content.html（文字＋3 支手繪 SVG，wwa_sfx='-b'）
+   動畫：static/js/bc-deco-rive.js（Rive，「Timeline hover」每 3 秒重播）
+         ＋ static/js/bc-who.js（多實例 scroll scrub）
+   ------------------------------------------------------------
+   ◎ 為什麼要另寫一份 .bc-deco-* 規則，而不是共用 bc-brand-stage.css：
+     那批規則全部 scoped 到 #bc-brand-stage（about 頁品牌舞台容器），
+     而且尺寸／間距用的是 Webflow 變數（--_units---u-16 等），那些變數也只定義在
+     #bc-brand-stage 上。本區塊不在品牌舞台內 ⇒ 直接沿用會拿不到變數（column-gap 失效）。
+     因此這裡複刻同一組幾何（數值一字不差），只把容器換成 .bc-deco-who、
+     把兩個 Webflow 變數換成 16px 字面值。
+   ◎ --bc-deco-xform 的位移百分比是「元素自身尺寸」的百分比（由 1280px 視窗實測換算），
+     canvas／fallback 必須保持正方形（見 partial 內註解），否則 fit:Contain 會留白、位移會偏。
+   ============================================================ */
+
+/* ---------- 區塊本身：內容水平置中 ---------- */
+.bc-deco-who {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* 上下層間距（與 bc-who-section 的 96px 內距分開算，避免手機過窄時兩塊黏在一起） */
+    row-gap: clamp(40px, 6vw, 96px);
+}
+
+/* 兩層各自撐滿再用 flex 置中 ⇒ 內容（雙杯 grid／文字塊）落在頁面正中央 */
+.bc-deco-who__deco,
+.bc-deco-who__text {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* ---------- 上層：雙杯（.bc-deco-duo 幾何同 about 頁） ---------- */
+/* 寬度上限 880px ⇒ 每格 ≈432px，液體（盒高 84%）不會被放大到失真；
+   ≥992px 時整組在頁面中央、不再撐滿全寬。 */
+.bc-deco-who .bc-deco-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px; /* about 頁為 var(--_units---u-16)＝16px */
+    width: min(880px, 100%);
+}
+
+.bc-deco-who .bc-deco-duo__half {
+    position: relative;
+    height: clamp(180px, 30vw, 480px);
+    overflow: hidden;
+}
+
+@media (max-width: 767px) {
+    .bc-deco-who .bc-deco-duo__half {
+        height: clamp(140px, 46vw, 260px);
+    }
+}
+
+/* ---------- 下層：who 文字 ---------- */
+/* .who-content 在 bc-who.css 是 justify-content:flex-end（貼右緣，配合品牌舞台版面）；
+   本區塊要「置中」⇒ 覆寫成 center（本檔在 bc-who.css 之後載入）。
+   .who-content-text 的 max-width 460px／min-height 444px 等其餘樣式全部沿用。 */
+.bc-deco-who .who-content {
+    justify-content: center;
+    width: 100%;
+}
+
+/* ---------- 雙杯：Rive canvas／fallback（複刻 #bc-brand-stage 那組） ---------- */
+.bc-deco-who [data-bc-deco] {
+    position: relative;
+    display: block;
+    background: none;
+    border: 0;
+    cursor: default;
+}
+
+.bc-deco-who [data-bc-deco][data-deco-variant="cheio"] {
+    --bc-deco-xform: translate(3.733%, -15.937%);
+}
+.bc-deco-who [data-bc-deco][data-deco-variant="pingado"] {
+    --bc-deco-xform: translate(3.733%, -19.601%);
+}
+
+.bc-deco-who [data-bc-deco] canvas.bc-deco__canvas,
+.bc-deco-who [data-bc-deco] img.bc-deco__fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    transform: var(--bc-deco-xform);
+}
+
+/* 濾鏡只套 Rive canvas（fallback PNG 已預先烘焙成平塗，再過濾鏡會露出黑縫）。
+   濾鏡 id 由 partials/bc_deco_duo.html 內的 .bc-deco-keydef 定義（同文件內）。 */
+.bc-deco-who [data-bc-deco] canvas.bc-deco__canvas {
+    filter: url(#bc-deco-liquid-key);
+}
+.bc-deco-who [data-bc-deco][data-deco-variant="pingado"] canvas.bc-deco__canvas {
+    filter: url(#bc-deco-liquid-key-milk);
+}
+
+/* 濾鏡定義用的 SVG 容器：不佔版面、不擋點擊 */
+.bc-deco-who .bc-deco-keydef {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* Rive 就緒前隱藏 canvas、就緒後隱藏 fallback（與 about 頁行為一致） */
+.bc-deco-who [data-bc-deco] .bc-deco__canvas:not([data-riv-ready="1"]) {
+    visibility: hidden;
+}
+.bc-deco-who [data-bc-deco][data-bc-deco-ready="1"] .bc-deco__fallback {
+    display: none;
+}
+.bc-deco-who [data-bc-deco][data-bc-deco-ready="1"] .bc-deco__canvas {
+    animation: bc-deco-who-float 8s ease-in-out infinite;
+}
+/* 用獨立屬性 translate 疊加（不覆蓋 transform 內的 --bc-deco-xform） */
+@keyframes bc-deco-who-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bc-deco-who [data-bc-deco] .bc-deco__canvas {
+        animation: none;
+    }
+}
+
+/* 每格內 canvas／fallback 幾何置中 + 放大倍率由佈局盒承擔（height:84%）。
+   不可寫成 width:100% 撐滿長方形：fit:Contain 會左右留白，--bc-deco-xform 的位移就偏掉。 */
+.bc-deco-who .bc-deco-duo__half canvas.bc-deco__canvas,
+.bc-deco-who .bc-deco-duo__half img.bc-deco__fallback {
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    height: 84%;
+    max-width: none;
+    margin: 0;
+    transform: translate(-50%, -50%) var(--bc-deco-xform);
+}

@@ -1,0 +1,168 @@
+{% load static %}
+{% comment %}
+2026-12-08（使用者指示）：.bc-deco-duo「兩支咖啡液 Rive 動畫」抽成本共用 partial，
+  原本寫死在同一頁的 partials/bc_brand_stage.html（about 頁品牌舞台）。
+  使用處：
+    ① about 頁品牌舞台（partials/bc_brand_stage.html，include 位置同原 markup）
+    ② 首頁新增的 .bc-deco-who 區塊（index.html；置於頁面置中）
+  ⚠ 兩處的 CSS 各自 scoped：about 走 bc-brand-stage.css 的 #bc-brand-stage 規則，
+    首頁走 bc-deco-who.css 的 .bc-deco-who 規則（幾何數值相同，容器不同）。
+  ⚠ 濾鏡 defs（.bc-deco-keydef）跟著本 partial 一起搬：filter:url(#id) 只認同一份文件內的 id，
+    而且兩格 canvas 的 filter 直接引用這兩個 id，拆開就會有容器拿不到濾鏡。
+  內部註解保留原本的量測與決策紀錄（見下方各段）。
+{% endcomment %}
+          <svg class="bc-deco-keydef" width="0" height="0" aria-hidden="true" focusable="false">
+            <!-- cheio（Long）：暗 AND 帶紅 = 咖啡液 → 整塊平塗同一個啡色 -->
+            <filter id="bc-deco-liquid-key" color-interpolation-filters="sRGB">
+              <feColorMatrix in="SourceGraphic" type="matrix" result="c-dark"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.8504 -2.8608 -0.2888 0 1.8" />
+              <feComponentTransfer in="c-dark" result="c-dark-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <feColorMatrix in="SourceGraphic" type="matrix" result="c-chroma"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 -5 0 0" />
+              <feComponentTransfer in="c-chroma" result="c-chroma-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <feComposite in="c-dark-m" in2="c-chroma-m" operator="arithmetic"
+                           k1="1" k2="0" k3="0" k4="0" result="c-raw" />
+              <!-- closing 3px：crema 頂面／杯身接縫的深色描邊只有 1~2px 且不帶紅（判不成咖啡液），
+                   Rive 播放時的抗鋸齒會讓它看起來更寬 → 放大後變成一條黑色橫線。
+                   先 dilate 再 erode 把細縫補平（形狀不變、只補洞；不會像純 dilate 那樣外擴）。 -->
+              <feMorphology in="c-raw" operator="dilate" radius="3" result="c-raw-d" />
+              <feMorphology in="c-raw-d" operator="erode" radius="3" result="c-mask" />
+              <!-- 2026-11-26 第六次（使用者：「邊緣像素化依然存在，縮小可以修復嗎」）：
+                   縮小沒用 —— 鋸齒幅度固定是「1 個裝置像素」，液體縮小後每階佔的比例反而變大。
+                   病灶在遮罩是 0/1 硬切（feFuncA discrete）⇒ 輪廓只能落在整數像素，必成一階一階。
+                   解法：遮罩先 1.5px 模糊再 linear(斜率 3、截距 −1) 轉成軟邊（alpha<0.33 → 0，
+                   等於輕微侵蝕，不會外擴出光暈），並把「取原圖 alpha」那一步的 discrete 改成 identity
+                   ⇒ 邊緣得到 1~2px 的連續漸層。A/B 實測（DPR1、1280）：邊緣階梯殘差 0.118 → 0.070px。
+                   ⚠ 上方 c-dark-m／c-chroma-m 的 discrete 是**刻意保留**的：那是「單一判準」的布林化，
+                     必須乾淨的 0/1 才不會讓後面的 closing（dilate→erode）把灰階雜訊一起放大；
+                     軟化只做在「遮罩已成形（closing 之後）」，不要回頭改那兩處。 -->
+              <feGaussianBlur in="c-mask" stdDeviation="1.1" result="c-mask-b" />
+              <feComponentTransfer in="c-mask-b" result="c-mask-s">
+                <feFuncA type="linear" slope="3.6" intercept="-1" />
+              </feComponentTransfer>
+              <feComposite in="SourceGraphic" in2="c-mask-s" operator="in" result="c-src" />
+              <feComponentTransfer in="c-src" result="c-src-c">
+                <feFuncA type="linear" slope="1" intercept="0" />
+              </feComponentTransfer>
+              <!-- 平塗：alpha 照舊、RGB 一律壓成咖啡液的 rgb(62,34,25)
+                   ⇒ crema 的亮頂面與杯底亮線都變成同一個啡色，內部不再有「淺啡／啡」接縫 -->
+              <feColorMatrix in="c-src-c" type="matrix" result="c-flat"
+                             values="0 0 0 0 0.2431  0 0 0 0 0.1333  0 0 0 0 0.0980  0 0 0 1 0" />
+              <!-- 2026-11-26（使用者指示：「奶泡邊緣出現像素」）：末端高斯模糊＝只在
+                   「已平塗的成品」上做最後一道柔化（stdDeviation 是 CSS px，尺寸放大縮小都是同一級柔度）。
+                   ⚠ 第七次（使用者：換了銳利的 fallback PNG 後「動畫播放時邊緣模糊」）：
+                     末端 1 → 0.4、遮罩端 1.5/slope3 → 1.1/slope3.6。
+                     理由：末端 1px 的模糊純粹是把邊緣「發霧」，不參與遮罩成形，是動畫比 PNG 糊的主因。
+                     A/B 實測（DPR1、1280、cheio 左緣 10–90% ramp）：3px → **1px**，8× 放大仍連續無階梯、
+                     8-bit 中間值只剩 1 級；液體 bbox 124 → 122px 寬（−2px，肉眼不可辨）。
+                     若要再加強柔度，先動遮罩端 stdDeviation / slope，不要只加大這裡。 -->
+              <feGaussianBlur in="c-flat" stdDeviation="0.4" />
+            </filter>
+            <!-- pingado：咖啡液（暗 AND 帶紅）＋ 奶泡（亮 AND 中性）→ 咖啡平塗啡色、奶泡平塗白色 -->
+            <filter id="bc-deco-liquid-key-milk" color-interpolation-filters="sRGB">
+              <feColorMatrix in="SourceGraphic" type="matrix" result="m-dark"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.8504 -2.8608 -0.2888 0 1.8" />
+              <feComponentTransfer in="m-dark" result="m-dark-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <feColorMatrix in="SourceGraphic" type="matrix" result="m-chroma"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 -5 0 0" />
+              <feComponentTransfer in="m-chroma" result="m-chroma-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <feComposite in="m-dark-m" in2="m-chroma-m" operator="arithmetic"
+                           k1="1" k2="0" k3="0" k4="0" result="m-coffee-raw" />
+              <feColorMatrix in="SourceGraphic" type="matrix" result="m-bright"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2126 0.7152 0.0722 0 0" />
+              <feComponentTransfer in="m-bright" result="m-bright-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <!-- 奶泡「中性」判定：2026-11-26 修正。舊版 -5R+5B+0.5 等於要求 B ≥ R
+                   （純白剛好 0.5，抗鋸齒像素 R>B 一點點就被判成「非奶泡」→ 邊緣出現鋸齒像素、
+                   奶泡下緣的淺灰圈整圈被判掉 → 放大後成一條黑帶）。
+                   改成 -5R+5B+0.8 ⇒ R−B ≤ 15/255 都算中性（白、淺灰都收），米色杯身 R−B≈48 仍排除。 -->
+              <feColorMatrix in="SourceGraphic" type="matrix" result="m-neutral"
+                             values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 5 0 0.8" />
+              <feComponentTransfer in="m-neutral" result="m-neutral-m">
+                <feFuncA type="discrete" tableValues="0 1" />
+              </feComponentTransfer>
+              <feComposite in="m-bright-m" in2="m-neutral-m" operator="arithmetic"
+                           k1="1" k2="0" k3="0" k4="0" result="m-milk" />
+              <!-- 奶泡 dilate：蓋住奶泡內外兩條深色描邊（亮暗皆不符 → 原本會留黑縫）。
+                   ⚠ 第七次（2026-11-26）radius 3 → 1.5：方形 dilate 的半徑愈大，對角線的階梯幾何
+                     愈長（r3 的斜向落差 ≈4.2px），是奶泡邊緣唯一必須用「大模糊(4)」硬蓋的原因。
+                     把外擴量降到 1.5px（closing 3px 仍足以跨過描邊）後，模糊就能同步降到 3，
+                     邊緣過渡 4px → 1px，斜向也不再看到階梯。 -->
+              <feMorphology in="m-milk" operator="dilate" radius="1.5" result="m-milk-d" />
+              <!-- 軟邊遮罩（同 Long 的做法，2026-11-26 第六次）：模糊 + linear 轉成軟邊
+                   ⇒ 奶泡輪廓不再是 0/1 硬切，放大或縮小都不會出現一階一階的像素階梯。
+                   第七次：blur 4 → 3、slope 3 → 5（slope 愈陡、邊緣愈窄；0.5 alpha 仍落在
+                   dilate 後的邊界 ⇒ 補縫量只隨 radius 變、不隨 blur 變）。
+                   A/B 實測（DPR1、1280、奶泡上緣 10–90% ramp）：4px → **1px**；
+                   奶泡／咖啡交界最低亮度仍是 41（＝咖啡色，無黑縫）。
+                   ⚠ 別再靠加大 blur 解階梯：階梯來自方形結構元素，正解是縮 radius。 -->
+              <feGaussianBlur in="m-milk-d" stdDeviation="3" result="m-milk-db" />
+              <feComponentTransfer in="m-milk-db" result="m-milk-d-s">
+                <feFuncA type="linear" slope="5" intercept="-1" />
+              </feComponentTransfer>
+              <!-- 2026-11-26：咖啡遮罩改為「(咖啡 ∪ 奶泡) 的 closing 3px」。
+                   原本只對咖啡做 closing，奶泡與咖啡之間那條描邊仍留透明縫，Rive 播到液面浮動時
+                   就變成一條黑帶。取聯集後 closing 可以跨過那條縫（縫兩側都是液體），
+                   之後奶泡白色再疊在啡色之上，交界就不會有黑線。 -->
+              <feComposite in="m-milk" in2="m-coffee-raw" operator="arithmetic"
+                           k1="0" k2="1" k3="1" k4="0" result="m-union" />
+              <feMorphology in="m-union" operator="dilate" radius="3" result="m-union-d" />
+              <feMorphology in="m-union-d" operator="erode" radius="3" result="m-coffee" />
+              <feGaussianBlur in="m-coffee" stdDeviation="1.1" result="m-coffee-b" />
+              <feComponentTransfer in="m-coffee-b" result="m-coffee-s">
+                <feFuncA type="linear" slope="3.6" intercept="-1" />
+              </feComponentTransfer>
+              <!-- 咖啡、奶泡各自取原圖 alpha 後平塗成單一顏色；奶泡疊在上層。
+                   alpha 不再 discrete 硬切（2026-11-26 第六次）→ 保留遮罩端的軟邊漸層。 -->
+              <feComposite in="SourceGraphic" in2="m-coffee-s" operator="in" result="m-c-src" />
+              <feComponentTransfer in="m-c-src" result="m-c-src-c">
+                <feFuncA type="linear" slope="1" intercept="0" />
+              </feComponentTransfer>
+              <feColorMatrix in="m-c-src-c" type="matrix" result="m-body"
+                             values="0 0 0 0 0.2431  0 0 0 0 0.1333  0 0 0 0 0.0980  0 0 0 1 0" />
+              <feComposite in="SourceGraphic" in2="m-milk-d-s" operator="in" result="m-m-src" />
+              <feComponentTransfer in="m-m-src" result="m-m-src-c">
+                <feFuncA type="linear" slope="1" intercept="0" />
+              </feComponentTransfer>
+              <feColorMatrix in="m-m-src-c" type="matrix" result="m-foam"
+                             values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" />
+              <feMerge result="m-flat">
+                <feMergeNode in="m-body" />
+                <feMergeNode in="m-foam" />
+              </feMerge>
+              <!-- 同 Long：末端高斯模糊只做最後一道柔化（抗鋸齒已移到遮罩端）。
+                   第七次：1 → 0.4，與 Long 一致（先前 1 是「奶泡要更柔」的補償，radius 降到 1.5 後不再需要）。 -->
+              <feGaussianBlur in="m-flat" stdDeviation="0.4" />
+            </filter>
+          </svg>
+    <div class="bc-deco-duo" aria-hidden="true">
+      <div class="bc-deco-duo__half" data-bc-deco data-deco-variant="cheio"
+           data-rive-runtime="{% static 'library/rive-canvas-2.35.2/rive.js' %}"
+           data-rive-wasm="{% static 'library/rive-canvas-2.35.2/rive.wasm' %}">
+        <canvas class="bc-deco__canvas" width="512" height="512"
+                data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
+                data-artboard="cheio"
+                data-animations="Timeline hover"></canvas>
+        <img class="bc-deco__fallback" src="{% static 'images/_deco_cheio_static.png' %}?v=20261126g"
+             width="1024" height="1024" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="bc-deco-duo__half" data-bc-deco data-deco-variant="pingado"
+           data-rive-runtime="{% static 'library/rive-canvas-2.35.2/rive.js' %}"
+           data-rive-wasm="{% static 'library/rive-canvas-2.35.2/rive.wasm' %}">
+        <canvas class="bc-deco__canvas" width="512" height="512"
+                data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
+                data-artboard="pingado"
+                data-animations="Timeline hover"></canvas>
+        <img class="bc-deco__fallback" src="{% static 'images/_deco_pingado_static.png' %}?v=20261126g"
+             width="1024" height="1024" alt="" loading="lazy" decoding="async" />
+      </div>
+    </div>

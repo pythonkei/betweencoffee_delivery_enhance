@@ -19,12 +19,14 @@
       整段揭示都發生在文字可見期間（開始時間自然往後延）。
    2) 新增每秒推進上限 MAX_STEP_PER_SEC：快速滾動時不再瞬間
       亮完，全程至少約 2.2s（仍可回捲反向 scrub）。
+   2026-12-08（使用者指示：首頁新增 .bc-deco-who 置中區塊，下層同樣是整段 who 文字）
+   ⇒ 由單實例改為多實例：document.querySelectorAll('.bc-who-section') 逐段 init，
+     每段各自持有 scrub 進度／時間軸／IntersectionObserver（見檔尾 initWhoScrub）。
    ============================================================ */
 (function () {
     "use strict";
 
-    function initWhoScrub() {
-        var section = document.querySelector(".bc-who-section");
+    function initWhoSection(section) {
         if (!section) {
             return;
         }
@@ -265,6 +267,16 @@
             { threshold: 0.15 }
         );
         io.observe(section);
+    }
+
+    /* 2026-12-08（使用者指示）：頁面同時有兩段同構內容（#who 與 .bc-deco-who 置中區塊）
+       ⇒ 由單實例改為多實例：每段各自初始化（各自的 scrub 進度／時間軸／IO，
+       互不干擾；bc-who.js 內部查詢本來就全部以 section 為範圍）。 */
+    function initWhoScrub() {
+        var sections = document.querySelectorAll(".bc-who-section");
+        for (var i = 0; i < sections.length; i++) {
+            initWhoSection(sections[i]);
+        }
     }
 
     if (document.readyState === "loading") {
