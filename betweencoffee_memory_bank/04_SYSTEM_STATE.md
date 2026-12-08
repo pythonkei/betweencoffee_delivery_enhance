@@ -18,8 +18,8 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`f4133a19`（12-08 07:00 commit 觸發、07:03 完成／`dep-dcbqm1m7bikc738jsle0`），內容＝`.bc-lineup` 右下角插畫（takeaway_cup／search_img03）在 <64rem 各縮小 10%（`--bg-cup-h` ×0.9）＋卡片影片手機／平板／觸控機自動播放（桌機 hover 才播）＋推薦雙卡 616×459。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：`bc-lineup.css?v=20261207e`、插畫高 390／768／1023＝170／336／447（BEANS 176／347／462）、1440 維持 286／295、console 0 error、橫向溢出 0 |
-| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`f4133a19`（2026-12-08）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
+| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`68754aeb`（12-08 08:47 commit 觸發、08:49 完成／`dep-dcbs87tg1s2s73eagrv0`），內容＝價格數字字型全站統一 `Noto Sans TC`（`bc-components.css` 新增 `.bc-price` ＋價格節點白名單，修掉 `.h5`／`h5`／`h3` 被 `Josefin Sans` 蓋掉；字級／字重／顏色不動）。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：`bc-components.css?v=20261208a`、注入 `.h5.bc-price`＝Noto Sans TC／純 `.h5`＝Josefin Sans（未誤傷標題）、`/coffee/1/` `.price` 26px/400 不變、console 0 error |
+| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`68754aeb`（2026-12-08）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀
 
