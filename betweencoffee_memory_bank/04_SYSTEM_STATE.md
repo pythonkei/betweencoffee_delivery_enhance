@@ -18,8 +18,8 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`05a46db6`（12-07 15:01 commit 觸發、15:04 完成／`dep-dcbcknbtqb8s73947rrg`），內容＝`.bc-lineup` 卡片影片在手機／平板／觸控機自動播放（桌機維持 hover 才播）＋who capabilities 迷你版＋推薦雙卡 616×459。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：bc-lineup css／js 版號 `20261207d`、390／768／1366 觸控機自動播放、1440 hover 才播、console 0 error、橫向溢出 0 |
-| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`05a46db6`（2026-12-07）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
+| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`f4133a19`（12-08 07:00 commit 觸發、07:03 完成／`dep-dcbqm1m7bikc738jsle0`），內容＝`.bc-lineup` 右下角插畫（takeaway_cup／search_img03）在 <64rem 各縮小 10%（`--bg-cup-h` ×0.9）＋卡片影片手機／平板／觸控機自動播放（桌機 hover 才播）＋推薦雙卡 616×459。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：`bc-lineup.css?v=20261207e`、插畫高 390／768／1023＝170／336／447（BEANS 176／347／462）、1440 維持 286／295、console 0 error、橫向溢出 0 |
+| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`f4133a19`（2026-12-08）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀
 
