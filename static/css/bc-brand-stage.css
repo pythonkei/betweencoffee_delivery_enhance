@@ -540,21 +540,16 @@
 .bc-brand-stage-hero #bc-brand-stage .grid.is-stage {
   border-top: 0 none;
 }
-/* 2026-10-24（使用者指示）：首頁品牌舞台的社群列（#bc-stage-socials）隱藏。
-   [作法] 只加樣式、不動 markup（partials/bc_brand_stage_hero.html 原樣保留）
-          ⇒ 日後要恢復，刪掉這條規則即可（與檔尾 .bc-stage-m-inner 的處理同一慣例）。
-   [為何不用 hidden 屬性] bc-brand-stage.css:207 有
-          `#bc-brand-stage .bc-stage-socials{display:flex}`（特異度 1,1,0），
-          會蓋過 UA 的 `[hidden]{display:none}`（0,1,0）⇒ 對這塊加 hidden 不會生效，
-          只能用同（更）高特異度的作者樣式覆寫。
+/* 2026-12-09（使用者指示）：「移除 bc-stage-socials」—— 社群列已從兩個 partial 的 markup
+   整段刪除（partials/bc_brand_stage_hero.html 首頁 hero、partials/bc_brand_stage.html about 頁），
+   因此 2026-10-24 那條 `.bc-brand-stage-hero #bc-stage-socials{display:none}` 已無作用、一併移除。
    [連帶效果] 它原本佔 .grid.is-stage 的 grid-area:6/3/7/7（≥992px）／grid-column:1/7（≤991px）；
-          display:none 後第 6 列不再產生（連同 .bc-stage-socials 的 padding-top u-104 一起消失），
-          其餘格子因全部是明確 grid-area，座標不動 ⇒ 舞台高度變矮、下方內容等量上移。
-   [範圍] 只作用首頁 hero；about 頁的真頁尾（partials/bc_brand_stage.html）仍保留社群列，
-          若日後要一併隱藏，把選擇器改成 `#bc-stage-socials` 即可。 */
-.bc-brand-stage-hero #bc-stage-socials {
-  display: none;
-}
+   節點不存在後第 6 列不再產生（連同 .bc-stage-socials 的 padding-top u-104 一起消失），
+   其餘格子因全部是明確 grid-area，座標不動 ⇒ 舞台高度變矮、下方內容等量上移。
+   [保留] 下方 .bc-stage-socials / .social-item / .social-list 等樣式規則仍在（都 scoped 於
+   #bc-brand-stage，無節點時完全不生效）。日後若要放回社群列，把 partial 的 markup 補回即可，
+   不必再寫任何 display 覆寫（含 hidden 屬性地雷：`#bc-brand-stage .bc-stage-socials{display:flex}`
+   特異度 1,1,0 會蓋掉 UA 的 [hidden]{display:none}）。 */
 /* 2026-10-20 稍後（使用者指示）：「上方留白還是太多，再減少一些」
    （已同意「時鐘列可以高於視口中心」＝不要求畫面正中）。
    [作法] 把「時鐘列中心要落在視高的百分之幾」抽成一個可調參數，桌面與平板共用：
@@ -618,8 +613,8 @@
            的 120／72，不受影響。 */
 @media screen and (min-width: 992px) {
   .bc-brand-stage-hero #bc-brand-stage .grid.is-stage {
-    padding-top: max(24px, calc(var(--bc-hero-center-n) * 1vh - var(--_units---u-16) - 2 * var(--_special-units---grid-gap) - (200vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2)));
-    padding-top: max(24px, calc(var(--bc-hero-center-n) * 1svh - var(--_units---u-16) - 2 * var(--_special-units---grid-gap) - (200vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2)));
+    padding-top: max(24px, calc(var(--bc-hero-center-n) * 1vh - var(--_units---u-16) - 2 * var(--_special-units---grid-gap) - (220vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2)));
+    padding-top: max(24px, calc(var(--bc-hero-center-n) * 1svh - var(--_units---u-16) - 2 * var(--_special-units---grid-gap) - (220vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2)));
   }
 }
 
@@ -658,8 +653,8 @@
      的 u-72，不受影響。 */
 @media screen and (min-width: 768px) and (max-width: 991px) {
   .bc-brand-stage-hero #bc-brand-stage .grid.is-stage {
-    padding-top: min(var(--_units---u-72), max(24px, calc(var(--bc-hero-center-n) * 1vh - 2 * var(--_special-units---grid-gap) - var(--_units---u-24) - 7px - (90vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2))));
-    padding-top: min(var(--_units---u-72), max(24px, calc(var(--bc-hero-center-n) * 1svh - 2 * var(--_special-units---grid-gap) - var(--_units---u-24) - 7px - (90vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2))));
+    padding-top: min(var(--_units---u-72), max(24px, calc(var(--bc-hero-center-n) * 1vh - 2 * var(--_special-units---grid-gap) - var(--_units---u-24) - 7px - (99vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2))));
+    padding-top: min(var(--_units---u-72), max(24px, calc(var(--bc-hero-center-n) * 1svh - 2 * var(--_special-units---grid-gap) - var(--_units---u-24) - 7px - (99vw / var(--_special-units---global--scale-ratio)) - (var(--bc-hero-caption-h) / 2))));
   }
 }
 
@@ -726,14 +721,21 @@
   /* 桌機：照片區（＝照片高度）縮小；內距歸零見下方 B1「[為什麼要 +14px]」之後的那條
      （必須排在該規則之後才蓋得掉 —— 兩者特異度相同，CSS 以來源順序決勝）
      2026-10-15（使用者指示）：「桌機的咖啡照片太大、名稱與 highlight 太小」
-     → 480vw/ratio → 400vw/ratio（@1440 = 480 → 400px、@1905 = 635 → 529.17px）。 */
+     → 480vw/ratio → 400vw/ratio（@1440 = 480 → 400px、@1905 = 635 → 529.17px）。
+     2026-12-09（使用者指示）：「照片增大一點」→ 400vw/ratio → 440vw/ratio（＋10%；
+     @1440 = 440px、@1905 = 582.1px）。⚠ 三處必須一起改，否則照片與照片區高度不再相等、
+       環形照片會上下溢出：本條（照片區高）＋ 下方 B1 的 --bc-hand-img-w（＝本值 ÷ 1.4286）
+       ＋ 上方 ≥992 置中算式裡的「照片區高一半」(200vw → 220vw)。 */
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-list {
-    height: calc(400vw / var(--_special-units---global--scale-ratio));
+    height: calc(440vw / var(--_special-units---global--scale-ratio));
   }
 }
 @media screen and (max-width: 991px) {
+  /* 2026-12-09（使用者指示）「照片增大一點」：180vw/ratio → 198vw/ratio（＋10%；
+     與 ≥992px 同一個倍率）。同步項：B1 的 --bc-hand-img-w（126 → 138.6）＋
+     768–991 置中算式裡的「照片區高一半」(90vw → 99vw)。 */
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-list {
-    height: calc(180vw / var(--_special-units---global--scale-ratio));
+    height: calc(198vw / var(--_special-units---global--scale-ratio));
   }
 }
 /* ============================================================
@@ -947,9 +949,11 @@
   /* 與 hero 逐值相同的大圓（bc-hand-ring.css 的預設值就是 100vw；這裡明寫，讓
      「照片格也是同一顆整頁大圓」在原始碼裡看得見，日後改動時不會被誤當成筆誤刪掉）。 */
   --circle-radius: 100vw;
-  /* 照片區高（400vw/ratio）÷ 咖啡照比例 1.429 ＝ 剛好填滿照片區（見上方 B1）
-     2026-10-15（使用者指示）「照片太大」：336vw/ratio → 280vw/ratio（@1440 = 336×480 → 280×400） */
-  --bc-hand-img-w: calc(280vw / var(--_special-units---global--scale-ratio));
+  /* 照片區高（440vw/ratio）÷ 咖啡照比例 1.429 ＝ 剛好填滿照片區（見上方 B1）
+     2026-10-15（使用者指示）「照片太大」：336vw/ratio → 280vw/ratio（@1440 = 336×480 → 280×400）
+     2026-12-09（使用者指示）「照片增大一點」：280vw/ratio → 308vw/ratio（440 ÷ 1.4286
+       ＝ 308.0，仍精確整除；@1440 = 308×440、@1905 = 407.4×582.1）。 */
+  --bc-hand-img-w: calc(308vw / var(--_special-units---global--scale-ratio));
   top: 50%;
   left: 50%;
   /* [為什麼要 width:0] .hero_hand 是 absolute + left:50%，寬度若交給 shrink-to-fit，
@@ -959,10 +963,11 @@
   width: 0;
 }
 @media screen and (max-width: 991px) {
-  /* ≤991px：照片區高度換成 180vw/ratio（bc-brand-stage.css 的既有值）⇒ 照片寬同步換成
-     126vw/ratio（180 ÷ 1.429）；半徑仍是 hero 的 100vw（整頁扇形，不隨斷點縮小）。 */
+  /* ≤991px：照片區高度換成 198vw/ratio（2026-12-09 由 180 放大，見上方 ≤991 覆寫）⇒
+     照片寬同步換成 138.6vw/ratio（198 ÷ 1.4286）；半徑仍是 hero 的 100vw（整頁扇形，
+     不隨斷點縮小）。 */
   .bc-brand-stage-hero #bc-brand-stage #bc-stage-photo-ring .hero_hand {
-    --bc-hand-img-w: calc(126vw / var(--_special-units---global--scale-ratio));
+    --bc-hand-img-w: calc(138.6vw / var(--_special-units---global--scale-ratio));
   }
   /* 該斷點照片格的內距來源改為 --_units---u-24（見上方 +14px 說明） */
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-cell {
@@ -1003,7 +1008,10 @@
      2026-10-14 稍後：文字區改為 .bc-stage-photo-list（照片區）之後的自然流區塊
      ⇒ 兩者相加＝改動前的 .bc-stage-photo-item 高度（照片區與時鐘列高度皆不變）。 */
 .bc-brand-stage-hero #bc-brand-stage {
-  --bc-hero-caption-h: calc(8px + 24px * 1.3 + 4px + 18px * 1.4);
+  /* 2026-12-09（使用者指示）「咖啡名稱稍微增大一點」：名稱 24 → 26px
+     ⇒ 文字區 8 + 26×1.3 + 4 + 18×1.4 ＝ 71.0px（原 68.4）。
+     此值同時被上方 ≥992px 置中算式（照片區高一半後再扣 caption/2）使用 ⇒ 必須與實際字級一致。 */
+  --bc-hero-caption-h: calc(8px + 26px * 1.3 + 4px + 18px * 1.4);
 }
 /* [2026-10-14 稍後移除] 原本這裡的兩條規則（`.bc-stage-photo-item a.bc-stage-photo-link`
    由 block 改 flex column、讓 img 撐滿「格子高 − 文字高」）隨照片格改為環形照片列而失效：
@@ -1037,7 +1045,10 @@
 .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-caption .bc-series-caption-name {
   margin: 0;
   font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
-  font-size: 24px;
+  /* 2026-12-09（使用者指示）「咖啡名稱稍微增大一點」：24 → 26px
+     [單行檢查] 最窄桌機斷點 992 的文字區可用寬 190.0px；名稱最長字串 144.7px（原 133.6）
+       ⇒ 仍單行、餘裕 45.3px。highlight（18px，最長 171.73px）不受影響。 */
+  font-size: 26px;
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: normal;
@@ -1055,10 +1066,11 @@
 }
 @media screen and (max-width: 991px) {
   .bc-brand-stage-hero #bc-brand-stage {
-    --bc-hero-caption-h: calc(8px + 13px * 1.3 + 4px + 10px * 1.4);
+    /* 2026-12-09：名稱 13 → 14px（文字區 8 + 14×1.3 + 4 + 10×1.4 ＝ 44.2，原 42.9） */
+    --bc-hero-caption-h: calc(8px + 14px * 1.3 + 4px + 10px * 1.4);
   }
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-caption .bc-series-caption-name {
-    font-size: 13px;
+    font-size: 14px;
   }
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-caption .bc-series-caption-highlight {
     font-size: 10px;
@@ -1066,10 +1078,11 @@
 }
 @media screen and (max-width: 767px) {
   .bc-brand-stage-hero #bc-brand-stage {
-    --bc-hero-caption-h: calc(8px + 11px * 1.3 + 4px + 9px * 1.4);
+    /* 2026-12-09：名稱 11 → 12px（文字區 8 + 12×1.3 + 4 + 9×1.4 ＝ 40.2，原 38.9） */
+    --bc-hero-caption-h: calc(8px + 12px * 1.3 + 4px + 9px * 1.4);
   }
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-caption .bc-series-caption-name {
-    font-size: 11px;
+    font-size: 12px;
   }
   .bc-brand-stage-hero #bc-brand-stage .bc-stage-photo-caption .bc-series-caption-highlight {
     font-size: 9px;
@@ -1092,4 +1105,52 @@
       沒有 .bc-brand-stage-hero ⇒ 字級不變。 */
 .bc-brand-stage-hero #bc-brand-stage #bc-stage-marquee .p1 {
   font-size: calc(16vw / var(--_special-units---global--scale-ratio));
+}
+
+/* ============================================================
+   2026-12-09（使用者指示）字級平衡（首頁品牌舞台）：
+     ① 咖啡照片放大 → 已在上面各段就地改值（照片區 400/180 → 440/198、照片 280/126 →
+        308/138.6、≥992 與 768–991 兩段置中算式同步 220/99）；
+     ② 「相對 { XX : : XX } 時鐘文字尺寸減少一點」→ 本段；
+     ③ 「bc-stage-photo-list 內咖啡名稱稍微增大一點」→ 名稱 24/13/11 →
+        26/14/12px（就地在 B2 段改值，--bc-hero-caption-h 同步）；
+     ④ 「手機與平板（≤991px）Follow Your Rhythm／No......... Bullsh*t／
+        Available for takeaway & Relaxing 文字尺寸減少一點」→ 本段。
+   [範圍] 全部掛 .bc-brand-stage-hero ⇒ about 頁的真頁尾（partials/bc_brand_stage.html，
+     同一組 class／同一份 CSS）字級與照片尺寸完全不變。
+   ============================================================ */
+/* ---- ② 時鐘文字 ----
+   原字級＝#bc-brand-stage 的 --_fonts---h1--size（≥992px 90vw/ratio、≤991px 45vw/ratio）
+   ⇒ @1440 90px、@390 44.7px、@820 93.9px、@991 113.5px。本次 -11% → 80／40vw。
+   [為什麼覆寫 .bc-stage-time 內的 .h1，而不改 h1 變數]
+     時鐘列（＝#bc-stage-clock）裡的 { ／時／:／:／分／} 六個節點都是 .h1；同一個變數還餵給
+     #bc-stage-headline-*（Follow／Your Rhythm 等）與 .h1.is-display（手機的品牌名）
+     ⇒ 改變數會連帶縮小標語與品牌名。本條選擇器（1,3,0）高於 `#bc-brand-stage .h1`（1,1,0）。
+   [版面零影響] 時鐘列高由「照片區 ＋ 文字區」撐出（與字級無關），六個子項全部
+     place-self:center、欄寬是 minmax(0,1fr) ⇒ 只有字形變小、照片環圓心與照片尺寸不動。 */
+.bc-brand-stage-hero #bc-brand-stage .bc-stage-time .h1 {
+  font-size: calc(80vw / var(--_special-units---global--scale-ratio));
+}
+@media screen and (max-width: 991px) {
+  /* ---- ② 手機／平板：時鐘 45vw/ratio → 40vw/ratio（@390 44.7 → 39.7px、@991 113.5 → 100.9px）。
+     該斷點的時鐘列是 9 小欄（{ 時 : : 分 }），字級縮小同時也讓數字與 `{` 的間距鬆一點。 */
+  .bc-brand-stage-hero #bc-brand-stage .bc-stage-time .h1 {
+    font-size: calc(40vw / var(--_special-units---global--scale-ratio));
+  }
+  /* ---- ④ 兩組標語：--_fonts---h1--size（45vw/ratio）→ 40vw/ratio（-11%）——
+     「Follow／Your Rhythm」與「No.........／Bullsh*t」。
+     @390 44.7 → 39.7px、@820 93.9 → 83.5px。
+     ⚠ 只點名這兩個 heading-group-wrap（id 級），不動 h1 變數本身：
+       時鐘另有規則、手機品牌名（.h1.is-display）與 about 頁的 Fresh beans／roasted daily 不受影響。 */
+  .bc-brand-stage-hero #bc-brand-stage #bc-stage-headline-fresh-beans .h1,
+  .bc-brand-stage-hero #bc-brand-stage #bc-stage-headline-roasted-daily .h1 {
+    font-size: calc(40vw / var(--_special-units---global--scale-ratio));
+  }
+  /* ---- ④「Available for takeaway & Relaxing」16vw/ratio → 14vw/ratio
+     （@390 15.9 → 13.9px、@820 33.4 → 29.2px）。≥992px 仍維持上方那條 16vw/ratio。
+     [為什麼放 media query 而不是改上面那條] 桌機字級是 2026-10-25 使用者指定的「稍微放大」
+     ⇒ 只縮手機／平板。 */
+  .bc-brand-stage-hero #bc-brand-stage #bc-stage-marquee .p1 {
+    font-size: calc(14vw / var(--_special-units---global--scale-ratio));
+  }
 }

@@ -135,8 +135,9 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
          —— class 規則、不依賴 first-of-type（文件第一個 section 是 [1] 的 reviews）。
        · GUNTE hero 的 hidden 由 extra_css 的
          `.bc-page-content > section.bc-gunte-hero[hidden]{display:none !important}` 保證。
-       · 品牌舞台的社群列（#bc-stage-socials）自 2026-10-24 起隱藏，由 extra_css 的
-         `.bc-brand-stage-hero #bc-stage-socials{display:none}` 處理（about 頁真頁尾仍保留）。
+       · 品牌舞台的社群列（#bc-stage-socials）已於 2026-12-09（使用者指示「移除 bc-stage-socials」）
+         連同 markup 整段刪除（partials/bc_brand_stage_hero.html／bc_brand_stage.html）——原本
+         2026-10-24 那條 extra_css／CSS 的 `display:none` 覆寫也一併移除，不需再靠樣式隱藏。
        · 原「兩塊 hero 之間的留白」<section class="ftco-section-blank-small"> 已移除
          （GUNTE 隱藏後它會變成頁首的一段空白）。
      ～～ 以下保留 2026-10-13 / 10-09 的歷史註解，供追查（順序已於 10-18 再次調整）～～
@@ -1236,7 +1237,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-10-19 稍後（首頁效能 P0）：新增 [data-reveal] 的 1.5s bc-reveal-guard 保險
      ⇒ 版號再升為 ?v=20261019b。
      2026-11-10（使用者指示）：class 層 footer* → bc-stage-*（對照見檔頭）⇒ ?v=20261110b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261126d" />
+<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261209c" />
 <!-- 2026-10-25（使用者指示）：原本緊接在本行之後的 500+ 行內聯 <style>（品牌舞台 hero 的
      逐斷點覆寫）已整段移入 static/css/bc-brand-stage.css 檔尾（「首頁專用覆寫」區段）。
      該檔是 extra_css 的最後一支 <link>，串接位置與原本的內聯樣式相同（同特異度仍勝過

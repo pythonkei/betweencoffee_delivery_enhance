@@ -1,0 +1,9 @@
+# 04_SYSTEM_STATE 近期變更（封存：2026-11-09 以前的 2 列：11-10 / 11-11）
+
+> 2026-12-09 由 `betweencoffee_memory_bank/04_SYSTEM_STATE.md` 的「近期變更」表移出，
+> 讓該表維持「最近 14 筆」並符合 `scripts/docs_size_check.py` 的大小上限。
+
+| 日期 | 內容 |
+|---|---|
+| 2026-11-11 | **品牌舞台 `#bc-brand-stage` 的 `footer*` class 全面改名為 `bc-stage-*`**（`b78d82d1`，外觀零變化）：16 組對照表寫在 `static/css/bc-brand-stage.css` 檔頭（`.footer`→`.bc-stage-content`、`.footer-time`→`.bc-stage-time`、`.footer-logo-*`→`.bc-stage-photo-*`、`.footer-socials`→`.bc-stage-socials`、`.m-footer-*`→`.bc-stage-m-*`、Webflow 拼錯的 `.foooter-mail`→`.bc-stage-marquee`…）；同步 2 partial＋CSS＋JS（`_footerLogoClick`→`_stagePhotoClick`）＋`index/about.html`（`?v=20261110c`）＋`docs/verify/` 六支 CDP 腳本 selector；**不動** `<footer>` 標籤、所有 `id`／`data-*` 與 `#bc-sticky-mv .foooter-mail`。驗證：CSS 套表後與改名前逐字元相同（245 規則）、partial 結構相同、`/` 390×844 六項幾何不變、`cdp_verify_bg_footer.py` 41/41 PASS |
+| 2026-11-10 | ① **sukima「who」section 由 `/about/` 搬到首頁**「推薦頁面」雙卡下方（`15c2b93c`，只改兩個模板，CSS／JS 未動）；② **浮動購物車圖示定案 `04 手提包（線條）`**：`base.html` inline SVG 雙態（`.bc-fc-line`／`.bc-fc-solid`）＋`bc-components.css` `svg.bc-fc-icon` 尺寸，版號 `20261109a`；③ 品牌舞台子 class 改名完成並驗證（見 11-11） |

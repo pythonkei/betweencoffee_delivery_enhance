@@ -21,8 +21,7 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
-- **版本狀態**：live＝`084daf99`＋`bc-deco-who.css?v=20261209a`（12-09）：修多行 `{# #}` 註解外露、
-  pingado 移除後靜態圖置中；前次＝移除 pingado fallback、首頁 `#bc-deco-who`（雙杯 Rive＋who 文字）。
+- **版本狀態**：live＝`084daf99`＋`bc-deco-who.css?v=20261209a`（12-09）。
 
 ## 2. 核心業務
 
@@ -75,7 +74,7 @@
 - **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）+ `.option-item`（nowrap）+ `.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（模組自帶 `#0e0e0e` 底）。
-- **首頁隱藏品牌舞台社群列**：只在 extra_css 寫 `.bc-brand-stage-hero #bc-stage-socials{display:none}`，不改 partial（about 頁要保留；原因見地雷段）。
+- **品牌舞台社群列已刪（2026-12-09）**：`#bc-stage-socials` markup 已從 2 個 partial 移除（舊的 `display:none` 覆寫亦刪）；樣式仍在 CSS，要恢復把 markup 補回即可。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 
@@ -87,14 +86,14 @@
 
 ## 7. 已知地雷（踩過）
 
-- **Rive 圖示（首頁四步）**：`intro` 是唯一會走到「完整圖示」的 timeline；`hover` 播完停在起始姿勢、`off` 是空白線稿。**不可 `stop()`/`scrub()`**，只能 `play()`；one-shot 播完會自動 dispose，再 `play()` 會從 frame 0 重來。
+- **Rive 圖示（首頁四步）**：只有 `intro` timeline 會走到完整圖示；**不可 `stop()`/`scrub()`**，只能 `play()`（one-shot 播完自動 dispose，再 `play()` 從 frame 0 重來）。
 - **浮動購物車** z-index 必須 ≥ 100000（`.bc-attract-buy` 為 99999 且熱區有負 margin）。
 - **全頁 MENU 層級**：`#bc-fullmenu`99995 ＜ `.bc-attract-buy`99999 ＜ `#bc-floating-cart`100000 ⇒ 選單開時後兩者靠 `body.bc-menu-open` 隱藏；入場 delay 只掛 `.bc-fm.is-entering`（JS 2.6s 後移除），否則 hover 被拖慢。
 - **`.bc-attract` 負 margin** 會讓「外層盒」與「可見長條」差 24px，量測一律量可見元素。
 - **Render free plan** 無 Redis：不要引入需要 Redis 的功能；Celery 任務同步執行。
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。
-- **`hidden` 在品牌舞台無效**：bc-brand-stage.css:230 `#bc-brand-stage .bc-stage-socials{display:flex}`(1,1,0) 壓過 UA `[hidden]`(0,1,0) → 要隱藏得寫作者 CSS。
-- **`#bc-brand-stage` 是明確 `grid-area` 版面**：藏掉一列（社群列 `grid-area:6/3/7/7`，≤991px 為 `grid-column:1/7`）整列連 `padding-top` 一起消失，下方自動上移，不必補留白。
+- **`#bc-brand-stage` 是明確 `grid-area` 版面**：少一列（原社群列 `6/3/7/7`，≤991 為 `grid-column:1/7`）整列連 `padding-top` 一起消失、下方自動上移，不必補留白；另作者樣式（如 `display:flex`）會壓過 UA 的 `[hidden]`，要隱藏得寫作者 CSS。
+- **首頁環形照片三處必須同步**：`.bc-stage-photo-list` 高（現 440/198vw）＋ `--bc-hand-img-w`（現 308/138.6vw，＝高 ÷ 1.4286）＋ 置中算式裡的「照片區高一半」（現 220/99vw）。只改一處會讓照片溢出或時鐘列中心偏掉。
 - **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。
 - **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
 - **商品圖走 `get_index_image()`**：`image_index` 空 → fallback 詳情圖（`860×1100`），列表圖 `840×1200`；同 3:4 `contain` 盒下杯身寬差 40%。**補 `image_index`（data migration），不要針對單品加 CSS**。
