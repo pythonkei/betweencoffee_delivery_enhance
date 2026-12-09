@@ -162,7 +162,7 @@
                 data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
                 data-artboard="pingado"
                 data-animations="Timeline hover"></canvas>
-        <img class="bc-deco__fallback" src="{% static 'images/_deco_pingado_static.png' %}?v=20261126g"
-             width="1024" height="1024" alt="" loading="lazy" decoding="async" />
+        {# 2026-12-08 使用者指示：pingado 不需要靜態 fallback PNG（已移除 img，檔案亦刪除）
+           ⇒ Rive 未就緒／reduced-motion 時這一格為空白，液體動畫由 canvas 負責。 #}
       </div>
     </div>

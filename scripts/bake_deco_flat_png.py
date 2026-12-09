@@ -17,6 +17,11 @@
   static/images/_deco_cheio_static.png   （1024×1024）
   static/images/_deco_pingado_static.png （1024×1024）
 
+  ⚠ 2026-12-08 使用者指示「不需要 _deco_pingado_static.png」⇒ partial
+  （templates/.../partials/bc_deco_duo.html）已移除 pingado 的 fallback img、檔案自版控刪除。
+  本腳本仍會產生該檔（邏輯未動），只是目前沒有模板引用；日後若恢復 pingado fallback
+  再把 img 加回即可。
+
 2026-11-26 第五次（使用者指出「2 個動畫邊緣像素化」）
   舊版 raw 只有 480px：門檻遮罩與輸出同一個像素格 → 邊界只能落在整數像素上，
   末端 0.6px 模糊也補不回來（1:1 檢視是一階一階的硬邊；Retina 上 480→806 再放大更明顯）。
