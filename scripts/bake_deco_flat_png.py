@@ -15,12 +15,13 @@
   截元素圖。
 輸出（同名覆蓋）
   static/images/_deco_cheio_static.png   （1024×1024）
-  static/images/_deco_pingado_static.png （1024×1024）
 
   ⚠ 2026-12-08 使用者指示「不需要 _deco_pingado_static.png」⇒ partial
   （templates/.../partials/bc_deco_duo.html）已移除 pingado 的 fallback img、檔案自版控刪除。
-  本腳本仍會產生該檔（邏輯未動），只是目前沒有模板引用；日後若恢復 pingado fallback
-  再把 img 加回即可。
+  ⚠ 2026-12-09（使用者：「目前需要移除 _deco_pingado_static.png」）：本腳本 2026-12-08 起
+  仍會照樣產出該檔（只是沒有模板引用）⇒ 現改為**預設只烘 cheio**，pingado 需明確加
+  `--with-pingado` 才會產生（避免跑一次就讓已刪除的檔重新長回 static/images/）。
+  日後若恢復 pingado fallback，把 img 加回 partial 並用 `--with-pingado` 重烘即可。
 
 2026-11-26 第五次（使用者指出「2 個動畫邊緣像素化」）
   舊版 raw 只有 480px：門檻遮罩與輸出同一個像素格 → 邊界只能落在整數像素上，
@@ -150,6 +151,11 @@ def bake_cheio(src, dst):
 
 
 def bake_pingado(src, dst):
+    """pingado 版（奶泡＋咖啡）。
+
+    2026-12-08 起 pingado 的 fallback 已從 partial 移除、檔案自版控刪除 ⇒
+    本函式目前**預設不會被執行**（main 內只有 cheio；要跑得加 --with-pingado）。
+    """
     img = Image.open(src)
     scale = img.width / float(REF_CANVAS)
     coffee, foam = masks(img)
@@ -163,10 +169,15 @@ def bake_pingado(src, dst):
 
 
 def main():
-    targets = [
-        ("cheio", bake_cheio),
-        ("pingado", bake_pingado),
-    ]
+    """預設只烘 cheio。
+
+    2026-12-09（使用者：「目前需要移除 _deco_pingado_static.png」）：pingado 的 fallback
+    早在 2026-12-08 就從 partial 移除、檔案也刪了，但本腳本每次執行都會把它重新長回
+    static/images/ ⇒ 改成預設不產；真的需要時加 --with-pingado。
+    """
+    targets = [("cheio", bake_cheio)]
+    if "--with-pingado" in sys.argv[1:]:
+        targets.append(("pingado", bake_pingado))
     for variant, fn in targets:
         dst = os.path.join(IMG_DIR, "_deco_%s_static.png" % variant)
         raw = "/tmp/raw_%s.png" % variant
