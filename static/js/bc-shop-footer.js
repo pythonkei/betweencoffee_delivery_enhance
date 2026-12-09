@@ -1,9 +1,10 @@
 /* ============================================================
-   bc-shop-footer.js — 首頁捲動式頁尾（.bc-sf）
+   bc-shop-footer.js — 捲動式頁尾模組（.bc-sf；2026-12-09 起掛在 about.html 中段）
    2026-11-23 建立｜移植 https://seiwaceramics.com/ja
    .shopify-section-footer 的捲動互動（原站用 GSAP ScrollTrigger）
    ------------------------------------------------------------------
-   掛載：index.html 的 {% block bcc_footer %}
+   掛載：about.html 的 content block（bc_blob_reveal 之後、bc-fujiya-photo 之前；
+         2026-12-09 由 index.html 的 {% block bcc_footer %} 移入）
          模板 templates/betweencoffee_delivery/partials/bc_shop_footer.html
          樣式 static/css/bc-shop-footer.css
    原站做法：

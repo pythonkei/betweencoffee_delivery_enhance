@@ -56,7 +56,7 @@
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 首頁捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 頁中段捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
 

@@ -1276,27 +1276,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-12-02 第四輪（使用者回報「箭頭比文字低 2~4px」）：⑨ 箭頭墨跡上提
      0.17em（align-items:center 只對齊盒子、不對齊墨跡）⇒ 版號 20261202h。 -->
 <link rel="stylesheet" href="{% static 'css/bc-scroll-cue.css' %}?v=20261202h">
-<!-- 2026-11-23（使用者指示）：首頁新增捲動式頁尾 —— 移植 seiwaceramics.com/ja
-     .shopify-section-footer（3 張滿版照片＋中央方框照片隨捲動換位、最後一屏才
-     捲出公司資訊列）。原站 pin 用 GSAP ScrollTrigger，本站改用 CSS sticky，
-     JS 只寫 --bc-sf-p。掛載位置 = 本檔 bcc_footer block。
-     樣式／腳本彼此依賴，改動時版號一起升（現 ?v=20261124a）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261125a">
-<!-- 2026-11-30（使用者指示）：「隱藏 .bc-sf__main，目前不使用」——
-     頁尾資訊列的第一區塊（膠囊鈕：登入／會員中心／購物車 ＋ 子選單：
-     咖啡選單／咖啡豆選單／我的訂單／關於我們）暫時不顯示，只留
-     .bc-sf__bottom（版權／社群／回頂端）。
-     ※ 用頁面級 inline CSS 而非改 partials/bc_shop_footer.html 或
-       css/bc-shop-footer.css：這只是首頁當下的取捨，markup 與樣式都保留，
-       之後要恢復只刪這一條規則即可（也不必升 static 版號）。
-     ※ .bc-sf__main 亦帶 margin-bottom（桌機 2.4rem／≥992 3.6rem／
-       reduced-motion 2rem），display:none 後該留白一併消失，
-       資訊列與照片之間不會多出空隙。
-     ※ js/bc-shop-footer.js 只量 stage 與 --bc-sf-p，不讀 .bc-sf__main，
-       隱藏不影響捲動換位。 -->
-<style>
-  .bc-sf__main { display: none; }
-</style>
+<!-- 2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」——
+     捲動式頁尾模組（css/bc-shop-footer.css ＋ js/bc-shop-footer.js ＋
+     partials/bc_shop_footer.html）已整組移出本檔，改掛 about.html 中段
+     （bc_blob_reveal 之後、bc-fujiya-photo 之前；css/js 版號 20261209a）。
+     本頁不再載入該 css／js，原本只在首頁生效的 `.bc-sf__main{display:none}`
+     也一併移過去，維持同一畫面。 -->
 <!-- 2026-11-30（使用者回報）：「行動版上 .bc-stage-weather 位移上方」——
      根因：≤991px 時天氣是 .bc-stage-time 的 grid item（欄 1／列 1，與 `{` 同一格），
      css/bc-brand-stage.css 用 align-self:start 讓它貼齊「該列頂端」，而該列高度是由
@@ -1456,12 +1441,6 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      現況 6 支：hero_00 → hero_04 → hero_05 → hero_03 → hero_02 → hero_06；2026-11-14 追加後 3 支），照 DOM 順序循環、距結束 0.75s 交叉淡入下一支。
      機制與驗收見 docs/home-photoarea.md。 -->
 <script defer src="{% static 'js/bc-photoarea.js' %}?v=20261109c"></script>
-<!-- 2026-11-23（使用者指示）：首頁捲動式頁尾（移植 seiwaceramics 的
-     .shopify-section-footer）。依賴：#bc-shop-footer 的 markup（partials/bc_shop_footer.html）
-     ＋ static/css/bc-shop-footer.css。原生 JS，不需要 GSAP；找不到節點、或
-     prefers-reduced-motion:reduce 都直接跳過（版面停在第一組照片）。
-     版號與 CSS 同步：?v=20261124a。 -->
-<script defer src="{% static 'js/bc-shop-footer.js' %}?v=20261124a"></script>
 <!-- 2026-12-02（使用者指示）：「當向下捲動 100px 後，bc-scroll 淡出 fade out」。
      static/js/bc-scroll-cue.js 只做一件事：scrollY>100 時對 .bc-scroll-cue
      加 .is-out（淡出／不可點的樣式在 bc-scroll-cue.css）。沒有 GSAP 依賴，
@@ -1472,17 +1451,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 
 {% block bcc_footer %}
 {% comment %}
-2026-11-23（使用者指示）：本頁頁尾改為移植 https://seiwaceramics.com/ja 的
-  .shopify-section-footer —— 捲動式頁尾：3 張滿版照片＋中央方框照片隨捲動換位，
-  公司資訊列（膠囊鈕／子選單／版權／社群／回頂端）在最後一屏才捲上來。
-  模組＝partials/bc_shop_footer.html（.bc-sf）；樣式 static/css/bc-shop-footer.css、
-  腳本 static/js/bc-shop-footer.js（版號 ?v=20261125a，三者要一起改）。
-  ※ 仍不回退 base.html 的 .ftco-footer 靜態頁尾：該頁尾的內容已由品牌舞台
-    （本頁首屏）＋本模組承接，兩套 footer 會視覺並存。
-  ※ 本頁的 <footer> 只有這一個 —— bc-yama-header.js 用
-    document.querySelector('footer')（DOM 第一個 footer）當「footer 交會」
-    觀察目標，所以 header-bot／tax-nav 會在接近頁尾時收起；原本沒有 footer 時
-    這段邏輯是 no-op，現在才真正生效。
+2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」⇒ 本頁原本的
+  捲動式頁尾（partials/bc_shop_footer.html / .bc-sf，2026-11-23 自
+  seiwaceramics.com/ja .shopify-section-footer 移植）已整組移到 about.html 中段。
+  ※ block 仍保留但內容為空：一來不回退 base.html 的 .ftco-footer 靜態頁尾
+    （本頁視覺終點是品牌舞台 hero），二來「空 block」比刪掉 block 更明確。
+  ※ 副作用（已知、可接受）：本頁 DOM 已無任何 <footer> ⇒ bc-yama-header.js 的
+    footer 交會觀察（document.querySelector('footer')）變成 no-op，
+    捲到頁尾時 header-bot／tax-nav 不再自動收起（該段本來就有 if (footer && …) 守衛）。
 {% endcomment %}
-{% include 'betweencoffee_delivery/partials/bc_shop_footer.html' %}
 {% endblock %}

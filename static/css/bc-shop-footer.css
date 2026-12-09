@@ -1,7 +1,8 @@
 /* ============================================================
-   bc-shop-footer.css — 首頁（index.html）捲動式頁尾（.bc-sf）
+   bc-shop-footer.css — 捲動式頁尾模組（.bc-sf；2026-12-09 起掛在 about.html 中段）
    2026-11-23 建立（使用者指示：移植 https://seiwaceramics.com/ja
-   .shopify-section-footer 的「同款版面 ＋ 互動」到首頁 footer）
+   .shopify-section-footer 的「同款版面 ＋ 互動」；2026-11-23 先掛首頁 footer，
+   2026-12-09（使用者指示）整組移到 about.html 中段 ⇒ 本檔與頁面位置無耦合）
    ------------------------------------------------------------
    原站結構（Chrome DevTools 實測 1440×900）：
      .footer              height 300lvh／min-height 192rem

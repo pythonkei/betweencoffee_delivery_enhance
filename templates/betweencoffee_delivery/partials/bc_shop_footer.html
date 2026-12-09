@@ -26,8 +26,12 @@
    2026-11-25 第三輪指示（使用者）：左上標語「文字放大＋行距縮小」
      ⇒ 手機 1rem／行高 1.7、桌機 1.15rem／行高 1.65，欄寬 11→12.5rem／
         15→16.5rem；只動 CSS，markup／JS 不變。
-  樣式：static/css/bc-shop-footer.css（?v=20261125a）
-  腳本：static/js/bc-shop-footer.js（?v=20261124a）
+  2026-12-09（使用者指示「將 bc-sf 移動到 about.html 中間位置」）：
+   整組自 index.html 的 bcc_footer 移到 about.html 的 content block，插在
+   partials/bc_blob_reveal.html 之後、section.bc-fujiya-photo 之前
+   （1440 實測 ≈ 全頁 53% 處）。本 partial 未改任何 markup／class，只更新註解。
+  樣式：static/css/bc-shop-footer.css（?v=20261209a）
+  腳本：static/js/bc-shop-footer.js（?v=20261209a）
 {% endcomment %}
 <footer class="bc-sf" data-bc-sf>
     <!-- 被 sticky 釘住的一屏（原 .footer__container） -->

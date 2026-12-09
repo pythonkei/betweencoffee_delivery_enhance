@@ -109,6 +109,22 @@
      - 素材：images/who_01.jpg、who_02.jpg（每張 slide 的底圖與三層同檔）
      原站用 GSAP ScrollTrigger pin；此處改 position:sticky（見檔頭對照）。 -->
 <link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261124b">
+<!-- 2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」——
+     捲動式頁尾模組 .bc-sf（移植 seiwaceramics .shopify-section-footer）自 index.html
+     整組移入本頁，位置＝partials/bc_blob_reveal.html 之後、.bc-fujiya-photo 之前
+     （1440 實測 ≈ 全頁 53% 處；實測方法見 task_progress 該筆紀錄）。
+     · markup：partials/bc_shop_footer.html（在 content block 內 include，見下方註解）
+     · 樣式：本行；腳本：extra_scripts 的 bc-shop-footer.js（版號同步 20261209a）
+     · 模組與「頁尾」無綁定：JS 只量自己的 rect 寫 --bc-sf-p，pin 交給 CSS
+       position:sticky（.bc-sf__stage），掛在中段照樣運作。
+     · 首頁 index.html 已同步移除 link／script／include（該頁 bcc_footer 目前為空）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261209a">
+<!-- 2026-11-30（使用者指示）：「隱藏 .bc-sf__main，目前不使用」——首頁當時的取捨，
+     模組搬來本頁後原樣沿用（只留 .bc-sf__bottom：版權／社群／回頂端），維持與首頁
+     相同的畫面；要恢復膠囊鈕＋子選單只刪這一條規則（不必升 static 版號）。 -->
+<style>
+  .bc-sf__main { display: none; }
+</style>
 {% endblock %}
 
 
@@ -1323,6 +1339,15 @@
        樣式 css/bc-blob-reveal.css、腳本 js/bc-blob-reveal.js。 -->
 {% include 'betweencoffee_delivery/partials/bc_blob_reveal.html' %}
 
+<!-- 2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」——
+     捲動式頁尾模組掛在這裡（bc_blob_reveal 之後、.bc-fujiya-photo 之前）。
+     樣式／腳本見 extra_css／extra_scripts 的同批註解（css/js 版號 20261209a）。
+     注意：本檔是全頁第一個 <footer>，但 about 頁沒載入 bc-yama-header.js
+     （那支用 document.querySelector('footer') 做「footer 交會」收起 header-bot，
+     只有 index.html 載入）⇒ 放在中段不會影響任何 header 行為。
+     下方 .bc-fujiya-photo 內含 700vh sticky，與本模組的 300svh sticky 各自獨立、不衝突。 -->
+{% include 'betweencoffee_delivery/partials/bc_shop_footer.html' %}
+
 <!-- 2026-09-01: fujiya-peko.co.jp/cakebrand #photo_area 鎖定頁面整合
      （新 section .bc-fujiya-photo 包住原站 #photo_area，置於 .boxBottomLine 下方；
        與原站 UI/動畫完全一致：700vh sticky 鎖定 + sv_shape mask 揭示 + 逐字標語） -->
@@ -1692,6 +1717,11 @@
      getBoundingClientRect，且放最後可確保 DOM 已就位）。
      只寫 --bmh-p 一個變數，pin 交給 CSS position:sticky。 -->
 <script src="{% static 'js/bc-mask-hero.js' %}?v=20261123b"></script>
+<!-- 2026-12-09（使用者指示）：bc-sf 自 index.html 移入本頁（見 extra_css 同批註解）。
+     原生 JS、無 GSAP；位置無關，只量 [data-bc-sf] 的 rect 寫 --bc-sf-p。
+     找不到節點或 prefers-reduced-motion:reduce 都直接跳過（版面停在第一組照片）。
+     不需 defer：與本頁其他移植模組一致，放最後確保 DOM 已就位。 -->
+<script src="{% static 'js/bc-shop-footer.js' %}?v=20261209a"></script>
 {% endblock %}
 
 {% block bcc_footer %}
