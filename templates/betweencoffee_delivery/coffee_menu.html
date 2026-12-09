@@ -80,7 +80,16 @@
   鋪滿 banner 的覆蓋層，不吃滑鼠事件、不畫底色）。
   說明見 partials/bc_coffee_title.html 檔頭；樣式 static/css/bc-coffee-title.css。
   {% endcomment %}
-  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count %}
+  {% comment %}
+  2026-12-09（使用者指示「將 localhost:8081/bean_menu/ 內部 ani_bean_line_il svg 動畫
+  複製到 localhost:8081/coffee_menu/，位置 and z-index 一致」）：本頁 include 改帶
+  ct_line="ani_bean_line_il" ⇒ 與 /bean_menu/ 完全同一份豆線節點（partial 的第 1 個
+  子節點、z-index:-1），幾何／層級不必另寫：bc-coffee-title.css [K]
+  （`.bc-coffee-title > .ani_bean_line_il` 鋪滿 banner、::after top:74%）
+  兩頁共用同一組選擇器 ⇒ 位置與 z-index 天然一致。
+  · 只改模板參數，CSS／JS 未動 ⇒ 不必升 bc-coffee-title.css 的 ?v=。
+  {% endcomment %}
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count ct_line="ani_bean_line_il" %}
 </section>
 <!-- End Header Banner-->
 
