@@ -59,6 +59,26 @@
     }
 }
 
+/* ---------- 只有靜態 fallback 時：cheio 那張 PNG 落在頁面正中央 ---------- */
+/* 2026-12-09（使用者指示）：「_deco_cheio_static.png 置於整個頁面的正中央」。
+   pingado 已經沒有 fallback（partial 內 img 已移除）⇒ Rive 未就緒／prefers-reduced-motion
+   時雙欄只剩左邊那格有圖，量測實測 cx 428、視口中心 640 ⇒ 看起來像偏左。
+   該狀態下把 grid 收成單欄、pingado 那格整個不佔位
+   （不能只收單欄：兩格都是 grid item，會多出一列空白，區塊高度直接長高一倍），
+   cheio 那格＝整個容器寬（min(880px,100%)，容器本身由外層 flex 置中）
+   ⇒ 液體中心自然落在頁面正中央；--bc-deco-xform 仍保留，它負責把「液體中心」
+   對到格中心（見檔頭說明），單欄時同樣成立。
+   Rive 就緒（data-bc-deco-ready="1"）後恢復雙欄 ⇒ 兩杯左右並排的完成品外觀完全不變。
+   :has() 不支援的瀏覽器會整條規則失效 ⇒ 退回舊行為（單圖靠左），不會壞版。 */
+.bc-deco-who .bc-deco-duo:not(:has([data-deco-variant="cheio"][data-bc-deco-ready="1"])) {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+}
+.bc-deco-who .bc-deco-duo:not(:has([data-deco-variant="cheio"][data-bc-deco-ready="1"]))
+    [data-deco-variant="pingado"] {
+    display: none;
+}
+
 /* ---------- 下層：who 文字 ---------- */
 /* .who-content 在 bc-who.css 是 justify-content:flex-end（貼右緣，配合品牌舞台版面）；
    本區塊要「置中」⇒ 覆寫成 center（本檔在 bc-who.css 之後載入）。

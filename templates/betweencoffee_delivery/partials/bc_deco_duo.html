@@ -162,7 +162,12 @@
                 data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
                 data-artboard="pingado"
                 data-animations="Timeline hover"></canvas>
-        {# 2026-12-08 使用者指示：pingado 不需要靜態 fallback PNG（已移除 img，檔案亦刪除）
-           ⇒ Rive 未就緒／reduced-motion 時這一格為空白，液體動畫由 canvas 負責。 #}
+        {% comment %}
+        2026-12-08 使用者指示：pingado 不需要靜態 fallback PNG（已移除 img，檔案亦刪除）
+          ⇒ Rive 未就緒／reduced-motion 時這一格為空白，液體動畫由 canvas 負責。
+        ⚠ 2026-12-09：這裡原本寫成跨行的 {# … #}，但 Django 的 {# #} 只支援單行，
+          跨行會被當成普通文字直接輸出到頁面上（實測整段註解露在畫面裡）
+          ⇒ 這種多行說明一律用 comment 樣板標籤（openblock comment／closeblock），不要用 {# #}。
+        {% endcomment %}
       </div>
     </div>

@@ -188,9 +188,13 @@
 {% endblock %}
 
 {% block content %}
-{# ===== WebSocket 設定（此 block 於 base.html 的 scripts block 之前渲染，確保早於 websocket-core.js 載入）=====
+{% comment %}
+===== WebSocket 設定（此 block 於 base.html 的 scripts block 之前渲染，確保早於 websocket-core.js 載入）=====
    websocket-core.js v3.0.1 起即時連線為 opt-in，未設定 autoConnect 的頁面不會連線。
-   本頁為員工監控儀表板（僅 staff 可進入），需要監聽隊列通道 /ws/queue/。 #}
+   本頁為員工監控儀表板（僅 staff 可進入），需要監聽隊列通道 /ws/queue/。
+   ⚠ 2026-12-09：原本寫成跨行的 {# … #} —— Django 的 {# #} 只支援單行，
+     跨行會被當成普通文字輸出到頁面上，故改用 comment 樣板標籤。
+{% endcomment %}
 <script>
     window.BC_WS_CONFIG = {
         autoConnect: true,

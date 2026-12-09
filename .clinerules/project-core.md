@@ -21,8 +21,8 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
-- **版本狀態**：live＝`0f42d2e3`（12-08 14:53）：首頁新增 `#bc-deco-who`（雙杯 Rive＋who 文字動畫，
-  置中；`bc-deco-who.css?v=20261208a`／`bc-who.js` 多實例＋共用 partial）；前次＝價格字型 Noto Sans TC 統一。
+- **版本狀態**：live＝`084daf99`＋`bc-deco-who.css?v=20261209a`（12-09）：修多行 `{# #}` 註解外露、
+  pingado 移除後靜態圖置中；前次＝移除 pingado fallback、首頁 `#bc-deco-who`（雙杯 Rive＋who 文字）。
 
 ## 2. 核心業務
 
