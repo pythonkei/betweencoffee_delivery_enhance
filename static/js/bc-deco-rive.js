@@ -1,6 +1,9 @@
 /*!
  * bc-deco-rive.js — 品牌舞台社群列裝飾位（.social-item.is-deco）的 Rive 咖啡液
- * 版號：20261125f
+ * 版號：20261209b
+ *   （2026-12-09：新增 syncFilterScale()——濾鏡 px 半徑隨 canvas 顯示寬等比縮小，
+ *      修手機／平板「邊緣崩邊」（feMorphology 方形結構元素的對角落差在小杯身上
+ *      佔比過大）。只縮不放 ⇒ 1280 以上桌機調校外觀不變。）
  *   （2026-11-25 第四次：濾鏡由「亮度 key」改為「暗 AND 帶紅」（Long）；Pingado 再加
  *      「亮 AND 中性」保留白色奶泡。支援同頁多個裝飾位。）
  *
@@ -57,6 +60,23 @@
   var POLL_MS = 120;
   var REPLAY_MS = 3000; // 循環間隔：每 3 秒重播一次 Timeline hover
 
+  /* ---------- 濾鏡 px 半徑的參考寬度（2026-12-09 新增） ----------
+     CSS 的 filter:url(#…) 座標系＝「元素自己的 CSS px 盒」，而 partial 內的
+     feMorphology radius（3／1.5）與 feGaussianBlur stdDeviation（1.1／3／0.4）
+     都是固定 px、不隨杯身縮放 ⇒ 杯身變小時柔邊寬度不變 ⇒ 相對變糊。
+     322.5 ＝ 1280 視窗時 canvas 的實際顯示寬（濾鏡參數就是在這個尺寸調出來的），
+     之後 syncFilterScale() 用「顯示寬 / 這個值」等比縮小（見該函式）。 */
+  var FILTER_REF_WIDTH = 322.5;
+
+  /* 2026-12-09（使用者：手機／平板「邊緣崩邊」、桌機正常）：
+     崩邊的主因是 feMorphology 的**方形**結構元素 —— radius 3px 的對角落差 ≈4.2px，
+     在 390 手機（液體只有 ~57 CSS px 寬）佔 7%、在 1280 桌機（~126px）只佔 3.3%，
+     所以桌機看不出來、小尺寸很明顯。這與 partial 內 pingado 奶泡「radius 3 → 1.5」
+     的紀錄是同一個結論：階梯來自方形結構元素，正解是縮 radius、不是加大 blur。
+     ⇒ 所有 feMorphology radius 與 feGaussianBlur stdDeviation 一律乘上
+       「顯示寬 / FILTER_REF_WIDTH」（上限 1、只縮不放 ⇒ 1280 以上的調校外觀完全不變）。 */
+  var FILTER_SCALE_MIN = 0.4; // 倍率下限：再小邊緣會變硬，反而換成一般抗鋸齒的階梯
+
   var runtimeState = 'idle'; // idle | loading | ready | failed
   var runtimeSrc = '';
   var runtimeWasm = '';
@@ -75,6 +95,7 @@
     this.loopCount = 0;
     this.resizeRaf = 0;
     this.resizeBound = false;
+    this.filterPrims = null; // 濾鏡 px 值節點快取（cacheFilter／syncFilterScale）
     this.liveObserver = null;
   }
 
@@ -204,10 +225,90 @@
     }
   };
 
+  /* ---------- 濾鏡 px 半徑補償（2026-12-09） ---------- */
+
+  /* 把這個 canvas 用到的濾鏡裡「所有 px 值節點」收集起來，並在節點上記下原始值。
+     原始值存在 DOM 節點（__bcFilterBase）而不是實例上：同一份濾鏡可能被多個
+     [data-bc-deco] 共用，存在實例上會在第二次縮放時拿「已縮過的值」再縮一次。 */
+  Deco.prototype.cacheFilter = function () {
+    if (this.filterPrims) {
+      return;
+    }
+    this.filterPrims = [];
+
+    if (!this.canvas || !window.getComputedStyle) {
+      return;
+    }
+
+    // CSS 的 filter 由樣式表給（bc-deco-who.css／bc-brand-stage.css）⇒ 從 computed 值取 id
+    var css = window.getComputedStyle(this.canvas).filter || '';
+    var hit = /url\(["']?#([^"')]+)["']?\)/.exec(css);
+    if (!hit) {
+      return;
+    }
+
+    var def = document.getElementById(hit[1]);
+    if (!def) {
+      return;
+    }
+
+    var nodes = def.querySelectorAll('feMorphology, feGaussianBlur');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var isMorph = String(node.tagName).toLowerCase() === 'femorphology';
+      var attr = isMorph ? 'radius' : 'stdDeviation';
+      var base = parseFloat(node.getAttribute(attr));
+      if (!isFinite(base) || base <= 0) {
+        continue;
+      }
+      if (typeof node.__bcFilterBase !== 'number') {
+        node.__bcFilterBase = base; // 只記錄一次（之後讀到的都是縮放後的值）
+      }
+      this.filterPrims.push({ node: node, attr: attr });
+    }
+  };
+
+  /* 依「canvas 顯示寬 / FILTER_REF_WIDTH」等比縮小濾鏡 px 值：
+     杯身變小 ⇒ 方形結構元素的對角落差與柔邊寬度一起縮 ⇒ 相對比例與 1280 桌機一致。
+     縮放後的值寫回 SVG 屬性，濾鏡會立刻重繪（純屬性，不需重載資源）。 */
+  Deco.prototype.syncFilterScale = function () {
+    if (!this.canvas) {
+      return;
+    }
+
+    this.cacheFilter();
+    if (!this.filterPrims.length) {
+      return;
+    }
+
+    var width = this.canvas.getBoundingClientRect().width;
+    if (!width) {
+      return; // 版面還沒成形（例如祖先 display:none）⇒ 留給下一次 resize
+    }
+
+    var scale = width / FILTER_REF_WIDTH;
+    if (scale > 1) {
+      scale = 1; // 只縮不放：1280 以上維持原本調校值
+    }
+    if (scale < FILTER_SCALE_MIN) {
+      scale = FILTER_SCALE_MIN;
+    }
+
+    for (var i = 0; i < this.filterPrims.length; i++) {
+      var prim = this.filterPrims[i];
+      var value = Math.round(prim.node.__bcFilterBase * scale * 100) / 100;
+      prim.node.setAttribute(prim.attr, String(value));
+    }
+  };
+
   /* ---------- 尺寸 / 可視性 ---------- */
 
   Deco.prototype.resize = function () {
     this.resizeRaf = 0;
+
+    // 濾鏡 px 半徑先跟顯示尺寸對齊（與 Rive 繪圖面無關 ⇒ instance 未就緒也要算）
+    this.syncFilterScale();
+
     if (!this.instance || typeof this.instance.resizeDrawingSurfaceToCanvas !== 'function') {
       return;
     }
