@@ -1,6 +1,9 @@
 /*!
  * bc-deco-rive.js — 品牌舞台社群列裝飾位（.social-item.is-deco）的 Rive 咖啡液
- * 版號：20261209b
+ * 版號：20261209c
+ *   （2026-12-09：pingado 那格已從 partials/bc_deco_duo.html 移除、#bc-deco-liquid-key-milk
+ *      濾鏡 defs 一併刪除 ⇒ 現在全站只有 cheio（Long）一杯。本檔邏輯不用改：
+ *      仍是 querySelectorAll('[data-bc-deco]') 全域掃描＋共用一顆 runtime。）
  *   （2026-12-09：新增 syncFilterScale()——濾鏡 px 半徑隨 canvas 顯示寬等比縮小，
  *      修手機／平板「邊緣崩邊」（feMorphology 方形結構元素的對角落差在小杯身上
  *      佔比過大）。只縮不放 ⇒ 1280 以上桌機調校外觀不變。）

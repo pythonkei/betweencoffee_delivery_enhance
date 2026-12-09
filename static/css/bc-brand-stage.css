@@ -250,15 +250,13 @@
    只改這個倍率即可——--bc-deco-xform 是元素自身尺寸的百分比，盒縮小後位移等比縮放，液體仍居中。
    等效位移由 1280px 視窗實測換算（盒 576px）：cheio +3.733% / −15.937%、pingado +3.733% / −19.601%
    （原 scale(1.5) 條件的 translate +5.6% / −23.7%・−29.2% 已作廢，勿再混用）。 */
-/* 兩格液體位置不同 → 由 data-deco-variant 各自給 transform（數值見上方註解） */
+/* 2026-12-09（使用者指示）：pingado 那格已從 partial 移除 ⇒ 只剩 cheio 的位移
+   （數值見上方註解；它負責把「液體中心」對到格中心）。 */
 #bc-brand-stage [data-bc-deco][data-deco-variant="cheio"]{--bc-deco-xform:translate(3.733%,-15.937%);}
-#bc-brand-stage [data-bc-deco][data-deco-variant="pingado"]{--bc-deco-xform:translate(3.733%,-19.601%);}
 #bc-brand-stage [data-bc-deco] canvas.bc-deco__canvas,#bc-brand-stage [data-bc-deco] img.bc-deco__fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;transform:var(--bc-deco-xform);}
 /* 濾鏡只套在 Rive canvas。fallback PNG 已由 scripts/bake_deco_flat_png.py 預先烘焙成平塗，
    不可再過濾鏡——縮放後奶泡／咖啡交界會混出中間色，被遮罩判成「非液體」而露出黑縫。 */
 #bc-brand-stage [data-bc-deco] canvas.bc-deco__canvas{filter:url(#bc-deco-liquid-key);}
-/* Pingado 要多留一層白色奶泡 → 換第二組濾鏡（其餘設定不變） */
-#bc-brand-stage [data-bc-deco][data-deco-variant="pingado"] canvas.bc-deco__canvas{filter:url(#bc-deco-liquid-key-milk);}
 /* 濾鏡定義用的 SVG 容器：不佔版面、不擋點擊（0×0 且 absolute，否則會在 flex 列吃一格） */
 #bc-brand-stage .bc-deco-keydef{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;}
 #bc-brand-stage [data-bc-deco] .bc-deco__canvas:not([data-riv-ready="1"]){visibility:hidden;}
@@ -266,8 +264,10 @@
 #bc-brand-stage [data-bc-deco][data-bc-deco-ready="1"] .bc-deco__canvas{animation:bc-deco-float 8s ease-in-out infinite;}
 @keyframes bc-deco-float{0%,100%{translate:0 0;}50%{translate:0 -2px;}}
 @media (prefers-reduced-motion:reduce){#bc-brand-stage [data-bc-deco] .bc-deco__canvas{animation:none;}}
-/* ---- 2026-11-26（使用者指示）：左右各 50% 的放大版雙格 ---- */
-#bc-brand-stage .bc-deco-duo{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--_units---u-16);margin-top:var(--_units---u-64);}
+/* ---- 2026-11-26（使用者指示）：放大版的獨立區塊 ----
+   2026-12-09（使用者指示「移除右側 bc-deco-duo__half，不需要左右」）：雙欄改單欄，
+   杯子落在容器正中央（canvas 高度＝格高 84%、寬 auto ⇒ 與欄寬無關，尺寸不變）。 */
+#bc-brand-stage .bc-deco-duo{display:grid;grid-template-columns:1fr;margin-top:var(--_units---u-64);}
 #bc-brand-stage .bc-deco-duo__half{position:relative;height:clamp(180px,30vw,480px);overflow:hidden;}
 /* ⚠ 每格內的 canvas／img 必須保持正方形（見 partial 註解：translate 百分比以 artboard 邊長換算）。
    2026-11-26：height:150%＝放大倍率改由「佈局盒」承擔（原本是 transform scale(1.5)）；

@@ -1,10 +1,10 @@
 /* ============================================================
-   bc-deco-who.css — 首頁「雙杯液體動畫 ＋ who 文字」置中區塊
+   bc-deco-who.css — 首頁「單杯液體動畫 ＋ who 文字」置中區塊（2026-12-09 起只剩 cheio）
    （2026-12-08 使用者指示：index.html 新增一個 section，
      上層＝about.html 的 .bc-deco-duo__half 動畫效果，
      下層＝who-content flx 的文字與動畫效果，兩層都置於頁面正中央）
 
-   markup：partials/bc_deco_duo.html（雙杯，與 about 品牌舞台共用）
+   markup：partials/bc_deco_duo.html（單杯 cheio，與 about 品牌舞台共用）
            ＋ partials/bc_who_content.html（文字＋3 支手繪 SVG，wwa_sfx='-b'）
    動畫：static/js/bc-deco-rive.js（Rive，「Timeline hover」每 3 秒重播）
          ＋ static/js/bc-who.js（多實例 scroll scrub）
@@ -29,7 +29,7 @@
     row-gap: clamp(40px, 6vw, 96px);
 }
 
-/* 兩層各自撐滿再用 flex 置中 ⇒ 內容（雙杯 grid／文字塊）落在頁面正中央 */
+/* 兩層各自撐滿再用 flex 置中 ⇒ 內容（單杯 grid／文字塊）落在頁面正中央 */
 .bc-deco-who__deco,
 .bc-deco-who__text {
     display: flex;
@@ -37,13 +37,15 @@
     width: 100%;
 }
 
-/* ---------- 上層：雙杯（.bc-deco-duo 幾何同 about 頁） ---------- */
-/* 寬度上限 880px ⇒ 每格 ≈432px，液體（盒高 84%）不會被放大到失真；
-   ≥992px 時整組在頁面中央、不再撐滿全寬。 */
+/* ---------- 上層：單杯（.bc-deco-duo 幾何同 about 頁） ---------- */
+/* 2026-12-09（使用者指示）：「移除右側 bc-deco-duo__half，不需要左右分欄，
+   剩下的 _deco_cheio_static.png 動畫置中」⇒ partial 只剩 cheio 一格，
+   原本的「左右各 50%」grid 改成單欄（容器維持 880px 上限、由外層 flex 置中）。
+   杯身大小不變：canvas／fallback 高度是「格高的 84%」（見檔尾規則），與欄寬無關；
+   格中心＝容器中心＝頁面中心，--bc-deco-xform 再把「液體中心」對到格中心。 */
 .bc-deco-who .bc-deco-duo {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 16px; /* about 頁為 var(--_units---u-16)＝16px */
+    grid-template-columns: 1fr;
     width: min(880px, 100%);
 }
 
@@ -59,25 +61,10 @@
     }
 }
 
-/* ---------- 只有靜態 fallback 時：cheio 那張 PNG 落在頁面正中央 ---------- */
-/* 2026-12-09（使用者指示）：「_deco_cheio_static.png 置於整個頁面的正中央」。
-   pingado 已經沒有 fallback（partial 內 img 已移除）⇒ Rive 未就緒／prefers-reduced-motion
-   時雙欄只剩左邊那格有圖，量測實測 cx 428、視口中心 640 ⇒ 看起來像偏左。
-   該狀態下把 grid 收成單欄、pingado 那格整個不佔位
-   （不能只收單欄：兩格都是 grid item，會多出一列空白，區塊高度直接長高一倍），
-   cheio 那格＝整個容器寬（min(880px,100%)，容器本身由外層 flex 置中）
-   ⇒ 液體中心自然落在頁面正中央；--bc-deco-xform 仍保留，它負責把「液體中心」
-   對到格中心（見檔頭說明），單欄時同樣成立。
-   Rive 就緒（data-bc-deco-ready="1"）後恢復雙欄 ⇒ 兩杯左右並排的完成品外觀完全不變。
-   :has() 不支援的瀏覽器會整條規則失效 ⇒ 退回舊行為（單圖靠左），不會壞版。 */
-.bc-deco-who .bc-deco-duo:not(:has([data-deco-variant="cheio"][data-bc-deco-ready="1"])) {
-    grid-template-columns: 1fr;
-    column-gap: 0;
-}
-.bc-deco-who .bc-deco-duo:not(:has([data-deco-variant="cheio"][data-bc-deco-ready="1"]))
-    [data-deco-variant="pingado"] {
-    display: none;
-}
+/* 2026-12-09（使用者指示）：原本「只有靜態 fallback 時收成單欄、並把 pingado 那格
+   display:none 讓 cheio 落到頁面正中央」的兩條 :has() 規則已刪除 ——
+   pingado 那格在 partial 內已不存在，單欄置中直接寫在上方 .bc-deco-duo 規則；
+   靜態 fallback 與 Rive 就緒後的外觀一致（不再有狀態切換）。 */
 
 /* ---------- 下層：who 文字 ---------- */
 /* .who-content 在 bc-who.css 是 justify-content:flex-end（貼右緣，配合品牌舞台版面）；
@@ -88,7 +75,7 @@
     width: 100%;
 }
 
-/* ---------- 雙杯：Rive canvas／fallback（複刻 #bc-brand-stage 那組） ---------- */
+/* ---------- Rive canvas／fallback（複刻 #bc-brand-stage 那組） ---------- */
 .bc-deco-who [data-bc-deco] {
     position: relative;
     display: block;
@@ -99,9 +86,6 @@
 
 .bc-deco-who [data-bc-deco][data-deco-variant="cheio"] {
     --bc-deco-xform: translate(3.733%, -15.937%);
-}
-.bc-deco-who [data-bc-deco][data-deco-variant="pingado"] {
-    --bc-deco-xform: translate(3.733%, -19.601%);
 }
 
 .bc-deco-who [data-bc-deco] canvas.bc-deco__canvas,
@@ -119,9 +103,6 @@
    濾鏡 id 由 partials/bc_deco_duo.html 內的 .bc-deco-keydef 定義（同文件內）。 */
 .bc-deco-who [data-bc-deco] canvas.bc-deco__canvas {
     filter: url(#bc-deco-liquid-key);
-}
-.bc-deco-who [data-bc-deco][data-deco-variant="pingado"] canvas.bc-deco__canvas {
-    filter: url(#bc-deco-liquid-key-milk);
 }
 
 /* 濾鏡定義用的 SVG 容器：不佔版面、不擋點擊 */

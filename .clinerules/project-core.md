@@ -47,7 +47,7 @@
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈＋社群；grid-area 版面） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end 硬切；`.bc-reviews-section` 下方） |
-| `bc-deco-who.css`、`partials/bc_deco_duo.html`＋`bc_who_content.html` | 首頁 `#bc-deco-who`：雙杯 Rive（about 同款）＋who 文字動畫，皆置中；`bc_who_content.html` 吃 `wwa_sfx` 加 SVG id 後綴 |
+| `bc-deco-who.css`、`partials/bc_deco_duo.html`＋`bc_who_content.html` | 首頁 `#bc-deco-who`：單杯 Rive（cheio；2026-12-09 移除 pingado）＋who 文字動畫，皆置中；`bc_who_content.html` 吃 `wwa_sfx` 加 SVG id 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail`＝字級 1.4×＋頂距） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |

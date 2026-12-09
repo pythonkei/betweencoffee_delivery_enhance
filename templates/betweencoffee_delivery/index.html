@@ -117,7 +117,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
             2026-12-06 使用者指示「who section 內 bc-capabilities OK 了，隱藏下方相同的」
             ⇒ 加 hidden，目前不輸出畫面，見該段落上方註解）
        [2d] <section class="bc-deco-who bc-who-section">（2026-12-08 使用者指示新增：上層
-            ＝.bc-deco-duo 兩支 Rive 咖啡液、下層＝who-content 文字與手繪 SVG 動畫，兩層
+            ＝.bc-deco-duo 的 Rive 咖啡液（2026-12-09 起只剩 cheio 一杯）、下層＝who-content 文字與手繪 SVG 動畫，
             皆水平置中；位置＝who section（#who）正下方，partial／CSS／JS 見該段註解）
 
        [3] <section hidden class="hero bc-gunte-hero">（暫時隱藏）
@@ -1177,7 +1177,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      幾何複刻 bc-brand-stage.css 的 `#bc-brand-stage .bc-deco-duo` 那組（數值一字不差），
      容器換成 .bc-deco-who；另把 `.who-content` 的 flex 對齊由 flex-end 覆寫成 center。
      ⚠ 必須排在 bc-who.css 之後（同特異度 0,2,0 靠載入順序取勝）。見該檔檔頭說明。 -->
-<link rel="stylesheet" href="{% static 'css/bc-deco-who.css' %}?v=20261209a">
+<link rel="stylesheet" href="{% static 'css/bc-deco-who.css' %}?v=20261209b">
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源。
      版號 20260825b → 20261027a：模組整體放大＋頁面置中。
@@ -1237,7 +1237,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-10-19 稍後（首頁效能 P0）：新增 [data-reveal] 的 1.5s bc-reveal-guard 保險
      ⇒ 版號再升為 ?v=20261019b。
      2026-11-10（使用者指示）：class 層 footer* → bc-stage-*（對照見檔頭）⇒ ?v=20261110b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261209c" />
+<link rel="stylesheet" href="{% static 'css/bc-brand-stage.css' %}?v=20261209d" />
 <!-- 2026-10-25（使用者指示）：原本緊接在本行之後的 500+ 行內聯 <style>（品牌舞台 hero 的
      逐斷點覆寫）已整段移入 static/css/bc-brand-stage.css 檔尾（「首頁專用覆寫」區段）。
      該檔是 extra_css 的最後一支 <link>，串接位置與原本的內聯樣式相同（同特異度仍勝過
@@ -1409,7 +1409,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      「Timeline hover」）；首頁過去沒有裝飾位，因此本輪才開始在本頁載入。
      runtime 由 partial 內的 data-rive-runtime／data-rive-wasm 指定（自架 2.35.2），
      IntersectionObserver 接近視口才注入，首屏不付 2MB wasm。 -->
-<script src="{% static 'js/bc-deco-rive.js' %}?v=20261209b"></script>
+<script src="{% static 'js/bc-deco-rive.js' %}?v=20261209c"></script>
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 動畫隨模組自 about.html 移入本頁
      （原生 scroll + requestAnimationFrame，不依賴 GSAP／ScrollTrigger；about 已不再載入）。 -->
 <script src="{% static 'js/bc-capabilities.js' %}?v=20261206a"></script>
