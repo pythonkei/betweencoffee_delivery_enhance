@@ -73,8 +73,9 @@
 - **新增商品選項顯示**（如濃度／烘焙／茶種）：① `eshop/serializers.py` 的 `serialize_order()` items mapping → ② `base-order-renderer-v2.js` 的 `_renderItemOptions()` → ③ 子渲染器若硬編碼選項 HTML 也要改 → ④ `common-utils.js` 的 `renderOrderItems()`。
 - **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）+ `.option-item`（nowrap）+ `.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
-- **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（模組自帶 `#0e0e0e` 底）。
-- **品牌舞台社群列已刪（2026-12-09）**：`#bc-stage-socials` markup 已從 2 個 partial 移除（舊的 `display:none` 覆寫亦刪）；樣式仍在 CSS，要恢復把 markup 補回即可。
+- **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（自帶深底）。
+- **品牌舞台社群列已刪（12-09）**：`#bc-stage-socials` markup 已移除，樣式仍在 CSS。
+- **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（`--overlay` 距底 30px、z3）。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 
