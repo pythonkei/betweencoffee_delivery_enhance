@@ -26,6 +26,9 @@
    2026-10-07：尺寸倍率化（--rv-scale）。所有尺寸 = calc(原基準px * var(--rv-scale, 1))，
    預設 1 → 渲染與原本完全等值。首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）
    將整個模組「全端」放大 15%；about 頁不套用、維持原尺寸。要改倍率只要動下方那一行。
+
+   2026-12-10：新增 .bc-reviews-section--overlay —— 首頁 .feed--video 專用的 overlay 版
+   （絕對定位、膠囊底緣距影片區塊下緣 30px、.bc-reviews 上下 padding 歸零）。
    ============================================================ */
 
 /* 首頁專屬放大倍率（2026-10-07）：只命中首頁帶 .bc-reviews-section--lg 的 section；
@@ -33,6 +36,36 @@
    由 JS 讀取 scrollWidth 的跑馬燈會自動等比例（duration 隨內容變長，線性速度不變）。 */
 .bc-reviews-section--lg {
   --rv-scale: 1.15;
+}
+
+/* ============================================================
+   2026-12-10（使用者指示）：「bc-reviews overlay 顯示在 feed__video 上層，
+   置於 feed__video 從底部向上約 30px」
+   ------------------------------------------------------------
+   用法：只在首頁 .feed--video 內使用（該 section 有 position:relative、
+   z-index:0 建立 stacking context）。markup 已搬進該 section 尾端，
+   這裡把整個 section 改成絕對定位的 overlay：
+   - top/height 都不設 → 由內容決定（單列膠囊），不佔文件高度
+     ⇒ .feed__layer-parts（576 / 406 / 246px）與 .feed__video 的高度對齊不變。
+   - bottom: 30px＝膠囊「底緣」到影片區塊下緣的距離；因此下面把 .bc-reviews
+     的上下 padding 歸零（48/34/24px 只適用於獨立一條帶的版面），
+     否則實際間距會變成 30px ＋ padding。
+   - z-index: 3 → 高於 .feed--video::before/::after（上下 1.2% 深色帶，z-index:2）
+     與 in-flow 的蒙版層；影片層是 z-index:-1（最底）。
+   - pointer-events: none → 純裝飾文字，不阻擋影片區塊／底層元素的互動與點擊
+     （要恢復可點擊就拿掉這一行）。
+   - 30px 不乘 --rv-scale：需求是固定距離，桌機／手機都是 30px。
+   ============================================================ */
+.bc-reviews-section--overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  z-index: 3;
+  pointer-events: none;
+}
+.bc-reviews-section--overlay .bc-reviews {
+  padding: 0;
 }
 
 /* 包裹容器（about 頁內定位，僅提供寬度與上下間距；不改變原站 reviews 樣式） */

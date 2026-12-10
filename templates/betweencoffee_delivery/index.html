@@ -122,10 +122,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 
        [3] <section hidden class="hero bc-gunte-hero">（暫時隱藏）
        [4] <section hidden class="feed overflow-hidden">（其餘首頁內容，維持原狀）
-       [4b] 2026-11-18（使用者指示「section feed feed--video and bc-review 位置互換」）：
-            `.bc-reviews-section`（reviews 跑馬燈）與 `.feed--video`（烘焙影片蒙版）
-            互換 → 現在順序＝ 兩段 blank-small → reviews → blank-small → .feed--video。
-            兩者之間那個 .ftco-section-blank-small 留在原位（整頁總留白不變）。
+       [4b] 2026-12-10（使用者指示「bc-reviews overlay 顯示在 feed__video 上層，置於
+            feed__video 從底部向上約 30px」）：`.bc-reviews-section` 已整段搬進
+            `.feed--video` section 尾端、加 `.bc-reviews-section--overlay`（絕對定位、
+            膠囊底緣距區塊下緣 30px、不佔高度），不再是獨立的帶狀 section；
+            原位置只留三組 `.ftco-section-blank-small`。（2026-11-18 的「reviews 在上、
+            影片在下」互換已作廢。）
        2026-10-25（使用者指示）：四步咖啡旅程 Rive 圖示列（.bc-steps）與 SALON/STORE SEARCH
          大區塊（.bc-search）整組移至 about 頁（markup／CSS／JS 一併移轉），首頁不再輸出；
          原本夾在兩者之間與其後的 .ftco-section-blank-small 留白一併移除（避免孤立空白）。
@@ -690,11 +692,51 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 
 <section class="ftco-section-blank-small"></section>
 
-<!-- 2026-11-18（使用者指示「section feed feed--video and bc-review 位置互換」）：
-     reviews 跑馬燈（本區塊）與下方 .feed--video（烘焙影片蒙版）互換順序 ——
-     現在 reviews 在上、影片在下，兩者之間的 .ftco-section-blank-small 留在原位
-     （＝兩塊之間仍是同一段留白，整頁總留白不變）。區塊自身 markup 一字未改。 -->
-<section class="bc-reviews-section bc-reviews-section--lg" data-bc-reviews-reverse>
+<!-- 2026-12-10（使用者指示）：「bc-reviews overlay 顯示在 feed__video 上層，
+     置於 feed__video 從底部向上約 30px」⇒ 本區塊 markup 已整段搬進下方
+     .feed--video section 的尾端（class 追加 .bc-reviews-section--overlay；
+     絕對定位規則見 bc-reviews.css 同日註解）。2026-11-18 的「reviews 在上、
+     影片在下」互換在此作廢：原位置只剩三組 .ftco-section-blank-small 的留白
+     （reviews 不再佔一整條帶 → 影片區塊較先前上移約一個 reviews 帶的高度）。 -->
+
+
+<section class="ftco-section-blank-small"></section>
+
+<!-- 2026-12-10（使用者指示）：烘焙影片蒙版（.feed--video）；本區塊尾端
+     現在掛著 reviews 跑馬燈的 overlay（見檔尾 include，絕對定位不佔高度）。
+     2026-11-18 的「reviews 在上、影片在下」互換已作廢（reviews 不再是獨立 section）。 -->
+<!-- 2026-09-11：複製一組 .feed（第二組，加 .feed--video）；底層「背景圖片」
+     index_feed_image.png 改為影片容器（.feed__video > video roasting.webm）→
+     蒙版形狀輪廓內顯示的內容由靜態照片改為烘焙影片；蒙版幾何與 feedScroll 動畫
+     與第一組 .feed 完全相同（mask id 改為 feedMaskVideo/ExcludeFeedVideo，
+     避免同文件重複 id）。 -->
+<section class="feed feed--video overflow-hidden">
+    <div class="feed__video">
+        <video class="video" muted playsinline loop preload="none" aria-hidden="true"
+               data-feed-video>
+            <source src="{% static 'roasting.webm' %}" type="video/webm">
+            <source src="{% static 'media/roasting.mp4' %}" type="video/mp4">
+        </video>
+    </div>
+    <div class="feed__layer">
+        <div class="feed__layer-parts feed__layer-parts--01"></div>
+        <div class="feed__layer-parts feed__layer-parts--02"></div>
+    </div>
+    <div class="feed__mask_middle">
+        <svg id="_レイヤー_1_feedVideo" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 2430 570" fill="none">
+            <clipPath id="feedMaskVideo" clipPathUnits="objectBoundingBox" style="transform: scale(calc(1/2430), calc(1/570));">
+            <path d="m714.68,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-5.2c-1.98,0-3.6,1.37-4.83,4.08-1.24,2.73-1.86,5.82-1.86,9.28v344.44h5.2c1.97,0,3.58-1.36,4.83-4.08Z"/>
+            <path d="m2245.72,342.16V106.1h-11.88v246.46h5.2c4.45,0,6.68-3.46,6.68-10.39Z"/>
+            <path d="m1479.27,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-11.88v357.81h5.2c1.97,0,3.58-1.36,4.82-4.08Z"/>
+            <path d="m0,0v570h2430V0H0Zm504.23,564.12H14.29V5.88h157.38v458.02h11.88V5.88h150.69v458.02h11.88V5.88h158.12v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V115.01c0-33.15,9.77-59.63,29.32-79.43,19.54-19.79,46.64-29.69,81.29-29.69h241.26v449.11Zm382.3,109.12h-169.99V106.1h-11.88v458.02h-170V5.88h351.87v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V5.88h351.87v449.11Zm382.29-118.03h-170V106.1h-11.88v242.74h181.87v100.22h-181.87v11.88h181.87v103.18h-351.87V5.88h351.87v331.08Zm382.3-23.01c0,30.19-10.15,55.43-30.44,75.72-1.28,1.28-2.58,2.51-3.9,3.71h34.34v170.74h-169.25v-111.35h-12.62v111.35h-170V5.88h351.87v308.07Z"/>
+        </clipPath>
+        </svg>
+    </div>
+    <!-- 2026-12-10（使用者指示）：bc-reviews 跑馬燈 overlay 在影片區塊「上層」，
+         膠囊底緣距本區塊下緣 30px。絕對定位（.bc-reviews-section--overlay）⇒ 不佔
+         高度、不影響 .feed__layer-parts（576/406/246px）與 .feed__video 的高度對齊；
+         z-index:3 高於上下 1.2% 深色帶（z-index:2）與影片層（z-index:-1）。 -->
+<section class="bc-reviews-section bc-reviews-section--lg bc-reviews-section--overlay" data-bc-reviews-reverse>
     <div class="bc-reviews">
         <div class="reviews">
         <div class="reviewsInner">
@@ -939,40 +981,6 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
         </div>
     </div>
 </section>
-
-
-<section class="ftco-section-blank-small"></section>
-
-<!-- 2026-11-18（使用者指示「section feed feed--video and bc-review 位置互換」）：
-     本區塊（烘焙影片蒙版）原在 .bc-reviews-section「之前」，現在改到它「之後」
-     （reviews 在上、影片在下）。markup 與下方 IntersectionObserver 腳本皆未改動。 -->
-<!-- 2026-09-11：複製一組 .feed（第二組，加 .feed--video）；底層「背景圖片」
-     index_feed_image.png 改為影片容器（.feed__video > video roasting.webm）→
-     蒙版形狀輪廓內顯示的內容由靜態照片改為烘焙影片；蒙版幾何與 feedScroll 動畫
-     與第一組 .feed 完全相同（mask id 改為 feedMaskVideo/ExcludeFeedVideo，
-     避免同文件重複 id）。 -->
-<section class="feed feed--video overflow-hidden">
-    <div class="feed__video">
-        <video class="video" muted playsinline loop preload="none" aria-hidden="true"
-               data-feed-video>
-            <source src="{% static 'roasting.webm' %}" type="video/webm">
-            <source src="{% static 'media/roasting.mp4' %}" type="video/mp4">
-        </video>
-    </div>
-    <div class="feed__layer">
-        <div class="feed__layer-parts feed__layer-parts--01"></div>
-        <div class="feed__layer-parts feed__layer-parts--02"></div>
-    </div>
-    <div class="feed__mask_middle">
-        <svg id="_レイヤー_1_feedVideo" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 2430 570" fill="none">
-            <clipPath id="feedMaskVideo" clipPathUnits="objectBoundingBox" style="transform: scale(calc(1/2430), calc(1/570));">
-            <path d="m714.68,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-5.2c-1.98,0-3.6,1.37-4.83,4.08-1.24,2.73-1.86,5.82-1.86,9.28v344.44h5.2c1.97,0,3.58-1.36,4.83-4.08Z"/>
-            <path d="m2245.72,342.16V106.1h-11.88v246.46h5.2c4.45,0,6.68-3.46,6.68-10.39Z"/>
-            <path d="m1479.27,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-11.88v357.81h5.2c1.97,0,3.58-1.36,4.82-4.08Z"/>
-            <path d="m0,0v570h2430V0H0Zm504.23,564.12H14.29V5.88h157.38v458.02h11.88V5.88h150.69v458.02h11.88V5.88h158.12v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V115.01c0-33.15,9.77-59.63,29.32-79.43,19.54-19.79,46.64-29.69,81.29-29.69h241.26v449.11Zm382.3,109.12h-169.99V106.1h-11.88v458.02h-170V5.88h351.87v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V5.88h351.87v449.11Zm382.29-118.03h-170V106.1h-11.88v242.74h181.87v100.22h-181.87v11.88h181.87v103.18h-351.87V5.88h351.87v331.08Zm382.3-23.01c0,30.19-10.15,55.43-30.44,75.72-1.28,1.28-2.58,2.51-3.9,3.71h34.34v170.74h-169.25v-111.35h-12.62v111.35h-170V5.88h351.87v308.07Z"/>
-        </clipPath>
-        </svg>
-    </div>
 </section>
 
 
@@ -1195,10 +1203,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-09-04：yama-beer header-bot(_pc) + tax-nav 整合樣式（僅首頁需；fixed 右下、PC 專用）
      2026-09-21：header-bot「購物車 [ n ]」列改為隱藏（改由全站浮動購物車取代）、
                  並移除原本讓浮動購物車避讓到左側的規則（新位置＝Buy 按鈕正上方） -->
-<!-- 2026-09-06：reviews 水平跑馬燈（首頁 feed 下方反向版） -->
+<!-- 2026-09-06：reviews 水平跑馬燈（首頁為反向版）
+     ※ 2026-12-10 起首頁不再是一條獨立帶：section 已搬進 .feed--video 尾端當 overlay -->
 <!-- 2026-10-07：首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）→ 整個模組全端放大 15% -->
+<!-- 2026-12-10（使用者指示「overlay 顯示在 feed__video 上層、距底部約 30px」）：
+     首頁 section 追加 .bc-reviews-section--overlay ⇒ 版號 20261204a → 20261210a -->
 <!-- 2026-12-03（使用者指示）：reviewsBox__text 字重 600 → 500（稍輕）⇒ 版號 20261124b → 20261124c -->
-<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261204a">
+<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261210a">
 <link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261202a">
 <!-- 2026-11-23（使用者指示「bc-yama-deco『按照之前落單?』文字顏色設定為第二主題色」）：
      `.bc-yama .tax-nav a p > span:first-child` 的 #ba833a → var(--bc-theme2)
