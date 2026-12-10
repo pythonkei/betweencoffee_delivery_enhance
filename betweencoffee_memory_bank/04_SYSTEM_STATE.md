@@ -18,8 +18,8 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`d591afd8`（12-10；內容＝bc-reviews 跑馬燈改為 overlay 疊在首頁 `.feed--video` 上層、距底 30px）。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：首頁 `bc-reviews.css?v=20261210a`＋`--overlay`、1440/390 gap 30px、跑馬燈 ~80px/s、console 0 error |
-| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`d591afd8`（2026-12-10）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
+| 部署（Render） | ✅ 正常（待部署 0） | 現行 `live`＝`5b0eb731`（12-10；內容＝bc-reviews 跑馬燈改為 overlay 疊在首頁 `.feed--video` 上層、距底 30px）。**autoDeploy 已開啟（trigger: commit）⇒ push main 即自動部署**。線上複驗：首頁 `bc-reviews.css?v=20261210a`＋`--overlay`、1440/390 gap 30px、跑馬燈 ~80px/s、console 0 error |
+| 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`5b0eb731`（2026-12-10，程式碼；後續 docs commit 不影響畫面）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀
 
