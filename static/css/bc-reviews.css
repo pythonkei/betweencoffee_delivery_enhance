@@ -70,6 +70,31 @@
   padding: 0;
 }
 
+/* ============================================================
+   2026-12-11（使用者指示）：「bc-reviews 上下加白色水平線條，
+   並增加適當的間距」
+   ------------------------------------------------------------
+   只加在首頁 overlay 版（about 頁是獨立帶狀版面，維持原樣）：
+   - .bc-reviews 上下各一條 1px 白色細線，橫向滿版（左右貼齊視窗）。
+   - 線與膠囊之間留 --rv-gap（桌機 18px、≤768px 14px，皆乘 --rv-scale
+     ⇒ 首頁實際 20.7 / 16.1px）。
+   - 位置仍由 .bc-reviews-section--overlay 的 bottom:60px 決定，但現在
+     對齊的是「框的下緣（含下細線）」而非膠囊底緣 ⇒ 膠囊實際再上移
+     gap + 1px，整體上下留白比先前多約 21px（此即本次「增加間距」）。
+   - 細線是裝飾 → 不影響 section 的 pointer-events:none。
+   ============================================================ */
+.bc-reviews-section--overlay .bc-reviews {
+  --rv-gap: calc(18px * var(--rv-scale, 1));
+  padding: var(--rv-gap) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+}
+@media (max-width: 768px) {
+  .bc-reviews-section--overlay .bc-reviews {
+    --rv-gap: calc(14px * var(--rv-scale, 1));
+  }
+}
+
 
 /* 包裹容器（about 頁內定位，僅提供寬度與上下間距；不改變原站 reviews 樣式） */
 .bc-reviews {

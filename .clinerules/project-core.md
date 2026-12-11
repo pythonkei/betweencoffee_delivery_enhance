@@ -21,7 +21,7 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
-- **版本狀態**：live＝`08afed57`＋`bc-lineup.css?v=20261211b`（12-11）。
+- **版本狀態**：live＝`08afed57`；12-11 字帶空心字＋reviews 白線（`bc-lineup.css?v=20261211c`／`bc-reviews.css?v=20261211a`）。
 
 ## 2. 核心業務
 
@@ -41,12 +41,12 @@
 | `eshop/views/payment_views.py`、`eshop/consumers.py` | 支付／WebSocket |
 | `static/js/websocket-core.js` | 前端 WS 三層架構底層 |
 | `static/js/staff-order-management/base-order-renderer-v2.js` | 員工端渲染器基底 |
-| `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card` / `.bc-order-collapse`） |
-| `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP 跑馬燈；10 item 等寬無縫，見 `docs/home-lineup-band.md`） |
+| `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card`） |
+| `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP **Akzidenz 空心字**；10 item 等寬無縫，見 `docs/home-lineup-band.md`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段輪播）：`/about/` `.bc-search` 下方 |
-| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area 版面） |
+| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
-| `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end 硬切；`.bc-reviews-section` 下方） |
+| `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
 | `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | 首頁 `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content.html` 吃 `wwa_sfx` 加 id 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail` 1.4×） |
@@ -57,15 +57,15 @@
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 頁中段捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、黑面板＋白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
+| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
 
 ## 4. 開發規範
 
 - Python：flake8 + black + isort（`pyproject.toml`）；JS：ES6 class；CSS：`bc-` 前綴、BEM-ish。
-- **字型**：中文一律 `Noto Sans TC`（`Noto Serif TC`／`JP` 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
+- **字型**：中文一律 `Noto Sans TC`（Serif TC／JP 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
 - Commit：`feat|fix|docs|style|refactor|test|chore`；分支 `main`（生產）/ `develop` / `feature/*` / `bugfix/*`。
-- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`，同日多次改換字母）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`，換 `hero_*.webm` 直接覆蓋同名檔即可。
+- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`，換 `hero_*.webm` 直接覆蓋同名檔即可。
 - 前端改動完成定義：`manage.py check` 0 issue + 實際載入頁面無 console error + 目標尺寸/狀態實測。
 
 ## 5. 常見任務速查
@@ -75,7 +75,7 @@
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（自帶深底）。
 - **品牌舞台社群列已刪（12-09）**：`#bc-stage-socials` markup 已移除，樣式仍在 CSS。
-- **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（`--overlay` 距底 30px、z3）。
+- **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（`--overlay` 距底 60px＋上下 1px 白線、z3）。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 

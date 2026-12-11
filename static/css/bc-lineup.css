@@ -715,20 +715,41 @@
 .bc-lineup-band__word {
   grid-area: text;
   display: block;
-  font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
+  /* 2026-12-11（使用者指示）：「要用 Follow Your Rhythm 那支字型的外框線」
+     Follow Your Rhythm＝品牌舞台 #bc-stage-headline-fresh-beans 的 h1，
+     字型＝自架 Akzidenz Grotesk Pro Medium 500（--bc-font-akzidenz，
+     @font-face 在 bc-fonts.css ⇒ --bc-font-akzidenz；本檔次行仍留
+     Josefin Sans 為次要後備）。外框線做法見下方 @supports 區塊。 */
+  font-family: var(--bc-font-akzidenz, "Josefin Sans", "Noto Sans TC", sans-serif);
   font-size: var(--band-font);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
+  /* 字距 -0.05em：舞台 h1 為 -0.30938vw @ 6.25vw ≈ -0.0495em ⇒ 同值沿用 */
   letter-spacing: -0.05em;
   text-transform: uppercase;
+  color: #fff;
   animation: bc-lineup-band-roll-front 5s linear infinite;
   animation-play-state: paused;
-  /* 光學置中：Josefin Sans 的 ascender 遠高於 cap-height ⇒ line-height:1 時
-     字墨跡中心比行盒中心高約 0.12em（實測 1440 -11.5px／390 -6.5px），
-     而膠囊是盒對盒置中 ⇒ 看起來「圖片偏低」。用 position 把字往下補
-     （不用 translate：roll 動畫佔用；也不影響 .__text 的裁切盒幾何）。 */
+  /* 光學置中：實測（canvas actualBoundingBox，1440/字級 100px）Akzidenz
+     墨跡高 73px、墨跡中心距字盒頂 52px ⇒ 需上移 2px＝-0.02em（-0.02 × 字級
+     等比，全斷點通吃）。用 position 而非 translate：roll 動畫佔用
+     translate，且 position 不影響 .__text 裁切盒幾何。 */
   position: relative;
-  top: 0.12em;
+  top: var(--bc-word-lift, -0.02em);
+}
+
+/* 外框線（空心字）：-webkit-text-stroke 在 Chrome／Safari／Firefox(49+)
+   都支援；用 @supports 包住，不支援時自動退回上方實心白字（color:#fff）。
+   stroke 寬用 max(1px, .012em)：隨字級等比（100px 字 → 1.2px），
+   小尺寸（手機 390 = 53.6px → 0.64px）至少保 1px 才不會消失。
+   text-stroke 是「沿字形邊線置中描邊」⇒ 字面比實心版外擴半個 stroke
+   （≈0.6px），肉眼不可見。 */
+@supports (-webkit-text-stroke: 1px #fff) {
+  .bc-lineup-band__word {
+    color: transparent;
+    -webkit-text-stroke-width: max(1px, 0.012em);
+    -webkit-text-stroke-color: #fff;
+  }
 }
 
 .bc-lineup-band__word.is-back {

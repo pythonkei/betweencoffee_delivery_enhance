@@ -15,7 +15,7 @@
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸變數、地雷、格位）→ 改前必讀 | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation、換素材）→ 改前必讀 | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（400 正方＋`{ }` 括號、3s、goo） | 4K |
-| `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（LINE UP 跑馬燈；改前必讀） | 5K |
+| `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（LINE UP 空心字；改前必讀） | 9K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
 | `docs/keep-alive.md` | 防休眠／健康監控設定 | 3K |
 | `docs/guides/WEBSOCKET_MIGRATION_GUIDE.md` | WebSocket 三層架構與遷移 | 8K |

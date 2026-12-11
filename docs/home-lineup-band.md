@@ -9,6 +9,9 @@
 - **本專案禁用 `recruit` 字樣** ⇒ 根節點 `.bc-lineup-band`／`data-bc-lineup-band`、
   文字改 **「LINE UP」**、圖片 `static/images/lineup_01~05.webp`。
 - 2026-12-11 使用者指示：字型 **Josefin Sans**（參考站是 Syne）、**純裝飾**（不可點、`aria-hidden`）。
+- **2026-12-11 第二輪（使用者指示「不喜歡」Bungee Outline 試作、「要用 Follow Your Rhythm
+  那支字型的外框線」）⇒ 字型改 `Akzidenz Grotesk Pro` Medium 500 ＋ `-webkit-text-stroke`
+  空心字**（＝品牌舞台 `#bc-stage-headline-fresh-beans` 的大標同一支字型，見 §四之一）。
 
 ## 二、檔案
 
@@ -49,11 +52,37 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 | `--band-bleed`（左右全出血） | `×16` | `×64` |
 | 與下方卡片間距（`margin-bottom`） | `×48` | `×96` |
 
-- 字：`Josefin Sans` 700、`line-height:1`、`letter-spacing:-.05em`、`text-transform:uppercase`、白字。
-- **光學置中（`--word` 的 `position:relative` ＋ `top:.12em`）**：`line-height:1` 時，字墨跡中心
-  比行盒中心高約 **0.12em**（實測 1440 `-11.5px`／390 `-6.5px`；Josefin Sans 的 ascender
-  遠高於 cap-height），而膠囊是盒對盒置中 ⇒ 不補就會「圖片比字低」。補完各斷點殘差 ≤ 0.7px。
+- 字：**`Akzidenz Grotesk Pro`（`var(--bc-font-akzidenz)`，自架 woff2）500**、`line-height:1`、
+  `letter-spacing:-.05em`（舞台 h1 是 `-0.30938vw` @6.25vw ≈ `-.0495em`，同值）、
+  `text-transform:uppercase`、**空心白線外框**（§四之一）。
+- **光學置中（`--word` 的 `position:relative` ＋ `top:var(--bc-word-lift, -.02em)`）**：
+  `line-height:1` 時字墨跡中心不在行盒中心，Akzidenz 需**上移 `-.02em`**（實測 1440／字級 100px：
+  墨跡高 73px、墨跡中心距字盒頂 52px ⇒ `50 − 52 = -2px`）。7 斷點殘差 ≤ 0.72px。
+  （2026-12-11 首版為 Josefin Sans，需 `+.12em`；換字型務必重量，數值不可照抄。）
   用 `position/top`（不用 `translate`：roll 動畫佔用；也不用 `margin`：會改變置中算式）。
+
+### 四之一、空心字（外框線）實作
+
+```css
+@supports (-webkit-text-stroke: 1px #fff) {
+  .bc-lineup-band__word {
+    color: transparent;                       /* 填色挖空 */
+    -webkit-text-stroke-width: max(1px, 0.012em);  /* 100px 字 → 1.2px；390 → 1px 下限 */
+    -webkit-text-stroke-color: #fff;
+  }
+}
+```
+
+- **不用外框 webfont**（Bungee Outline 等試過被否決：字形調性與品牌／大標不符）。
+  改用「站內已有的 Akzidenz ＋ 描邊」⇒ 字骨架與 `Follow Your Rhythm` 大標 100% 一致、
+  零額外字型請求。
+- `@supports` 是保險：不支援 `-webkit-text-stroke` 的環境自動退回 `color:#fff` 實心字
+  （`.__word` 預設就有 `color:#fff`），不會變空白。
+- stroke 用 `max(1px, .012em)` 隨字級等比（1920＝1.6px、1440＝1.2px、390/320＝1px），
+  否則小尺寸會消失。stroke 沿字形邊線「置中」描邊 ⇒ 字面外擴半個 stroke（≈.6px），肉眼不可見。
+- 空心字**視覺重量比實心輕**，但字寬 354.4px（Josefin 版 370.8，−4.4%）⇒ item 520.4px、
+  跑馬燈線速度略慢約 3%（不需要補償 duration）。
+
 - 膠囊：`border-radius:100vmax`、`overflow:hidden`、內圖 `object-fit:cover` ＋ `scale(1.8)`；
   底色 `rgba(255,255,255,.08)` 當 lazy 載入前的墊底。
 - 全出血寫法＝`margin-inline: calc(var(--band-bleed) * -1)`，剛好打平 `.bc-lineup` 的
@@ -87,12 +116,18 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 2. **item 數不能少於 5×2**：要鋪滿視窗又接得回原點（5×單 item 寬恆大於視窗寬）。
 3. `pointer-events: none` ＋ `user-select: none`：純裝飾，不要為了「可點」拿掉（使用者指示）。
 4. 版號：改 `bc-lineup.css`／`bc-lineup.js` 都要升 `?v=`（WhiteNoise 快取 1 年），
-   本模組 2026-12-11＝CSS `?v=20261211b`（補字／膠囊光學置中）＋ JS `?v=20261211a`。
+   本模組 2026-12-11＝CSS `?v=20261211c`（Akzidenz 空心字）＋ JS `?v=20261211a`。
 5. `lineup_05.jpg` 已列 `.gitignore`（頁面用的是轉檔後的 `.webp`）；補新圖請一併轉 webp。
-6. **垂直對齊不要用「移動膠囊」或 `margin-top` 亂猜**：字形造成的偏移是固定的 `0.12em`，
-   已在 `.__word` 用 `position:relative; top:.12em` 補正；換字型／改 `line-height` 要重新量
-   （量法：canvas `measureText()` 取 `actualBoundingBoxAscent/Descent` 與 `fontBoundingBox*`
-   推算字墨跡中心，比對膠囊中心）。
+6. **垂直對齊不要用「移動膠囊」或 `margin-top` 亂猜**：字形造成的偏移是固定的 em 值，
+   現在是 `top:var(--bc-word-lift, -.02em)`；換字型／字重／改 `line-height` 要重新量。
+   **量法**：先注入 `.bc-lineup-band *{animation:none!important;translate:none!important}` 停掉
+   roll 動畫，再以 canvas `measureText()` 取 `actualBoundingBox*`／`fontBoundingBox*` 推算墨跡中心，
+   比對 `.bc-lineup-band__text` 的裁切盒中心。**不可直接量 `.__word` 的
+   `getBoundingClientRect()`**——它被 roll 動畫的 `translate` 汙染，量到的是動畫當下位置
+   （會得到 −40 ~ −90px 的假誤差）。
+7. **空心字＝`color:transparent` ＋ stroke**：這組合在「不支援 `-webkit-text-stroke`」的環境會
+   整段字消失 ⇒ 一定要包在 `@supports` 內，並保留預設 `color:#fff`。
+
 
 ## 八、驗收
 
@@ -100,5 +135,8 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 - 1920／1440／1200／1024／768／430／390／320：條帶寬＝視窗寬、無橫向溢出、item 10 個、
   5 張圖載入、字級與膠囊尺寸符合上表、動畫在跑（`translate` 有變化）、離開視口 `paused`、
   console error 0、`/about/` 不受影響。
-- 垂直對齊：暫停動畫（注入 `animation:none;translate:none`）後量「字墨跡中心 − 膠囊中心」，
-  8 個斷點皆 |Δ| ≤ 1px（補 `top:.12em` 前為 −6.5 ~ −15.5px）。
+- 垂直對齊：暫停動畫（注入 `animation:none;translate:none`）後量「字墨跡中心 − 裁切盒中心」，
+  8 個斷點皆 |Δ| ≤ 1px（Akzidenz 版實測 1920/1440/1024/768/430/390/320 全 ≤ 0.72px）。
+- 空心字：`color` 應為 `rgba(0,0,0,0)`、`-webkit-text-stroke-width` 為 1–1.6px、
+  `document.fonts.check('500 100px "Akzidenz Grotesk Pro"') === true`、字寬 354.4px @1440。
+
