@@ -1,0 +1,59 @@
+{% load static %}
+{% comment %}
+2026-12-10（使用者指示）：首頁新增「裝飾線稿輪播」。
+  需求原文：① 位置在 bc-deco-who 下方 ② 正方形，尺寸 640px ③ 每 3 秒切換一次
+            ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果
+  第二輪（同日）：② 尺寸 640 → 400；⑤ 外面套現成的 .bc-bracket-frame noise-img
+            括號動畫，置於 svg 中央，看起來像 { svg }
+  - markup：本 partial（deco_template-01.svg ～ deco_template-10.svg，共 10 張；
+            要增減張數只要照抄／刪掉一個 .bc-deco-carousel__item，JS 會自動適應該輪長度）
+            ＋ ani_border.svg 括號（寬＝舞台 1.9 倍 ⇒ 400 配 760）
+  - 樣式：static/css/bc-deco-carousel.css
+  - 腳本：static/js/bc-deco-carousel.js
+          （切換時呼叫 bc-brand-stage.js 的 window.BC_MEDIA_REVEAL，即品牌舞台
+            「Follow Your Rhythm」同一套 goo 濾鏡揭示；.bc-deco-carousel__item 的
+            filter: invert(1) 負責把黑線稿轉白，goo 掛在內層 <img> 上，兩層互不覆蓋）
+  - 掛載：index.html，緊接 <section class="bc-deco-who" id="bc-deco-who"> 之後
+  - loading="lazy"：10 張 SVG 合計約 120KB，且位置在首頁很下方 ⇒ 讓瀏覽器
+    等接近視口才抓（腳本也只在進視口後才開始輪播）。
+  - 第一張先帶 is-active：JS 還沒跑（或失敗）時至少看得到一張，不會整塊空白。
+{% endcomment %}
+<div class="bc-deco-carousel" data-bc-deco-carousel>
+    {% comment %} 括號框：現成的 .bc-bracket-frame noise-img ＋ noise_animation（同上兩頁用法），
+       素材＝static/images/ani_border.svg（2026-12-10 使用者指定，取代 coffee_border_02.svg）；
+       寬＝舞台的 1.9 倍（400 舞台配 760 括號），置中後看起來像 { svg }；
+       尺寸與置中修正的理由見 bc-deco-carousel.css 檔頭。 {% endcomment %}
+    <div class="bc-bracket-frame noise-img bc-deco-carousel__bracket">
+        <img src="{% static 'images/ani_border.svg' %}" class="noise_animation" alt="" width="600" height="480">
+    </div>
+    <div class="bc-deco-carousel__item is-active" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-01.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-02.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-03.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-04.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-05.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-06.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-07.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-08.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-09.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+    <div class="bc-deco-carousel__item" data-bc-deco-carousel-item>
+        <img src="{% static 'images/deco_template-10.svg' %}" alt="" width="600" height="650" loading="lazy" decoding="async">
+    </div>
+</div>

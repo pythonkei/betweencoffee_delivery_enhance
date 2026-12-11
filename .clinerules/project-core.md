@@ -8,7 +8,7 @@
 2. **預設不讀**：`docs/archive/**`、`docs/reports/**`（一次性報告）、`task_progress.md` 歷史段、`node_modules/**`、`media/**`、`*.log`、`_herocmp/**`、`js_analysis_report/**`。
 3. **讀文件順序**：`docs/INDEX.md` → 對應「活文件」→ 原始碼。Memory Bank 只在需要系統全貌時讀 `04` / `05`（各 ≤3KB）。
 4. **單次驗證迴圈**：改完 → `python3 manage.py check` → 前端才加跑一支 CDP 腳本 + 看 console error。**不要重跑整套驗證**，除非使用者要求回歸。
-5. **併發工具**：獨立的讀取／搜尋／指令放在同一輪呼叫，不要一問一答。
+5. **併發工具**：獨立的讀取／搜尋／指令同一輪呼叫，別一問一答。
 6. **回報格式**：結論 + `檔案:行號`；不貼大段程式碼、不重述已完成事項。
 7. **改檔前**：先 grep 同類命名／既有 class，沿用 `.bc-*` 命名與既有元件，不新增樣式體系。
 8. **改文件後**：跑 `python3 scripts/docs_size_check.py`；超標就把歷史段移到 `docs/archive/`，只留現況摘要。
@@ -42,14 +42,14 @@
 | `static/js/websocket-core.js` | 前端 WS 三層架構底層 |
 | `static/js/staff-order-management/base-order-renderer-v2.js` | 員工端渲染器基底 |
 | `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card` / `.bc-order-collapse`） |
-| `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接品牌舞台 `[2b]`；原 `bc-recommended-pages`） |
+| `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP 跑馬燈；10 item 等寬無縫，見 `docs/home-lineup-band.md`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段輪播）：`/about/` `.bc-search` 下方 |
-| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈＋社群；grid-area 版面） |
+| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area 版面） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end 硬切；`.bc-reviews-section` 下方） |
-| `bc-deco-who.css`、`partials/bc_deco_duo.html`＋`bc_who_content.html` | 首頁 `#bc-deco-who`：單杯 Rive（cheio；2026-12-09 移除 pingado）＋who 文字動畫，皆置中；`bc_who_content.html` 吃 `wwa_sfx` 加 SVG id 後綴 |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | 首頁 `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content.html` 吃 `wwa_sfx` 加 id 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
-| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail`＝字級 1.4×＋頂距） |
+| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail` 1.4×） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
@@ -88,12 +88,12 @@
 ## 7. 已知地雷（踩過）
 
 - **Rive 圖示（首頁四步）**：只有 `intro` timeline 會走到完整圖示；**不可 `stop()`/`scrub()`**，只能 `play()`（one-shot 播完自動 dispose，再 `play()` 從 frame 0 重來）。
-- **浮動購物車** z-index 必須 ≥ 100000（`.bc-attract-buy` 為 99999 且熱區有負 margin）。
+- **浮動購物車** z-index 必須 ≥ 100000（`.bc-attract-buy` 99999、熱區有負 margin）。
 - **全頁 MENU 層級**：`#bc-fullmenu`99995 ＜ `.bc-attract-buy`99999 ＜ `#bc-floating-cart`100000 ⇒ 選單開時後兩者靠 `body.bc-menu-open` 隱藏；入場 delay 只掛 `.bc-fm.is-entering`（JS 2.6s 後移除），否則 hover 被拖慢。
-- **`.bc-attract` 負 margin** 會讓「外層盒」與「可見長條」差 24px，量測一律量可見元素。
-- **Render free plan** 無 Redis：不要引入需要 Redis 的功能；Celery 任務同步執行。
+- **`.bc-attract` 負 margin**：外層盒與可見長條差 24px，量測一律量可見元素。
+- **Render free plan** 無 Redis：別引入需 Redis 的功能；Celery 同步執行。
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。
-- **`#bc-brand-stage` 是明確 `grid-area` 版面**：少一列（原社群列 `6/3/7/7`，≤991 為 `grid-column:1/7`）整列連 `padding-top` 一起消失、下方自動上移，不必補留白；另作者樣式（如 `display:flex`）會壓過 UA 的 `[hidden]`，要隱藏得寫作者 CSS。
+- **`#bc-brand-stage` 是明確 `grid-area` 版面**：少一列（含 `padding-top`）整列消失、下方自動上移，不必補留白；作者樣式（如 `display:flex`）會壓過 UA `[hidden]`，要隱藏得寫作者 CSS。
 - **首頁環形照片三處必須同步**：`.bc-stage-photo-list` 高（現 440/198vw）＋ `--bc-hand-img-w`（現 308/138.6vw，＝高 ÷ 1.4286）＋ 置中算式裡的「照片區高一半」（現 220/99vw）。只改一處會讓照片溢出或時鐘列中心偏掉。
 - **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。
 - **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。

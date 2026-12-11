@@ -170,6 +170,13 @@ yarn-error.log*
 
 # 外部站台參考素材（2026-11-26：deltacafes 頁面副本與其 deco SVG 原型，頁面無引用；
 # 留在本機比對用，不入版控 → 避免被當成靜態資產一起部署）
+# ⚠ 2026-12-11：`deco_template-*.svg` 已從忽略清單移除 —— 首頁 #bc-deco-carousel
+#   （partials/bc_deco_carousel.html）已實際引用這 10 支，不入庫會讓正式站 404。
+#   deco_11.svg 仍無任何頁面引用，維持忽略。
 /deltacafes.com/
-/static/images/deco_template-*.svg
 /static/images/deco_11.svg
+
+# 字帶素材（首頁 .bc-lineup-band）：頁面用 lineup_05.webp（由 lineup_05.jpg 轉檔，
+# Pillow quality 82、720×720，84KB → 29KB）；原始 jpg 僅本機留底比對
+# （比照 /static/images/photoarea/pa-3__.webp 的做法）
+/static/images/lineup_05.jpg

@@ -1,0 +1,117 @@
+/* ============================================================
+   bc-deco-carousel.css — 首頁「裝飾線稿輪播」（2026-12-10 使用者指示）
+
+   需求原文：
+     ① 位置在 bc-deco-who 下方
+     ② 正方形，尺寸 400px（2026-12-10 第二輪：640 → 400）
+     ③ 每 3 秒切換一次
+     ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果
+     ⑤（第二輪追加）外面套現成的 `.bc-bracket-frame noise-img` 括號動畫，
+        看起來像 { svg }
+
+   markup：templates/betweencoffee_delivery/partials/bc_deco_carousel.html
+           （static/images/deco_template-01.svg ～ deco_template-10.svg，共 10 張）
+   腳本　：static/js/bc-deco-carousel.js
+           （3s 輪播；每次切換呼叫 bc-brand-stage.js 開放的 window.BC_MEDIA_REVEAL，
+             與品牌舞台「Follow Your Rhythm」文字／環形第一張照片同一組 goo 濾鏡時間軸）
+   掛載　：index.html 的 #bc-deco-who 區塊正下方
+   ------------------------------------------------------------
+   ◎ 為什麼「反相」在外層、goo 濾鏡在內層：
+     這 10 支 SVG 沒有任何 fill／stroke 屬性 ⇒ 預設填色是黑（#000），
+     直接放在 #0e0e0e 的黑底上等於看不見 → 需要 invert(1) 轉成白線稿。
+     但 BC_MEDIA_REVEAL 會把 `filter: url(#goo-xxx)` 直接寫進**被揭示元素的
+     inline style**（時間軸結束再清成空字串），若 invert 與它擠在同一元素上會被蓋掉。
+     因此分兩層：
+       .bc-deco-carousel__item（常駐 filter: invert(1)，只負責變白）
+         └─ <img>（切換時由 JS 交給 goo 揭示；同一時間只有這層有 inline filter）
+   ◎ 尺寸：舞台（正方形）＝ --dc-stage = min(400px, (100vw - 40px) / 1.9)
+     桌面 400×400；手機為了讓括號完整入鏡一起等比縮小（390 ⇒ 舞台 184、括號 350）。
+   ◎ 圖檔是 600×650 的 viewBox（略高於寬）⇒ object-fit: contain 置中，不變形。
+   ◎ 括號框（⑤）用現成素材 static/images/ani_border.svg（2026-12-10 使用者指定，
+     取代第一輪的 coffee_border_02.svg），沒有現成的「包住內容」尺寸，因此本檔自己算：
+     viewBox 600×480，實測墨跡 bbox（getBBox）＝ x 18.6–581.4、y 83–406
+     ⇒ 內緣淨空 405.5 × 323（＝0.6758W × 0.5383W，W＝框寬）。
+     要包住 400 的方框 ⇒ 下限 W ＝ 400 / 0.5383 ≈ 743；取 W = 760（＝舞台的 1.9 倍）：
+       垂直淨空 409 ⇒ 上下各 4.5px（括號尖幾乎貼齊方框上下緣）
+       水平淨空 513.6 ⇒ 左右各 56.8px（左右留白本來較寬，是括號形狀使然）
+     墨跡中心 (300, 244.5) 比框中心 (300, 240) 偏 0 / +4.5 ⇒ transform 再補
+     -0.94%（Y），讓「視覺中心」對齊舞台中心（純幾何置中會看起來偏下）。
+     高度溢出舞台 ＝ (1.9×0.8 − 1)/2 ＝ 0.26×舞台，加上上面的 0.94% 修正（≈0.014×舞台）⇒
+     上方 padding 取 0.275×舞台（400 ⇒ 110px），括號才不會壓到 #bc-deco-who 的文字。
+   ============================================================ */
+
+/* ---------- 區塊：緊接 #bc-deco-who 下方、內容置中 ---------- */
+.bc-deco-carousel-section {
+    /* 舞台邊長：桌面 400；窄螢幕讓「舞台＋括號」整組塞進可視寬度（左右各 20px 留白） */
+    --dc-stage: min(400px, calc((100vw - 40px) / 1.9));
+    display: flex;
+    justify-content: center;
+    /* 上緣 ＝ 括號溢出舞台的量（0.26 × 舞台）＋ 墨跡中心修正上移的 0.94%×括號高（≈0.014 × 舞台）
+       ＝ 0.275 × 舞台（400 ⇒ 110px），剛好讓括號上緣落在 who 區下內距之內、不壓到它的文字；
+       下緣：本區塊之後是 hidden 的 capabilities／gunte hero（不佔高度），
+       這道 fluid 留白就是頁面最後一屏的收尾空間。 */
+    padding: calc(var(--dc-stage) * 0.275) 20px clamp(72px, 10vw, 144px);
+    max-width: 1920px;
+    margin: 0 auto;
+}
+
+/* ---------- 方形舞台 ---------- */
+.bc-deco-carousel {
+    position: relative;
+    width: var(--dc-stage);     /* ② 桌面 400px（<400 的可視寬度時等比縮） */
+    aspect-ratio: 1 / 1;        /* 正方形（高度跟著寬度） */
+    flex: 0 0 auto;
+    isolation: isolate;         /* 括號／線稿的 z-index 只在舞台內比較 */
+}
+
+/* ---------- 括號框：{ svg }（現成 .bc-bracket-frame noise-img ＋ noise_animation） ---------- */
+.bc-deco-carousel .bc-deco-carousel__bracket {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* 置中 ＋ 依墨跡 bbox 修正視覺中心（見檔頭「括號框」那段） */
+    transform: translate(-50%, -50.94%);
+    width: 190%;                /* ⑤ 1.9 × 舞台 ⇒ 400 的舞台配 760 的括號 */
+    max-width: none;            /* 蓋掉 .noise-img 在 ≤767 的 width: 32vw */
+    display: block;             /* 同上（.noise-img 會變 flex） */
+    z-index: 1;                 /* 線稿（.is-active 是 2）在上，括號墊在下 */
+    pointer-events: none;
+}
+
+.bc-deco-carousel .bc-deco-carousel__bracket img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ---------- 每一張線稿：疊在同一個方形舞台上 ---------- */
+.bc-deco-carousel__item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    /* 換圖的淡出／淡入（與 goo 揭示同時進行：進場那張一邊收斂、一邊淡入） */
+    transition: opacity .3s cubic-bezier(.4, 0, .2, 1);
+    /* SVG 是黑色線稿 → 反相成白（見檔頭「為什麼分兩層」）；
+       只掛在這一層，內層 <img> 的 inline goo filter 才不會把它蓋掉 */
+    filter: invert(1);
+    pointer-events: none;
+}
+
+.bc-deco-carousel__item.is-active {
+    opacity: 1;
+    z-index: 2;                 /* 進場那張壓在正在淡出的前一張之上 */
+}
+
+.bc-deco-carousel__item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;        /* 600×650 → 正方形置中、不變形 */
+}
+
+/* 減少動態偏好：不做淡入淡出（切換仍進行，只是硬切；goo 揭示由 JS 跳過） */
+@media (prefers-reduced-motion: reduce) {
+    .bc-deco-carousel__item {
+        transition: none;
+    }
+}

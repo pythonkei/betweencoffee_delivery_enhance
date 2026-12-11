@@ -646,3 +646,189 @@
     transition: flex-grow 0.8s var(--lineup-ease-1);
   }
 }
+
+/* ============================================================
+   字帶：LINE UP ＋ 膠囊照片跑馬燈（.bc-lineup-band）
+   2026-12-11 建立（使用者指示）：移植 tochigi-nakamura.com 首頁
+   `.t-recruit-contents__detail-textSlide` 的 UI 與響應式行為，文字改「LINE UP」、
+   圖片 lineup_01~05.webp；位置＝`.bc-lineup` 內、`.bc-lineup__list` 之前。
+   markup＝partials/bc_lineup_band.html、腳本＝bc-lineup.js（切 .is-running）。
+   ------------------------------------------------------------------
+   數值來源（實測參考站 main.css，換算成本模組既有的 --spacing 流體單位）：
+     · 文字 100（≥64rem）／55（<64rem）spacing、字重 700、line-height 1、
+       字距 -0.05em（參考站用 Syne；本專案依 UIUX 規範改用 Josefin Sans）
+     · 文字裁切盒高 120／66 spacing；item 間距（column-gap＋padding-right）28／16
+     · 膠囊 110×80 ／70×50、border-radius 100vmax、內圖 object-fit cover＋scale(1.8)
+     · 左右全出血＝打平 .bc-lineup 的 padding-inline（64／16 spacing）
+       （參考站是 width:calc(100% + 80px)＋margin-left:-40px，同義寫法）
+   ------------------------------------------------------------------
+   ⚠ 無縫前提：橫移距離是「每個 item 自己寬度的 -500%」＝5 個 item ⇒
+     所有 item 必須等寬（文字相同＋膠囊固定尺寸）且總數是 5 的倍數；
+     本頁 10 個＝5 張圖 ×2 輪。只改單一 item 的文案／尺寸才會破。
+   ⚠ 播放：預設 paused，由 bc-lineup.js 的 IntersectionObserver 進視口時給 root
+     `.is-running`；prefers-reduced-motion: reduce 時動畫整組關閉
+     （front 靜止顯示、back 停在裁切盒外 ⇒ 只看到一行字）。
+   ============================================================ */
+.bc-lineup-band {
+  --band-bleed: calc(var(--spacing) * 16);
+  --band-h: calc(var(--spacing) * 66);
+  --band-font: calc(var(--spacing) * 55);
+  --band-gap: calc(var(--spacing) * 16);
+  --band-pill-w: calc(var(--spacing) * 70);
+  --band-pill-h: calc(var(--spacing) * 50);
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  /* 全出血：負 margin 打平 .bc-lineup 的左右內距 ⇒ 字帶左右到邊 */
+  margin: 0 calc(var(--band-bleed) * -1) calc(var(--spacing) * 48);
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+  /* 純裝飾：不吃滑鼠事件（不選字、不拖圖） */
+  pointer-events: none;
+}
+
+.bc-lineup-band__item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  column-gap: var(--band-gap);
+  padding-right: var(--band-gap);
+  will-change: translate;
+  animation: bc-lineup-band-slide 25s linear infinite;
+  animation-play-state: paused;
+}
+
+.bc-lineup-band.is-running .bc-lineup-band__item {
+  animation-play-state: running;
+}
+
+/* 文字：front／back 疊在同一個 grid area ⇒ 一層往上滾出、一層從下滾進 */
+.bc-lineup-band__text {
+  display: grid;
+  grid-template-areas: "text";
+  align-items: center;
+  height: var(--band-h);
+  overflow: hidden;
+}
+
+.bc-lineup-band__word {
+  grid-area: text;
+  display: block;
+  font-family: "Josefin Sans", "Noto Sans TC", sans-serif;
+  font-size: var(--band-font);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  animation: bc-lineup-band-roll-front 5s linear infinite;
+  animation-play-state: paused;
+}
+
+.bc-lineup-band__word.is-back {
+  /* 起始位置在裁切盒下方；滾動時與 front 同步 */
+  translate: 0 100%;
+  animation-name: bc-lineup-band-roll-back;
+}
+
+.bc-lineup-band.is-running .bc-lineup-band__word {
+  animation-play-state: running;
+}
+
+/* 波浪感：每 5 個 item 為一輪遞增 0.25s（與橫移 -500% 對齊 ⇒ 循環無縫） */
+.bc-lineup-band__item:nth-child(5n + 1) .bc-lineup-band__word {
+  animation-delay: 0.25s;
+}
+
+.bc-lineup-band__item:nth-child(5n + 2) .bc-lineup-band__word {
+  animation-delay: 0.5s;
+}
+
+.bc-lineup-band__item:nth-child(5n + 3) .bc-lineup-band__word {
+  animation-delay: 0.75s;
+}
+
+.bc-lineup-band__item:nth-child(5n + 4) .bc-lineup-band__word {
+  animation-delay: 1s;
+}
+
+.bc-lineup-band__item:nth-child(5n) .bc-lineup-band__word {
+  animation-delay: 1.25s;
+}
+
+/* 膠囊照片 */
+.bc-lineup-band__img {
+  flex: none;
+  width: var(--band-pill-w);
+  height: var(--band-pill-h);
+  border-radius: 100vmax;
+  overflow: hidden;
+  /* lazy 載入前的底色，避免膠囊看起來是「洞」 */
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bc-lineup-band__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.8;
+}
+
+@media (min-width: 64rem) {
+  .bc-lineup-band {
+    --band-bleed: calc(var(--spacing) * 64);
+    --band-h: calc(var(--spacing) * 120);
+    --band-font: calc(var(--spacing) * 100);
+    --band-gap: calc(var(--spacing) * 28);
+    --band-pill-w: calc(var(--spacing) * 110);
+    --band-pill-h: calc(var(--spacing) * 80);
+    margin-bottom: calc(var(--spacing) * 96);
+  }
+}
+
+/* 橫移：-500% ＝ 5 個 item 寬（需與 item 數為 5 的倍數搭配） */
+@keyframes bc-lineup-band-slide {
+  to {
+    translate: -500%;
+  }
+}
+
+/* front：往上滾出；33% 走完、之後停在盒外 */
+@keyframes bc-lineup-band-roll-front {
+  0% {
+    translate: 0 0;
+  }
+
+  33% {
+    translate: 0 -100%;
+  }
+
+  66%,
+  100% {
+    translate: 0 -100%;
+  }
+}
+
+/* back：從盒下滾進，對齊 front 的節奏 */
+@keyframes bc-lineup-band-roll-back {
+  0% {
+    translate: 0 100%;
+  }
+
+  33% {
+    translate: 0 0;
+  }
+
+  66%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-lineup-band__item,
+  .bc-lineup-band__word {
+    animation: none;
+  }
+}

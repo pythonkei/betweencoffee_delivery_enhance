@@ -33,6 +33,14 @@
        （rootMargin 600px）「進視口才載入＋播放、離開視口暫停」。
      · 桌機（≥64rem 且有 hover）行為完全不變：hover 播放、離開暫停。
      · 斷點／觸控能力改變（旋轉、外接滑鼠）時重新判斷模式（原本只 clear()）。
+
+   2026-12-11（使用者指示）：新增「字帶」（LINE UP ＋ 膠囊照片跑馬燈，移植
+   tochigi-nakamura.com 首頁 textSlide 字帶；markup＝partials/bc_lineup_band.html、
+   樣式＝bc-lineup.css 尾端 .bc-lineup-band 區塊）。
+   本檔只負責「進視口才跑」：IntersectionObserver（rootMargin 200px）切
+   [data-bc-lineup-band] 的 .is-running（animation-play-state: paused ⇄ running）；
+   prefers-reduced-motion: reduce 時不加 class（CSS 已把動畫整組關掉）。
+   字帶雖然長在 [data-bc-lineup] 內，但與雙卡的 hover／影片邏輯無關 ⇒ 在 init() 獨立初始化。
    ============================================================ */
 (function () {
   'use strict';
@@ -43,6 +51,11 @@
   var ACTIVE = 'is-hover-active';
   var INACTIVE = 'is-hover-inactive';
   var AUTOPLAY_ATTR = 'data-lineup-autoplay';
+
+  /* 2026-12-11：字帶（見檔頭） */
+  var BAND_SELECTOR = '[data-bc-lineup-band]';
+  var BAND_READY = 'data-lineup-band-ready';
+  var REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
   /* 2026-10-25：卡片背景由 webp 圖改為 WebM 影片。<video> 標記為
      preload="none"，接近視口（rootMargin 600px）才由 warmVideo 轉 auto
@@ -261,10 +274,71 @@
     sync();
   }
 
+  /* 2026-12-11：字帶只管「跑不跑」——CSS 預設 animation-play-state: paused，
+     進視口（前後各留 200px）才加 .is-running 讓 25s 橫移＋5s 滾字跑起來，
+     離開視口移除 ⇒ 使用者停在頁面上方時，下方 10 個 item 不會空轉。 */
+  function prefersReducedMotion() {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(REDUCED_QUERY).matches
+    );
+  }
+
+  /* 字帶的圖片在 markup 是 loading="lazy"，但 .bc-lineup-band 是 overflow:hidden，
+     被裁切在可視範圍外的 item（第 4、5 張）intersection 永遠是空 ⇒ 瀏覽器不會載入，
+     直到橫移動畫把它們推進來才補圖（會看到灰底膠囊一閃）。
+     做法：字帶接近視口時（同一個 observer）把場內 <img> 轉成 eager，並用 new Image()
+     預熱 HTTP 快取；預熱後真正進畫面時直接命中快取。 */
+  function warmBandImages(band) {
+    Array.prototype.forEach.call(band.querySelectorAll('img'), function (img) {
+      if (img.getAttribute('loading') === 'lazy') {
+        img.setAttribute('loading', 'eager');
+      }
+      if (!img.getAttribute('data-band-warmed')) {
+        img.setAttribute('data-band-warmed', '1');
+        var warm = new window.Image();
+        warm.src = img.currentSrc || img.src;
+      }
+    });
+  }
+
+  function setupBand(band) {
+    if (band.getAttribute(BAND_READY) === '1') {
+      return;
+    }
+    band.setAttribute(BAND_READY, '1');
+
+    /* 偏好減少動態：CSS 的 @media 已 animation: none ⇒ 不加 class（靜止顯示） */
+    if (prefersReducedMotion()) {
+      return;
+    }
+
+    /* 沒有 IntersectionObserver 的老瀏覽器：直接長跑，不做視口判斷 */
+    if (typeof window.IntersectionObserver !== 'function') {
+      band.classList.add('is-running');
+      warmBandImages(band);
+      return;
+    }
+
+    var io = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('is-running', entry.isIntersecting);
+        if (entry.isIntersecting) {
+          warmBandImages(entry.target);
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    io.observe(band);
+  }
+
   function init() {
     Array.prototype.forEach.call(
       document.querySelectorAll(ROOT_SELECTOR),
       setup
+    );
+    Array.prototype.forEach.call(
+      document.querySelectorAll(BAND_SELECTOR),
+      setupBand
     );
   }
 

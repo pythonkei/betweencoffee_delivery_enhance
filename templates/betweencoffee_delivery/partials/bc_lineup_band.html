@@ -1,0 +1,38 @@
+{% load static %}{% get_static_prefix as bc_lineup_sp %}
+{% comment %}
+  bc_lineup_band.html — 首頁「推薦頁面」字帶（LINE UP ＋ 膠囊照片跑馬燈）
+  2026-12-11 建立（使用者指示）：移植 tochigi-nakamura.com 首頁
+  `.t-recruit-contents__detail-textSlide` 的 UI 與響應式行為；位置＝
+  `.bc-lineup`（#bc-lineup）內、`.bc-lineup__list` 之前（雙卡正上方）。
+  ------------------------------------------------------------------
+  · 命名：本專案一律不用 "recruit"（參考站該處是招募字帶）⇒ 根節點
+    .bc-lineup-band ＋ data-bc-lineup-band；文字改 "LINE UP"、
+    圖片 static/images/lineup_01~05.webp。
+  · 結構：每個 item ＝ 文字（兩層 span 疊在同一個 grid area：front 往上滾出、
+    back 從下滾進）＋ 膠囊照片。共 10 個 item ＝ 5 張圖 × 2 輪。
+    橫移動畫距離＝每個 item 自己寬度的 -500％＝5 個 item ⇒ 要有第二輪才鋪得滿
+    視窗（5×item 恆大於視窗寬）又能接回原點。
+    ⚠ 前提：所有 item 必須等寬（文字相同＋膠囊固定尺寸）才能無縫；
+      若日後某個 item 換成不同長度的字，無縫會破。
+  · 純裝飾（2026-12-11 使用者指示）：整段 aria-hidden="true"、圖片 alt=""、
+    不可點（CSS pointer-events: none），不搶焦點也不被朗讀 10 次 "LINE UP"。
+  · 樣式 static/css/bc-lineup.css 的 .bc-lineup-band 區塊（共用 --spacing）；
+    腳本 static/js/bc-lineup.js（進視口才加 .is-running，離開視口暫停）。
+  · 用 get_static_prefix ＋巢狀 for 產生 10 個 item，不貼 10 段重複 markup
+    （外層 for 只是「2 輪」計數器，值本身不使用）。
+{% endcomment %}
+<div class="bc-lineup-band" data-bc-lineup-band aria-hidden="true">
+  {% for band_round in "12" %}{% for band_idx in "12345" %}
+  <div class="bc-lineup-band__item">
+    <div class="bc-lineup-band__text">
+      <span class="bc-lineup-band__word is-front">LINE UP</span>
+      <span class="bc-lineup-band__word is-back">LINE UP</span>
+    </div>
+    <div class="bc-lineup-band__img">
+      <img src="{{ bc_lineup_sp }}images/lineup_0{{ band_idx }}.webp"
+           alt="" width="720" height="720" loading="lazy"
+           fetchpriority="low" decoding="async">
+    </div>
+  </div>
+  {% endfor %}{% endfor %}
+</div>

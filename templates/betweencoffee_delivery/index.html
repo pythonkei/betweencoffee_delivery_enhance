@@ -106,6 +106,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        [2] <section class="hero bc-brand-stage-hero">（第一屏＝品牌舞台，內含 #bc-brand-stage）
        [2b] <aside class="bc-lineup">（推薦雙卡；2026-10-24 由 .feed--video 下方搬到
             品牌舞台正下方，中間不插留白 section）
+       [2b-a] `.bc-lineup-band`「字帶」（2026-12-11 使用者指示：移植
+            tochigi-nakamura.com 首頁 `.t-recruit-contents__detail-textSlide`
+            的橫向字帶 → 改字「LINE UP」、圖片 lineup_01~05.webp；命名不用 recruit）。
+            位置＝`<aside class="bc-lineup">` 內、`.bc-lineup__list` 之前；
+            markup＝partials/bc_lineup_band.html（10 個 item＝5 圖 ×2 輪）、
+            樣式＝bc-lineup.css 尾端 `.bc-lineup-band` 區塊、腳本＝bc-lineup.js
+            （進視口才加 `.is-running`）。純裝飾：整段 aria-hidden、不可點。
        [2b-2] <section class="bc-home-service">（咖啡豆製程捲動模組；2026-10-30 移植
             union-tec.jp 首頁 homeService —— 膠囊 clip-path 隨捲動放大到滿版、
             四段製程圖片輪播／模糊轉清晰、左側標籤與網格字母。位置＝推薦雙卡與
@@ -123,9 +130,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        [3] <section hidden class="hero bc-gunte-hero">（暫時隱藏）
        [4] <section hidden class="feed overflow-hidden">（其餘首頁內容，維持原狀）
        [4b] 2026-12-10（使用者指示「bc-reviews overlay 顯示在 feed__video 上層，置於
-            feed__video 從底部向上約 30px」）：`.bc-reviews-section` 已整段搬進
+            feed__video 從底部向上約 30px」；同日第二輪「再向上移 30px」⇒ 60px）：
+            `.bc-reviews-section` 已整段搬進
             `.feed--video` section 尾端、加 `.bc-reviews-section--overlay`（絕對定位、
-            膠囊底緣距區塊下緣 30px、不佔高度），不再是獨立的帶狀 section；
+            膠囊底緣距區塊下緣 60px、不佔高度），不再是獨立的帶狀 section；
             原位置只留三組 `.ftco-section-blank-small`。（2026-11-18 的「reviews 在上、
             影片在下」互換已作廢。）
        2026-10-25（使用者指示）：四步咖啡旅程 Rive 圖示列（.bc-steps）與 SALON/STORE SEARCH
@@ -274,6 +282,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
          露出左側 **80%** ⇒ 同一組變數改值（--bg-cup-h 227.74339／≥64rem
          394.75165、x 0.8、y 0.5）；COFFEE 卡（45%／70%）與共用公式仍不動。 -->
 <aside class="bc-lineup" id="bc-lineup" data-bc-lineup data-cols="2">
+    {% include 'betweencoffee_delivery/partials/bc_lineup_band.html' %}
     <div class="bc-lineup__list">
         <a href="{% url 'coffee_menu' %}" class="bc-lineup__link bc-lineup__link--cup">
             <div class="bc-lineup-page__bg" aria-hidden="true">
@@ -450,6 +459,24 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
     <div class="bc-deco-who__text">
         {% include 'betweencoffee_delivery/partials/bc_who_content.html' with wwa_sfx='-b' %}
     </div>
+</section>
+
+
+<!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」，位置＝#bc-deco-who 正下方。
+     需求原文：「將 deco_template-01.svg ～ deco_template-10.svg 製作輪播動畫；
+               ① 位置在 bc-deco-who 下方 ② 正方形，尺寸 640px
+               ③ 每 3 秒切換一次 ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果」
+     第二輪（同日）：「尺寸 640 → 400」＋「套現成的 bc-bracket-frame noise-img 括號動畫，
+                置於 svg 中央，看起來像 { svg }」
+     - markup：partials/bc_deco_carousel.html（10 張 .bc-deco-carousel__item＋ani_border.svg 括號；2026-12-11 由 coffee_border_02.svg 換版）
+     - 樣式：static/css/bc-deco-carousel.css（舞台 400×400；括號＝舞台 1.9 倍＝760 寬、
+              垂直溢出 0.26×舞台＋落點修正 ⇒ 上方 padding 取 0.275×舞台（400 ⇒ 110px）；窄螢幕整組等比縮進可視寬度）
+     - 腳本：static/js/bc-deco-carousel.js（3s 輪播；每次切換呼叫 bc-brand-stage.js 的
+             window.BC_MEDIA_REVEAL＝品牌舞台「Follow Your Rhythm」同一套 goo 揭示）
+     - 反相：這 10 支 SVG 無 fill／stroke ⇒ 預設黑色，黑底看不見，故 .bc-deco-carousel__item
+             常駐 filter: invert(1) 轉白；goo 濾鏡只掛內層 <img>（兩層互不覆蓋） -->
+<section class="bc-deco-carousel-section" id="bc-deco-carousel">
+    {% include 'betweencoffee_delivery/partials/bc_deco_carousel.html' %}
 </section>
 
 
@@ -693,7 +720,8 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <section class="ftco-section-blank-small"></section>
 
 <!-- 2026-12-10（使用者指示）：「bc-reviews overlay 顯示在 feed__video 上層，
-     置於 feed__video 從底部向上約 30px」⇒ 本區塊 markup 已整段搬進下方
+     置於 feed__video 從底部向上約 30px」（同日晚再上移 30px ⇒ 60px）
+     ⇒ 本區塊 markup 已整段搬進下方
      .feed--video section 的尾端（class 追加 .bc-reviews-section--overlay；
      絕對定位規則見 bc-reviews.css 同日註解）。2026-11-18 的「reviews 在上、
      影片在下」互換在此作廢：原位置只剩三組 .ftco-section-blank-small 的留白
@@ -733,7 +761,8 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
         </svg>
     </div>
     <!-- 2026-12-10（使用者指示）：bc-reviews 跑馬燈 overlay 在影片區塊「上層」，
-         膠囊底緣距本區塊下緣 30px。絕對定位（.bc-reviews-section--overlay）⇒ 不佔
+         膠囊底緣距本區塊下緣 60px（第一輪 30px、第二輪再上移 30px）。
+         絕對定位（.bc-reviews-section--overlay）⇒ 不佔
          高度、不影響 .feed__layer-parts（576/406/246px）與 .feed__video 的高度對齊；
          z-index:3 高於上下 1.2% 深色帶（z-index:2）與影片層（z-index:-1）。 -->
 <section class="bc-reviews-section bc-reviews-section--lg bc-reviews-section--overlay" data-bc-reviews-reverse>
@@ -1171,7 +1200,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      稍微加大」⇒ 底部標籤 font-size 16 → 18 spacing（@1440 13.6 → 15.3px）、
      未 hover 卡片 14 → 15、font-weight 300 → 500。
      `<64rem` 直向堆疊不動。版號 20261124b → 20261207a → 20261207b → 20261207c。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261207e">
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261211a">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
      版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。
@@ -1186,6 +1215,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      容器換成 .bc-deco-who；另把 `.who-content` 的 flex 對齊由 flex-end 覆寫成 center。
      ⚠ 必須排在 bc-who.css 之後（同特異度 0,2,0 靠載入順序取勝）。見該檔檔頭說明。 -->
 <link rel="stylesheet" href="{% static 'css/bc-deco-who.css' %}?v=20261209b">
+<!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
+     每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
+     .bc-deco-carousel，與其他模組不共用選擇器。 -->
+<link rel="stylesheet" href="{% static 'css/bc-deco-carousel.css' %}?v=20261210d">
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源。
      版號 20260825b → 20261027a：模組整體放大＋頁面置中。
@@ -1207,9 +1240,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      ※ 2026-12-10 起首頁不再是一條獨立帶：section 已搬進 .feed--video 尾端當 overlay -->
 <!-- 2026-10-07：首頁 section 追加 .bc-reviews-section--lg（--rv-scale:1.15）→ 整個模組全端放大 15% -->
 <!-- 2026-12-10（使用者指示「overlay 顯示在 feed__video 上層、距底部約 30px」）：
-     首頁 section 追加 .bc-reviews-section--overlay ⇒ 版號 20261204a → 20261210a -->
+     首頁 section 追加 .bc-reviews-section--overlay ⇒ 版號 20261204a → 20261210a
+     （同日再改 overlay 版配色：alpha 白 → 等效實色 ⇒ 20261210a → 20261210b；
+     bottom 30 → 60px、填充底 #333／#222／#2a2a2a → 最終 #1a1a1a ⇒ 20261210b → 20261210f） -->
 <!-- 2026-12-03（使用者指示）：reviewsBox__text 字重 600 → 500（稍輕）⇒ 版號 20261124b → 20261124c -->
-<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261210a">
+<link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261210f">
 <link rel="stylesheet" href="{% static 'css/bc-yama-header.css' %}?v=20261202a">
 <!-- 2026-11-23（使用者指示「bc-yama-deco『按照之前落單?』文字顏色設定為第二主題色」）：
      `.bc-yama .tax-nav a p > span:first-child` 的 #ba833a → var(--bc-theme2)
@@ -1394,7 +1429,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      is-hover-inactive，對應原站 Alpine recommendedPages；寬度與 clip-path 過渡交給 CSS）
      2026-11-22：檔名 bc-recommended-pages.js → bc-lineup.js（選擇器同步改為
      [data-bc-lineup] / .bc-lineup__link / .bc-lineup-page__bg-video）；版號 20261122a。 -->
-<script src="{% static 'js/bc-lineup.js' %}?v=20261207d"></script>
+<script src="{% static 'js/bc-lineup.js' %}?v=20261211a"></script>
 <!-- 2026-11-10（使用者指示）：sukima who section 滾動 scrub 逐字揭示（跟隨滾動進度；
      原生 scroll + rAF，非 GSAP）隨模組自 about.html 移入本頁 ⇒ about 已不再載入。
      版號 20260825k → 20261110a（檔頭註解）→ 20261111a（文案／字型）→ 20261111b
@@ -1442,6 +1477,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
 <script defer src="{% static 'js/bc-brand-stage.js' %}?v=20261110c"></script>
+<!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」腳本（3s 切換／進視口才跑）。
+     ⚠ 必須排在 bc-brand-stage.js **之後**：本檔每次切換都會呼叫它定義在 window 的
+       BC_MEDIA_REVEAL（品牌舞台「Follow Your Rhythm」同一套 goo 揭示）。
+       defer 依文件順序執行 ⇒ 本檔執行時 API 已就位；即使哪天順序被改動，
+       本檔是在「切換當下」才讀 window.BC_MEDIA_REVEAL，晚到也能接上
+       （真的取不到就只做 CSS 的 .3s 淡入淡出）。 -->
+<script defer src="{% static 'js/bc-deco-carousel.js' %}?v=20261210a"></script>
 <!-- 2026-11-07（使用者指示）：品牌舞台 hero 的背景照片視差（移植 hicard.studio 的
      .fv__photoarea／Sticky1）。依賴 base.html 全域 defer 的 gsap + ScrollTrigger，
      故同樣用 defer（排在它們之後執行）；找不到 .bc-photoarea、或 GSAP 未載入、
