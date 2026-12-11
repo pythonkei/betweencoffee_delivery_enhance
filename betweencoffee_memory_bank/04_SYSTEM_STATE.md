@@ -18,7 +18,7 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 部署（Render） | ✅ 正常 | `live`＝`08afed57`；12-11 再推進「字帶空心字＋reviews 白線」（見下行）。**autoDeploy 已開啟 ⇒ push main 即部署**。線上複驗：首頁 10 item、5 張 lineup 圖全載入、動畫 running、console 0 error |
+| 部署（Render） | ✅ 正常 | `live`＝`35d27f05`（12-11 字帶空心字＋reviews 白線，見下行）。**autoDeploy 已開啟 ⇒ push main 即部署**。線上複驗：首頁 10 item、5 張 lineup 圖全載入、動畫 running、console 0 error |
 | 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`5b0eb731`（2026-12-10，程式碼；後續 docs commit 不影響畫面）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀

@@ -21,7 +21,7 @@
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
   ✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
-- **版本狀態**：live＝`08afed57`；12-11 字帶空心字＋reviews 白線（`bc-lineup.css?v=20261211c`／`bc-reviews.css?v=20261211a`）。
+- **版本狀態**：live＝`35d27f05`；12-11 字帶空心字＋reviews 白線（`bc-lineup.css?v=20261211c`／`bc-reviews.css?v=20261211a`）。
 
 ## 2. 核心業務
 
