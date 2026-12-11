@@ -50,6 +50,10 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 | 與下方卡片間距（`margin-bottom`） | `×48` | `×96` |
 
 - 字：`Josefin Sans` 700、`line-height:1`、`letter-spacing:-.05em`、`text-transform:uppercase`、白字。
+- **光學置中（`--word` 的 `position:relative` ＋ `top:.12em`）**：`line-height:1` 時，字墨跡中心
+  比行盒中心高約 **0.12em**（實測 1440 `-11.5px`／390 `-6.5px`；Josefin Sans 的 ascender
+  遠高於 cap-height），而膠囊是盒對盒置中 ⇒ 不補就會「圖片比字低」。補完各斷點殘差 ≤ 0.7px。
+  用 `position/top`（不用 `translate`：roll 動畫佔用；也不用 `margin`：會改變置中算式）。
 - 膠囊：`border-radius:100vmax`、`overflow:hidden`、內圖 `object-fit:cover` ＋ `scale(1.8)`；
   底色 `rgba(255,255,255,.08)` 當 lazy 載入前的墊底。
 - 全出血寫法＝`margin-inline: calc(var(--band-bleed) * -1)`，剛好打平 `.bc-lineup` 的
@@ -83,8 +87,12 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 2. **item 數不能少於 5×2**：要鋪滿視窗又接得回原點（5×單 item 寬恆大於視窗寬）。
 3. `pointer-events: none` ＋ `user-select: none`：純裝飾，不要為了「可點」拿掉（使用者指示）。
 4. 版號：改 `bc-lineup.css`／`bc-lineup.js` 都要升 `?v=`（WhiteNoise 快取 1 年），
-   本模組 2026-12-11 統一為 `?v=20261211a`。
+   本模組 2026-12-11＝CSS `?v=20261211b`（補字／膠囊光學置中）＋ JS `?v=20261211a`。
 5. `lineup_05.jpg` 已列 `.gitignore`（頁面用的是轉檔後的 `.webp`）；補新圖請一併轉 webp。
+6. **垂直對齊不要用「移動膠囊」或 `margin-top` 亂猜**：字形造成的偏移是固定的 `0.12em`，
+   已在 `.__word` 用 `position:relative; top:.12em` 補正；換字型／改 `line-height` 要重新量
+   （量法：canvas `measureText()` 取 `actualBoundingBoxAscent/Descent` 與 `fontBoundingBox*`
+   推算字墨跡中心，比對膠囊中心）。
 
 ## 八、驗收
 
@@ -92,3 +100,5 @@ partial 用 `{% get_static_prefix %}` ＋巢狀 `{% for %}`（外層 `"12"`＝2 
 - 1920／1440／1200／1024／768／430／390／320：條帶寬＝視窗寬、無橫向溢出、item 10 個、
   5 張圖載入、字級與膠囊尺寸符合上表、動畫在跑（`translate` 有變化）、離開視口 `paused`、
   console error 0、`/about/` 不受影響。
+- 垂直對齊：暫停動畫（注入 `animation:none;translate:none`）後量「字墨跡中心 − 膠囊中心」，
+  8 個斷點皆 |Δ| ≤ 1px（補 `top:.12em` 前為 −6.5 ~ −15.5px）。

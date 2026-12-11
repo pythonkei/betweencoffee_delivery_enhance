@@ -723,6 +723,12 @@
   text-transform: uppercase;
   animation: bc-lineup-band-roll-front 5s linear infinite;
   animation-play-state: paused;
+  /* 光學置中：Josefin Sans 的 ascender 遠高於 cap-height ⇒ line-height:1 時
+     字墨跡中心比行盒中心高約 0.12em（實測 1440 -11.5px／390 -6.5px），
+     而膠囊是盒對盒置中 ⇒ 看起來「圖片偏低」。用 position 把字往下補
+     （不用 translate：roll 動畫佔用；也不影響 .__text 的裁切盒幾何）。 */
+  position: relative;
+  top: 0.12em;
 }
 
 .bc-lineup-band__word.is-back {
