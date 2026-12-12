@@ -6,7 +6,7 @@
 
 1. **先搜後讀**：先 `grep -n` 或 search 取得「檔案:行號」，再 `read_files(start_line, end_line)` 只讀該段。**不要整檔讀 > 500 行的檔案**。
 2. **預設不讀**：`docs/archive/**`、`docs/reports/**`（一次性報告）、`task_progress.md` 歷史段、`node_modules/**`、`media/**`、`*.log`、`_herocmp/**`、`js_analysis_report/**`。
-3. **讀文件順序**：`docs/INDEX.md` → 對應「活文件」→ 原始碼。Memory Bank 只在需要系統全貌時讀 `04` / `05`（各 ≤3KB）。
+3. **讀文件順序**：`docs/INDEX.md` → 對應「活文件」→ 原始碼。Memory Bank 只在需要系統全貌時讀 `04` / `05`。
 4. **單次驗證迴圈**：改完 → `python3 manage.py check` → 前端才加跑一支 CDP 腳本 + 看 console error。**不要重跑整套驗證**，除非使用者要求回歸。
 5. **併發工具**：獨立的讀取／搜尋／指令同一輪呼叫，別一問一答。
 6. **回報格式**：結論 + `檔案:行號`；不貼大段程式碼、不重述已完成事項。
@@ -42,7 +42,7 @@
 | `static/js/websocket-core.js` | 前端 WS 三層架構底層 |
 | `static/js/staff-order-management/base-order-renderer-v2.js` | 員工端渲染器基底 |
 | `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card`） |
-| `bc-lineup.css/js` | 首頁「推薦頁面」雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP **Akzidenz 空心字**；10 item 等寬無縫，見 `docs/home-lineup-band.md`） |
+| `bc-lineup.css/js` | 首頁推薦雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP **Akzidenz 空心字**、10 item 等寬；`docs/home-lineup-band.md`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段輪播）：`/about/` `.bc-search` 下方 |
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
@@ -55,8 +55,8 @@
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | `/about/`「窗口拼貼」主視覺（seiwaceramics 移植）：CSS sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 頁中段捲動式頁尾（seiwaceramics）：300svh＋sticky pin、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（seiwaceramics；12-12 自 about 搬來）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、按鈕「Top ↑」 |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 中段捲動式頁尾（seiwaceramics）：300svh＋sticky、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
 

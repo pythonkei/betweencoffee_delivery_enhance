@@ -1356,6 +1356,18 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
     }
   }
 </style>
+<!-- 2026-12-12（使用者指示）：「將 about.html .bc-mh section 移至 index.html 改成頁尾 footer」
+     —— seiwaceramics.com/ja .index__hero 的「窗口拼貼」模組（.bc-mh）改掛本頁頁尾。
+     · markup：partials/bc_mask_hero.html（include 在下方 bcc_footer 區塊內）
+     · 樣式：本行；腳本：extra_scripts 的 bc-mask-hero.js（原生 JS，無 GSAP）
+     · 高度：PC = clamp(100svh, 112.5vw, 1800px)、手機 = 100svh；pin 交給 CSS
+       position:sticky（.bc-mh__meta），JS 只寫 --bmh-p ⇒ 三層視差＋7s 換圖
+     · 頁尾模式：include 傳 bc_mh_footer=True ⇒ 右下按鈕「Top ↑」（回頁面頂端）
+     · sticky 生效前提：祖先不得有 overflow/transform——本模組在 .bc-page-content
+       **之外**（body 直屬子節點），與 about 頁時一致
+     · 遮罩：images/mask-hero/bmh-mask-{1,2,3}.svg（自製）；素材 who_01／who_02.jpg
+     · about.html 已同步移除 link／script／include（2026-11-23 起的掛載點不再使用） -->
+<link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261212a">
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1500,17 +1512,27 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      找不到 .bc-scroll-cue 就直接 return（about 等頁不載入本檔）。
      版號與 CSS 分開：改淡出門檻只升本檔 ?v=。 -->
 <script defer src="{% static 'js/bc-scroll-cue.js' %}?v=20261202a"></script>
+<!-- 2026-12-12（使用者指示）：.bc-mh「窗口拼貼」隨模組自 about.html 移入本頁頁尾。
+     原生 JS（rAF＋getBoundingClientRect），只寫 --bmh-p；不需 defer，放 extra_scripts
+     末段可確保 [data-bc-mh] 已解析（腳本內仍做 readyState 檢查）。
+     版號 20261123b → 20261212a：頁尾模式（data-bmh-target="top"）按鈕改回頁面頂端。 -->
+<script src="{% static 'js/bc-mask-hero.js' %}?v=20261212a"></script>
 {% endblock %}
 
 {% block bcc_footer %}
 {% comment %}
-2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」⇒ 本頁原本的
-  捲動式頁尾（partials/bc_shop_footer.html / .bc-sf，2026-11-23 自
-  seiwaceramics.com/ja .shopify-section-footer 移植）已整組移到 about.html 中段。
-  ※ block 仍保留但內容為空：一來不回退 base.html 的 .ftco-footer 靜態頁尾
-    （本頁視覺終點是品牌舞台 hero），二來「空 block」比刪掉 block 更明確。
-  ※ 副作用（已知、可接受）：本頁 DOM 已無任何 <footer> ⇒ bc-yama-header.js 的
-    footer 交會觀察（document.querySelector('footer')）變成 no-op，
-    捲到頁尾時 header-bot／tax-nav 不再自動收起（該段本來就有 if (footer && …) 守衛）。
+2026-12-12（使用者指示）：「將 about.html .bc-mh section 移至 index.html 改成頁尾 footer」⇒
+  本頁頁尾＝seiwaceramics.com/ja .index__hero 的「窗口拼貼」模組（.bc-mh）。它是全頁
+  最後一段（.bc-page-content 之後、body 直屬子節點），高度 PC clamp(100svh,112.5vw,1800px)
+  ／手機 100svh；sticky 生效前提（祖先不得有 overflow/transform）與在 about 頁時相同。
+  · 另外包一層 <footer>：①語意（本頁視覺終點＝品牌頁尾）；②讓 bc-yama-header.js 的
+    footer 交會觀察（document.querySelector('footer')）重新有目標 ⇒ 捲到本段時
+    header-bot／tax-nav 自動收起（2026-12-11 以前本 block 為空，該觀察是 no-op）。
+  · 依賴：css/bc-mask-hero.css（extra_css 最後一支）、js/bc-mask-hero.js（extra_scripts 末段）。
+2026-12-09（歷史）：原本的捲動式頁尾（partials/bc_shop_footer.html / .bc-sf，
+  2026-11-23 自 seiwaceramics .shopify-section-footer 移植）已整組移到 about.html 中段。
 {% endcomment %}
+<footer class="bc-mh-footer">
+    {% include 'betweencoffee_delivery/partials/bc_mask_hero.html' with bc_mh_footer=True %}
+</footer>
 {% endblock %}

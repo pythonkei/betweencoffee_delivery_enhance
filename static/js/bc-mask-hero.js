@@ -1,10 +1,12 @@
 /* ============================================================
-   bc-mask-hero.js — about 頁「窗口拼貼」主視覺（.bc-mh）
+   bc-mask-hero.js — 首頁頁尾「窗口拼貼」主視覺（.bc-mh）
    2026-11-23 建立｜移植 https://seiwaceramics.com/ja 首頁 .index__hero
    ------------------------------------------------------------------
-   掛載：about.html（`/about/`）`.bc-search` 下方
+   掛載：index.html（`/`）頁尾 `.bc-page-content` 之後的 <footer class="bc-mh-footer">
          模板 templates/betweencoffee_delivery/partials/bc_mask_hero.html
          樣式 static/css/bc-mask-hero.css
+         （2026-12-12 使用者指示「將 about.html .bc-mh section 移至 index.html
+           改成頁尾 footer」⇒ 自 about.html 搬移，程式邏輯未變）
    原站做法：GSAP ScrollTrigger pin 住 .index__hero__meta 一屏，
              onUpdate 把 --fvScrollProgress 寫進 hero，三層遮罩的 img
              translateY = 係數 × progress；每 7s 切 .slide 的 data-position
@@ -23,7 +25,8 @@
                    暫停並記住剩餘時間；prefers-reduced-motion 不自動換圖
      4) 文字進場 → IntersectionObserver 掛 .is-in（可視 15% 才播），
                    完全離開後移除 ⇒ 再捲回來會重播
-     5) 按鈕     → 點擊捲到下一個 section（bc_home_service）
+     5) 按鈕     → 有 data-bmh-target="top"（index 頁尾模式，2026-12-12 起）時
+                   回頁面頂端；否則捲到下一個同層 section（bc_home_service）
    失敗處理：整段包 try/catch，僅 console.warn；data-position="0" 寫在
              markup，JS 掛掉時仍固定顯示第一張（不會兩張疊在一起）。
    ============================================================ */
@@ -113,9 +116,17 @@
         }
 
         function onScrollClick(ev) {
+            ev.preventDefault();
+            // 頁尾模式：下方已無內容 ⇒ 回頁面頂端
+            if (root.getAttribute("data-bmh-target") === "top") {
+                window.scrollTo({
+                    top: 0,
+                    behavior: reduceMotion ? "auto" : "smooth",
+                });
+                return;
+            }
             var target = root.nextElementSibling;
             if (!target) return;
-            ev.preventDefault();
             target.scrollIntoView({
                 behavior: reduceMotion ? "auto" : "smooth",
                 block: "start",

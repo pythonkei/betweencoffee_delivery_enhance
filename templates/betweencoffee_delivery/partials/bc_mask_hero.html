@@ -4,11 +4,15 @@
    2026-11-23 建立（使用者指示：移植 https://seiwaceramics.com/ja 首頁
                       .index__hero 的遮罩開窗＋多層位移效果）
    ------------------------------------------------------------------
-   掛載位置：about.html（`/about/`）「SALON/STORE SEARCH 大區塊
-             （aside.bc-search）」正下方、bc_home_service 之前。
-             見 about.html 內容區註解。
-   樣式：static/css/bc-mask-hero.css（?v=20261124b）
+   掛載位置：2026-12-12（使用者指示「將 about.html .bc-mh section 移至
+             index.html 改成頁尾 footer」）起改掛 index.html（`/`）**頁尾**：
+             `{% block bcc_footer %}` 內的 <footer class="bc-mh-footer">，
+             位置＝`.bc-page-content` 之後（全頁最末段）。
+             （2026-11-23 ~ 2026-12-11 原掛 about.html「aside.bc-search」正下方，已移除。）
+   樣式：static/css/bc-mask-hero.css（?v=20261212a）
    腳本：static/js/bc-mask-hero.js（原生 JS，無 GSAP／Alpine／three.js）
+   頁尾模式：include 時傳 bc_mh_footer=True ⇒ 右下按鈕由「Scroll ↓」改「Top ↑」
+             （頁尾下方已無內容），section 帶 data-bmh-target="top" 讓 JS 回頂端。
    素材：
      · 照片  static/images/who_01.jpg（外帶窗口）、who_02.jpg（產地採收），
              每張 slide 的底圖與三層遮罩都用「同一張」（與原站一致：
@@ -35,7 +39,7 @@
    ============================================================
 {% endcomment %}
 {% load static %}
-<section class="bc-mh" data-bc-mh data-position="0" aria-label="Between Coffee 品牌主視覺">
+<section class="bc-mh" data-bc-mh data-position="0"{% if bc_mh_footer %} data-bmh-target="top"{% endif %} aria-label="Between Coffee 品牌主視覺">
 
     {# ---- 圖說層：sticky 1 屏（原站 GSAP pin 的等價寫法） ---- #}
     <div class="bc-mh__meta">
@@ -51,9 +55,9 @@
         <div class="bc-mh__mark" aria-hidden="true"><span>Between Coffee</span></div>
 
         <button type="button" class="bc-btn bc-btn-secondary bc-mh__scroll"
-                data-bmh-scroll aria-label="繼續往下瀏覽">
-            <span class="bc-mh__scroll-label">Scroll</span>
-            <i class="icon-arrow-down" aria-hidden="true"></i>
+                data-bmh-scroll aria-label="{% if bc_mh_footer %}回到頁面頂端{% else %}繼續往下瀏覽{% endif %}">
+            <span class="bc-mh__scroll-label">{% if bc_mh_footer %}Top{% else %}Scroll{% endif %}</span>
+            <i class="icon-arrow-{% if bc_mh_footer %}up{% else %}down{% endif %}" aria-hidden="true"></i>
         </button>
     </div>
 

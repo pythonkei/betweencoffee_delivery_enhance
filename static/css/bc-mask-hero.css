@@ -1,7 +1,11 @@
 /* ============================================================
-   bc-mask-hero.css — about 頁「窗口拼貼」主視覺（.bc-mh）
+   bc-mask-hero.css — 首頁頁尾「窗口拼貼」主視覺（.bc-mh）
    2026-11-23 建立（使用者指示：移植 seiwaceramics.com/ja 首頁 .index__hero
-   的「遮罩開窗 ＋ 多層位移」效果；位置＝about.html `.bc-search` 正下方）
+   的「遮罩開窗 ＋ 多層位移」效果）
+   2026-12-12（使用者指示「將 about.html .bc-mh section 移至 index.html 改成頁尾
+   footer」）⇒ 掛載點由 about.html `.bc-search` 正下方改為 index.html 頁尾
+   （bcc_footer 區塊內、.bc-page-content 之後的 footer.bc-mh-footer）；
+   樣式內容未變，只同步 ?v= 20261124b → 20261212a。
    ------------------------------------------------------------
    原站實測（Chrome DevTools，1440×900）：
      .index__hero            高度 1620px＝112.5vw
