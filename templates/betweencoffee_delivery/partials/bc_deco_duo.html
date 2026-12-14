@@ -17,6 +17,10 @@
     （artboard="cheio"／fallback＝images/_deco_cheio_static.png）一格。
     外層 .bc-deco-duo 保留（純容器），CSS 已改成「單欄＋置中」：
     首頁 bc-deco-who.css、about 頁 bc-brand-stage.css。
+  2026-12-14（使用者指示）：首頁 .bc-deco-duo 內新增「可撕貼紙」裝飾層
+    （partials/bc_sticker.html，咖啡杯右上角、z-index 低杯子一層）。
+    以 include 旗標 `deco_sticker=1` 控制 ⇒ 只有首頁會渲染；
+    about 頁品牌舞台 include 本 partial 時不帶旗標，畫面完全不變。
 
 {% endcomment %}
           <svg class="bc-deco-keydef" width="0" height="0" aria-hidden="true" focusable="false">
@@ -75,6 +79,7 @@
       <div class="bc-deco-duo__half" data-bc-deco data-deco-variant="cheio"
            data-rive-runtime="{% static 'library/rive-canvas-2.35.2/rive.js' %}"
            data-rive-wasm="{% static 'library/rive-canvas-2.35.2/rive.wasm' %}">
+        {% if deco_sticker %}{% include 'betweencoffee_delivery/partials/bc_sticker.html' %}{% endif %}
         <canvas class="bc-deco__canvas" width="512" height="512"
                 data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
                 data-artboard="cheio"

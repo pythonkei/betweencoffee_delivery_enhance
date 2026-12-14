@@ -464,7 +464,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
              （上層雙杯 grid 上限 880px、下層 .who-content-text 沿用 460px max-width） -->
 <section class="bc-deco-who bc-who-section" id="bc-deco-who">
     <div class="bc-deco-who__deco">
-        {% include 'betweencoffee_delivery/partials/bc_deco_duo.html' %}
+        {% include 'betweencoffee_delivery/partials/bc_deco_duo.html' with deco_sticker=1 %}
     </div>
     <div class="bc-deco-who__text">
         {% include 'betweencoffee_delivery/partials/bc_who_content.html' with wwa_sfx='-b' %}
@@ -1225,6 +1225,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      容器換成 .bc-deco-who；另把 `.who-content` 的 flex 對齊由 flex-end 覆寫成 center。
      ⚠ 必須排在 bc-who.css 之後（同特異度 0,2,0 靠載入順序取勝）。見該檔檔頭說明。 -->
 <link rel="stylesheet" href="{% static 'css/bc-deco-who.css' %}?v=20261214d">
+<!-- 2026-12-14（使用者指示）：「可撕貼紙」裝飾層（移植 cravburgers.shop 的 .sticker-container：
+     滾動時把貼紙貼平、游標打光、撕起來的背面留灰影）。貼在 .bc-deco-duo 內咖啡杯右上角，
+     z-index 低杯子一層。markup＝partials/bc_sticker.html（bc_deco_duo.html 以 deco_sticker=1 旗標
+     條件式 include ⇒ about 頁不受影響）；腳本＝static/js/bc-sticker.js。
+     ⚠ 必須排在 bc-deco-who.css 之後：本檔最後兩條規則把 canvas／fallback 的 z-index 提到 1，
+       貼紙留在 0（＝貼紙在杯子後面）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214a">
 <!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
      每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
      .bc-deco-carousel，與其他模組不共用選擇器。 -->
@@ -1463,6 +1470,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      runtime 由 partial 內的 data-rive-runtime／data-rive-wasm 指定（自架 2.35.2），
      IntersectionObserver 接近視口才注入，首屏不付 2MB wasm。 -->
 <script src="{% static 'js/bc-deco-rive.js' %}?v=20261209c"></script>
+<!-- 2026-12-14（使用者指示）：「可撕貼紙」互動（原生 scroll + rAF，不依賴 GSAP／ScrollTrigger）。
+     行為：① 捲動時把貼紙逐步貼平（對譯原站 ScrollTrigger start '-120% 50%'／end '30% 50%'／scrub 1）
+           ② 游標移動時改 <fePointLight> 座標做亮面
+           ③ (pointer: coarse) 或 Safari → 只留 CSS 陰影；prefers-reduced-motion → 直接貼平
+     掛載：partials/bc_sticker.html（首頁 #bc-deco-who 的 .bc-deco-duo 內）。 -->
+<script src="{% static 'js/bc-sticker.js' %}?v=20261214a"></script>
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 動畫隨模組自 about.html 移入本頁
      （原生 scroll + requestAnimationFrame，不依賴 GSAP／ScrollTrigger；about 已不再載入）。 -->
 <script src="{% static 'js/bc-capabilities.js' %}?v=20261206a"></script>
