@@ -113,6 +113,9 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
             markup＝partials/bc_lineup_band.html（10 個 item＝5 圖 ×2 輪）、
             樣式＝bc-lineup.css 尾端 `.bc-lineup-band` 區塊、腳本＝bc-lineup.js
             （進視口才加 `.is-running`）。純裝飾：整段 aria-hidden、不可點。
+       [2b-1] <section hidden class="section who bc-who-section" id="who">（sukima who section；
+            2026-12-14 使用者指示「隱藏 bc-lineup 下方 .bc-who-section」⇒ 整段加 hidden，
+            markup／include 保留，移除 hidden 即恢復；說明見該段上方註解）
        [2b-2] <section class="bc-home-service">（咖啡豆製程捲動模組；2026-10-30 移植
             union-tec.jp 首頁 homeService —— 膠囊 clip-path 隨捲動放大到滿版、
             四段製程圖片輪播／模糊轉清晰、左側標籤與網格字母。位置＝推薦雙卡與
@@ -407,7 +410,14 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
         2026-11-12 第四次：圓圈 4.2em → 4.62em（+10%）；gif 與「——有溫度」
         之間補 0.4em 右邊距。
        （類別名稱沿用原站語彙 sukima／wwa，僅為資產對位，不含日文語意。） -->
-<section class="section who bc-who-section" id="who">
+<!-- 2026-12-14（使用者指示「隱藏 bc-lineup 下方 .bc-who-section」）：
+     本段＝推薦雙卡 <aside class="bc-lineup"> 正下方的 #who（.section.who.bc-who-section），
+     整段加 `hidden`、不再輸出畫面；markup 與兩個 include 全部保留，要恢復只需移除 hidden。
+     ⚠ 作者樣式會壓過 UA 的 `[hidden]{display:none}` ⇒ 實際隱藏由 bc-who.css 的
+       `.bc-who-section[hidden]` 負責（同 bc-capabilities.css 的 .bc-capabilities[hidden] 做法）。
+     ⚠ 下方 [2d] #bc-deco-who 是同名 class 的第二個 .bc-who-section，本次**不動**、仍顯示。
+     註：bc-who.js 的 initWhoScrub() 以 getClientRects() 略過被隱藏的實例，不會空轉。 -->
+<section class="section who bc-who-section" id="who" hidden>
     <div class="who-content-sticky">
         <div class="section-title section-title--left">
             <!-- 2026-12-06（使用者指示「移除 (About) 文字」）：原本的 kicker
@@ -1209,7 +1219,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-12-06 第二批：who-content-text 再 ×0.93（23／33／49px）＋
      `.bc-who-section` 上緣加 fluid 間距（`margin: clamp(56px,9vw,144px) auto 0`）
      → 版號 20261206b → 20261206c。 -->
-<link rel="stylesheet" href="{% static 'css/bc-who.css' %}?v=20261206c">
+<link rel="stylesheet" href="{% static 'css/bc-who.css' %}?v=20261214a">
 <!-- 2026-12-08（使用者指示）：新增置中區塊 .bc-deco-who（上層雙杯 Rive＋下層 who 文字）樣式。
      幾何複刻 bc-brand-stage.css 的 `#bc-brand-stage .bc-deco-duo` 那組（數值一字不差），
      容器換成 .bc-deco-who；另把 `.who-content` 的 flex 對齊由 flex-end 覆寫成 center。
@@ -1446,7 +1456,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      原生 scroll + rAF，非 GSAP）隨模組自 about.html 移入本頁 ⇒ about 已不再載入。
      版號 20260825k → 20261110a（檔頭註解）→ 20261111a（文案／字型）→ 20261111b
      （進度基準改 .who-content-text＋每秒推進上限，見檔頭 2026-11-11 段）。 -->
-<script src="{% static 'js/bc-who.js' %}?v=20261208a"></script>
+<script src="{% static 'js/bc-who.js' %}?v=20261214a"></script>
 <!-- 2026-12-08（使用者指示）：新增區塊 .bc-deco-who 的雙杯 Rive 動畫。
      與 about.html 共用同一支（全域掃 [data-bc-deco]，多實例各自每 3 秒重播
      「Timeline hover」）；首頁過去沒有裝飾位，因此本輪才開始在本頁載入。

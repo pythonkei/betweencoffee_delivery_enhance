@@ -93,6 +93,15 @@
         padding: 96px 20px;
     }
 }
+/* 2026-12-14（使用者指示「隱藏 bc-lineup 下方 .bc-who-section」）：
+   index.html 的 [2b-1] #who（.section.who.bc-who-section）整段加 `hidden`。
+   ⚠ 作者樣式一律壓過 UA 的 `[hidden]{display:none}`（即使同特異度），
+     故在此補一條作者規則（做法同 bc-capabilities.css 的 `.bc-capabilities[hidden]`）。
+     下方 #bc-deco-who 是同名 class 的第二個實例，不受影響（未加 hidden）。 */
+.bc-who-section[hidden] {
+    display: none;
+}
+
 .bc-who-section .who-content-sticky {
     position: relative;
     display: flex;

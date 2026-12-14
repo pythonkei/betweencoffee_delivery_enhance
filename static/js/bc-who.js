@@ -22,6 +22,9 @@
    2026-12-08（使用者指示：首頁新增 .bc-deco-who 置中區塊，下層同樣是整段 who 文字）
    ⇒ 由單實例改為多實例：document.querySelectorAll('.bc-who-section') 逐段 init，
      每段各自持有 scrub 進度／時間軸／IntersectionObserver（見檔尾 initWhoScrub）。
+   2026-12-14（使用者指示「隱藏 bc-lineup 下方 .bc-who-section」）：index.html 的 #who 加
+     `hidden` ⇒ initWhoScrub() 先以 getClientRects() 判斷，沒有版面盒（display:none）就略過，
+     不初始化、不跑 scrub；#bc-deco-who 照舊。
    ============================================================ */
 (function () {
     "use strict";
@@ -275,6 +278,11 @@
     function initWhoScrub() {
         var sections = document.querySelectorAll(".bc-who-section");
         for (var i = 0; i < sections.length; i++) {
+            /* 2026-12-14：被 `hidden` 隱藏的實例（index.html 的 [2b-1] #who）不 init
+               ——幾何全為 0 時 scrub 仍會每幀跑，白費工。 */
+            if (!sections[i].getClientRects().length) {
+                continue;
+            }
             initWhoSection(sections[i]);
         }
     }
