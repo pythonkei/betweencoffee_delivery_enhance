@@ -468,6 +468,17 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
     </div>
     <div class="bc-deco-who__text">
         {% include 'betweencoffee_delivery/partials/bc_who_content.html' with wwa_sfx='-b' %}
+<!-- 2026-12-14 第三版（使用者指示）：「再移植 cravburgers.shop 的 /img-webp/burger.webp 與
+     /img/burger-boy.png（之前移植 /img/burgerselfie.png 同樣的方法）：
+     ① burger.webp 置於 .bc-deco-who__text 內、文字 z-index 低一層、位置在文字左下角處；
+     ② burger-boy.png 置於 .bc-deco-who__text 下方」。
+     兩張都走 partials/bc_sticker.html（sticker_key 區分濾鏡 id）：
+       --text：原站 w-[18vw]、--sticker-width 100%、預設 triggers（-120%／30%）
+       --boy ：原站 w-[35vw]、-rotate-45、triggers ['-0% 50%','50% 50%']（sticker_start/end） -->
+        {% include 'betweencoffee_delivery/partials/bc_sticker.html' with sticker_key='text' sticker_img='images/deco_sticker_burger.webp' sticker_img_v='20261214c' sticker_class='bc-sticker--text' %}
+    </div>
+    <div class="bc-deco-who__boy">
+        {% include 'betweencoffee_delivery/partials/bc_sticker.html' with sticker_key='boy' sticker_img='images/deco_sticker_boy.png' sticker_img_v='20261214c' sticker_class='bc-sticker--boy' sticker_start='0' sticker_end='50' %}
     </div>
 </section>
 
@@ -1229,9 +1240,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      滾動時把貼紙貼平、游標打光、撕起來的背面留灰影）。貼在 .bc-deco-duo 內咖啡杯右上角，
      z-index 低杯子一層。markup＝partials/bc_sticker.html（bc_deco_duo.html 以 deco_sticker=1 旗標
      條件式 include ⇒ about 頁不受影響）；腳本＝static/js/bc-sticker.js。
+     第三版（同日）：同一個 partial 再掛兩張 —— .bc-deco-who__text 內（文字左下角、疊在文字上）
+     ＋ .bc-deco-who__text 下方；三張靠 sticker_key（duo／text／boy）各有一組濾鏡 id。
      ⚠ 必須排在 bc-deco-who.css 之後：本檔最後兩條規則把 canvas／fallback 的 z-index 提到 1，
        貼紙留在 0（＝貼紙在杯子後面）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214b">
+<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214c">
 <!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
      每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
      .bc-deco-carousel，與其他模組不共用選擇器。 -->
@@ -1475,7 +1488,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
            ② 游標移動時改 <fePointLight> 座標做亮面
            ③ (pointer: coarse) 或 Safari → 只留 CSS 陰影；prefers-reduced-motion → 直接貼平
      掛載：partials/bc_sticker.html（首頁 #bc-deco-who 的 .bc-deco-duo 內）。 -->
-<script src="{% static 'js/bc-sticker.js' %}?v=20261214b"></script>
+<script src="{% static 'js/bc-sticker.js' %}?v=20261214c"></script>
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 動畫隨模組自 about.html 移入本頁
      （原生 scroll + requestAnimationFrame，不依賴 GSAP／ScrollTrigger；about 已不再載入）。 -->
 <script src="{% static 'js/bc-capabilities.js' %}?v=20261206a"></script>

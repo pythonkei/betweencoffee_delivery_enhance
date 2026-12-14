@@ -39,6 +39,20 @@
      clip 只留 peel-y 以上那條 ⇒ 視覺上就是「紙背沿著線往上翻、正面從下方長出來」。
      貼紙背面用 expandAndFill 把剪影整片填成 rgb(179,179,179)（紙背灰）。
 
+   ◎ 第三版（2026-12-14 同日，使用者指示）：同一個 partial 再掛兩張貼紙 ——
+       ① .bc-sticker--text（原站 /img-webp/burger.webp）→ .bc-deco-who__text 內、
+          文字塊 (.who-content-text) 左下角處，疊在文字上層（文字 z-index 低一層）。
+          .who-content-text 最大寬 460px 且由 .bc-deco-who__text（flex、justify-content:center）
+          置中 ⇒ 文字塊左緣＝calc(50% - min(230px, 50%))（窄螢幕時 min() 取 50% ⇒ 0＝貼左緣）。
+       ② .bc-sticker--boy（原站 /img/burger-boy.png）→ .bc-deco-who__text 下方：
+          in-flow 的第 3 個 flex 子項，wrapper＝.bc-deco-who__boy。
+          原站是 w-[35vw]＋-rotate-45＋triggers ['-0% 50%','50% 50%']；
+          rotate 不佔版面 ⇒ wrapper 用 padding-block 補回「轉 45° 後多出來的 ~0.2×寬」，
+          才不會壓到上面的文字塊與下面的 #bc-deco-carousel。
+   ◎ 濾鏡 id 逐實例唯一（duo／text／boy）：partial 在根元素 inline style 寫
+     --bc-sticker-f-light/-flip/-shadow/-fill = url(#bc-sticker-*-<key>)，
+     下方 CSS 的 filter: var(--bc-sticker-f-*) 取用 ⇒ 同頁三張各吃自己的 fePointLight。
+
    ◎ 幾何：貼紙要「貼在杯子右上角」，而杯子的位置是 canvas 高＝格高 84%、
      置中、再 translate(3.733%, -15.937%)（見 bc-deco-who.css）。
      若直接用 vw/% 寫死座標，手機（duo 寬＝視窗寬、杯身 181px）和桌機
@@ -69,10 +83,6 @@
 /* ---------- 貼紙本體（＝原站外層 .absolute.w-[15vw]，也是 ScrollTrigger 的 trigger） ---------- */
 .bc-sticker {
     position: absolute;
-    left: var(--bc-sticker-x, 68%);   /* 杯子右上角（artboard 正方形的 %） */
-    top: var(--bc-sticker-y, 32%);
-    width: var(--bc-sticker-w, 40%);
-    transform: translate(-50%, -50%);
     pointer-events: auto;
 
     /* 原站 PeelSticker 的預設參數（值一字不差） */
@@ -85,6 +95,15 @@
     --peel-direction: 0deg;
     --peel-amount: 1;                /* 1＝整張還沒貼上（看不見）、0＝完全貼平 */
     --sticker-width: 100%;
+}
+
+/* ① 杯子右上角那張（.bc-deco-duo__half 內、artboard 座標系）：
+      位置／尺寸用 artboard 的 %（--bc-sticker-x/y/w），自己再置中一次 */
+.bc-deco-who .bc-deco-duo__half > .bc-sticker__artboard > .bc-sticker {
+    left: var(--bc-sticker-x, 68%);
+    top: var(--bc-sticker-y, 32%);
+    width: var(--bc-sticker-w, 40%);
+    transform: translate(-50%, -50%);
 }
 
 /* 濾鏡定義用的 <svg width="0" height="0">：原站靠 Tailwind preflight 的
@@ -123,20 +142,21 @@
         var(--sticker-start) var(--sticker-end)
     );
     will-change: clip-path;
-    filter: url(#bc-sticker-shadow);
+    filter: var(--bc-sticker-f-shadow);
 }
 
 .bc-sticker__main > * {
     transform: rotate(calc(-1 * var(--peel-direction)));
 }
 
-/* 亮面：點光源濾鏡（JS 只改 fePointLight 的 x／y） */
+/* 亮面：點光源濾鏡（JS 只改 fePointLight 的 x／y）
+   ⚠ 濾鏡 id 逐實例不同（--bc-sticker-f-* 由 partial 的 inline style 帶入） */
 .bc-sticker__lighting {
-    filter: url(#bc-sticker-light);
+    filter: var(--bc-sticker-f-light);
 }
 
 .bc-sticker__lighting--flip {
-    filter: url(#bc-sticker-light-flip);
+    filter: var(--bc-sticker-f-flip);
 }
 
 .bc-sticker__image {
@@ -170,7 +190,7 @@
 
 /* 紙背：剪影整片填灰（expandAndFill） */
 .bc-sticker__image--back {
-    filter: url(#bc-sticker-fill);
+    filter: var(--bc-sticker-f-fill);
 }
 
 /* ---------- 降級（(pointer: coarse) 或 Safari）：原站 .simple-effects，逐字 ---------- */
@@ -188,4 +208,78 @@
 .bc-deco-who .bc-deco-duo__half > canvas.bc-deco__canvas,
 .bc-deco-who .bc-deco-duo__half > img.bc-deco__fallback {
     z-index: 1;
+}
+
+/* ============================================================
+   ② .bc-sticker--text（原站 /img-webp/burger.webp）
+      → .bc-deco-who__text 內、文字塊左下角處，疊在文字上層。
+      文字 z-index 低一層：.who-content 1 ／ 貼紙 2（使用者指示）。
+      原站那張是 hero 的 absolute w-[18vw] top/right → 這裡沿用同一組動效＋撕紙參數，
+      尺寸縮成 clamp(116px, 14vw, 210px)（本頁文字塊最寬 736px，18vw 會蓋掉半個文字塊）。
+   ============================================================ */
+.bc-deco-who .bc-deco-who__text {
+    position: relative;
+}
+
+.bc-deco-who .bc-deco-who__text > .who-content {
+    position: relative;
+    z-index: 1;
+}
+
+.bc-deco-who__text > .bc-sticker--text {
+    /* 文字塊（.who-content-text）左下角。
+       文字塊由 flex 置中、寬度＝min(max-width, 容器寬) ⇒ 左緣 = 50% − min(寬, 100%)/2。
+       ⚠ --bc-text-w 必須跟 bc-who.css 的 `.bc-who-section .who-content-text { max-width }`
+         四個斷點同步（460 / ≥704 506 / ≥834 736 / ≥1920 986），改那邊要一起改這裡。 */
+    --bc-text-w: 460px;
+    left: calc(50% - min(var(--bc-text-w), 100%) / 2);
+    top: auto;
+    bottom: 0;
+    width: clamp(116px, 14vw, 210px);
+    /* 往左下探出去一點：中心壓在「左下角」外側 —— 只露半張在文字上 */
+    transform: translate(-22%, 24%);
+    z-index: 2;
+}
+
+@media (min-width: 704px) {
+    .bc-deco-who__text > .bc-sticker--text {
+        --bc-text-w: 506px;
+    }
+}
+
+@media (min-width: 834px) {
+    .bc-deco-who__text > .bc-sticker--text {
+        --bc-text-w: 736px;
+    }
+}
+
+@media (min-width: 1920px) {
+    .bc-deco-who__text > .bc-sticker--text {
+        --bc-text-w: 986px;
+    }
+}
+
+/* ============================================================
+   ③ .bc-sticker--boy（原站 /img/burger-boy.png）
+      → .bc-deco-who__text 下方（.bc-deco-who 的第 3 個 flex 子項）。
+      原站：w-[35vw]（手機 w-[70vw]）、-rotate-45、--sticker-width 35vw、
+            triggers ['-0% 50%','50% 50%']（在 index.html 以 sticker_start/end 傳）。
+      我們把寬度收成 clamp(190px, 26vw, 380px)：本頁文字塊只有 460px 寬，
+      用原站 35vw（@1440 504px）會比文字大一倍。
+      rotate 不佔版面 ⇒ wrapper 的 padding-block = 0.22 × 寬，補回轉 45° 後
+      上下各多出的 ~0.2×寬（1056/1024 的圖：bbox 高 = 1.436w vs 版面高 1.031w）。
+   ============================================================ */
+.bc-deco-who__boy {
+    --bc-boy-w: clamp(190px, 26vw, 380px);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: calc(var(--bc-boy-w) * 0.22) 0;
+}
+
+.bc-deco-who__boy > .bc-sticker--boy {
+    position: relative;              /* 回到 in-flow（.bc-sticker 基底是 absolute） */
+    width: var(--bc-boy-w);
+    transform: rotate(-45deg);       /* 原站 -rotate-45（轉的是整個撕紙軸） */
 }

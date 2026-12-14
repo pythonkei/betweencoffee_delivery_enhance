@@ -15,66 +15,82 @@
              └─ .bc-sticker__flap              → .flap（top:-100%+2*peel-y、scaleY(-1)、同一張圖）
                   └─ .bc-sticker__lighting--flip → .flap-lighting（filter:pointLightFlipped）
                        └─ img.bc-sticker__image--back（filter:expandAndFill ⇒ 紙背灰剪影）
-  - 貼紙圖＝原站 /img/burgerselfie.png（使用者指示「也要使用他們的圖片」），
-    存成 static/images/deco_sticker.png（600×900、alpha 去雜訊、8-bit palette 約 72KB）。
-  - 只有首頁會渲染：partials/bc_deco_duo.html 以 `deco_sticker=1` 旗標 include；
-    about 頁品牌舞台共用 duo partial 但不帶旗標。
-  - 濾鏡 id 加 bc-sticker- 前綴（避免與 bc-deco-liquid-key 等既有濾鏡撞名）；
-    CSS 的 `filter:url(#...)` 同步改，渲染結果與原站逐像素一致。
+  2026-12-14 第三版（使用者指示）：再移植原站另外兩個 .sticker-container，並整合進 index.html：
+    ① 原站 /img-webp/burger.webp → .bc-deco-who__text 內、文字左下角處，文字 z-index 低一層
+       （貼紙疊在文字上層）⇒ include 時 sticker_class='bc-sticker--text'
+    ② 原站 /img/burger-boy.png（原站 CTA 那張，triggers ['-0% 50%','50% 50%']）
+       → .bc-deco-who__text 下方 ⇒ sticker_class='bc-sticker--boy'＋sticker_start='0'／
+       sticker_end='50'
+    三個實例共用本 partial／bc-sticker.css／bc-sticker.js，只靠 include 參數區分：
+      sticker_key    濾鏡 id 後綴（duo／text／boy）。同頁多份時 id 必須唯一，否則
+                     <fePointLight> 會全部指到第一份（同 bc_who_content 的 wwa_sfx 教訓）。
+      sticker_img    貼紙圖 static 路徑；sticker_img_v＝圖檔版號（WhiteNoise 快取 1 年）。
+      sticker_class  根元素樣式類（bc-sticker--duo／--text／--boy，定位在各 CSS 規則）。
+      sticker_start／sticker_end  ScrollTrigger 的 start／end 百分比（數字字串、不帶 %；
+                     bc-sticker.js 讀 data-bc-sticker-start／-end 再 ÷100）。缺省＝原站預設
+                     '-120% 50%'／'30% 50%'；burger-boy 那張原站給 ['-0% 50%','50% 50%']
+                     ⇒ sticker_start='0' sticker_end='50'。
+  - 貼紙圖＝原站圖（使用者指示「也要使用他們的圖片」）：
+      static/images/deco_sticker.png（/img/burgerselfie.png、600×900）
+      static/images/deco_sticker_burger.webp（/img-webp/burger.webp、原檔 376×293 直接沿用）
+      static/images/deco_sticker_boy.png（/img/burger-boy.png、600×619）
+  - 只有首頁會渲染：杯子那張由 partials/bc_deco_duo.html 以 `deco_sticker=1` 旗標條件式 include
+    （about 頁品牌舞台共用 duo partial 但不帶旗標）；另兩張直接寫在 index.html 的 #bc-deco-who。
+  - 濾鏡 id 前綴 bc-sticker- 避免與 bc-deco-liquid-key 等既有濾鏡撞名；CSS 透過根元素的
+    --bc-sticker-f-*（下方 inline style，帶各實例自己的 id）取用，見 bc-sticker.css。
 {% endcomment %}
-<div class="bc-sticker__artboard">
-    <div class="bc-sticker" data-bc-sticker aria-hidden="true">
-        <svg class="bc-sticker__defs" width="0" height="0" focusable="false">
-            <defs>
-                <!-- 正面亮面：點光源跟著游標（JS 只改 x／y） -->
-                <filter id="bc-sticker-light">
-                    <feGaussianBlur stdDeviation="1" result="blur" />
-                    <feSpecularLighting result="spec" in="blur" specularExponent="100"
-                                        specularConstant="0.1" lighting-color="#ffffff">
-                        <fePointLight data-bc-sticker-light x="100" y="100" z="300" />
-                    </feSpecularLighting>
-                    <feComposite in="spec" in2="SourceGraphic" result="lit" />
-                    <feComposite in="lit" in2="SourceAlpha" operator="in" />
-                </filter>
-                <!-- 背面亮面：原站 specularConstant = 7 × lighting-constant（散得開、亮得多），
-                     光源 y 取鏡射（flap 為 scaleY(-1)） -->
-                <filter id="bc-sticker-light-flip">
-                    <feGaussianBlur stdDeviation="10" result="blur" />
-                    <feSpecularLighting result="spec" in="blur" specularExponent="100"
-                                        specularConstant="0.7" lighting-color="#ffffff">
-                        <fePointLight data-bc-sticker-light-flip x="100" y="100" z="300" />
-                    </feSpecularLighting>
-                    <feComposite in="spec" in2="SourceGraphic" result="lit" />
-                    <feComposite in="lit" in2="SourceAlpha" operator="in" />
-                </filter>
-                <!-- 貼紙落影：原站 dx2 / dy4 / stdDeviation 3×0.6 / opacity 0.6 -->
-                <filter id="bc-sticker-shadow">
-                    <feDropShadow dx="2" dy="4" stdDeviation="1.8"
-                                  flood-color="#000000" flood-opacity="0.6" />
-                </filter>
-                <!-- 紙背：把貼紙剪影整片填成 rgb(179,179,179) -->
-                <filter id="bc-sticker-fill">
-                    <feOffset in="SourceAlpha" result="shape" />
-                    <feFlood flood-color="rgb(179,179,179)" result="flood" />
-                    <feComposite operator="in" in="flood" in2="shape" />
-                </filter>
-            </defs>
-        </svg>
+<div class="bc-sticker {{ sticker_class }}" data-bc-sticker aria-hidden="true"{% if sticker_start %} data-bc-sticker-start="{{ sticker_start }}"{% endif %}{% if sticker_end %} data-bc-sticker-end="{{ sticker_end }}"{% endif %}
+     style="--bc-sticker-f-light: url(#bc-sticker-light-{{ sticker_key }}); --bc-sticker-f-flip: url(#bc-sticker-light-flip-{{ sticker_key }}); --bc-sticker-f-shadow: url(#bc-sticker-shadow-{{ sticker_key }}); --bc-sticker-f-fill: url(#bc-sticker-fill-{{ sticker_key }});">
+    <svg class="bc-sticker__defs" width="0" height="0" focusable="false">
+        <defs>
+            <!-- 正面亮面：點光源跟著游標（JS 只改 x／y） -->
+            <filter id="bc-sticker-light-{{ sticker_key }}">
+                <feGaussianBlur stdDeviation="1" result="blur" />
+                <feSpecularLighting result="spec" in="blur" specularExponent="100"
+                                    specularConstant="0.1" lighting-color="#ffffff">
+                    <fePointLight data-bc-sticker-light x="100" y="100" z="300" />
+                </feSpecularLighting>
+                <feComposite in="spec" in2="SourceGraphic" result="lit" />
+                <feComposite in="lit" in2="SourceAlpha" operator="in" />
+            </filter>
+            <!-- 背面亮面：原站 specularConstant = 7 × lighting-constant（散得開、亮得多），
+                 光源 y 取鏡射（flap 為 scaleY(-1)） -->
+            <filter id="bc-sticker-light-flip-{{ sticker_key }}">
+                <feGaussianBlur stdDeviation="10" result="blur" />
+                <feSpecularLighting result="spec" in="blur" specularExponent="100"
+                                    specularConstant="0.7" lighting-color="#ffffff">
+                    <fePointLight data-bc-sticker-light-flip x="100" y="100" z="300" />
+                </feSpecularLighting>
+                <feComposite in="spec" in2="SourceGraphic" result="lit" />
+                <feComposite in="lit" in2="SourceAlpha" operator="in" />
+            </filter>
+            <!-- 貼紙落影：原站 dx2 / dy4 / stdDeviation 3×0.6 / opacity 0.6 -->
+            <filter id="bc-sticker-shadow-{{ sticker_key }}">
+                <feDropShadow dx="2" dy="4" stdDeviation="1.8"
+                              flood-color="#000000" flood-opacity="0.6" />
+            </filter>
+            <!-- 紙背：把貼紙剪影整片填成 rgb(179,179,179) -->
+            <filter id="bc-sticker-fill-{{ sticker_key }}">
+                <feOffset in="SourceAlpha" result="shape" />
+                <feFlood flood-color="rgb(179,179,179)" result="flood" />
+                <feComposite operator="in" in="flood" in2="shape" />
+            </filter>
+        </defs>
+    </svg>
 
-        <div class="bc-sticker__container" data-bc-sticker-peel>
-            <div class="bc-sticker__main">
-                <div class="bc-sticker__lighting">
-                    <img class="bc-sticker__image"
-                         src="{% static 'images/deco_sticker.png' %}?v=20261214b"
-                         alt="" draggable="false" decoding="async" />
-                </div>
+    <div class="bc-sticker__container" data-bc-sticker-peel>
+        <div class="bc-sticker__main">
+            <div class="bc-sticker__lighting">
+                <img class="bc-sticker__image"
+                     src="{% static sticker_img %}?v={{ sticker_img_v }}"
+                     alt="" draggable="false" decoding="async" />
             </div>
-            <div class="bc-sticker__flap">
-                <div class="bc-sticker__lighting bc-sticker__lighting--flip">
-                    <img class="bc-sticker__image bc-sticker__image--back"
-                         src="{% static 'images/deco_sticker.png' %}?v=20261214b"
-                         alt="" draggable="false" decoding="async" />
-                </div>
+        </div>
+        <div class="bc-sticker__flap">
+            <div class="bc-sticker__lighting bc-sticker__lighting--flip">
+                <img class="bc-sticker__image bc-sticker__image--back"
+                     src="{% static sticker_img %}?v={{ sticker_img_v }}"
+                     alt="" draggable="false" decoding="async" />
             </div>
         </div>
     </div>

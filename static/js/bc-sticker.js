@@ -9,6 +9,14 @@
    掛載：partials/bc_sticker.html（由 partials/bc_deco_duo.html 條件式 include）
    樣式：static/css/bc-sticker.css（撕紙幾何、濾鏡參數、座標系說明都在那份檔頭）
    素材：static/images/deco_sticker.png（＝原站 /img/burgerselfie.png）
+         static/images/deco_sticker_burger.webp（＝原站 /img-webp/burger.webp）
+         static/images/deco_sticker_boy.png（＝原站 /img/burger-boy.png）
+
+   2026-12-14 第三版：同一個 partial 在首頁掛了 3 個實例（sticker_key＝duo／text／boy），
+   本檔以 querySelectorAll('[data-bc-sticker]') 逐個初始化 ⇒ 不需改結構；
+   唯一差異是原站 PeelSticker 的 triggers 可傳入（只有 burger-boy 那張原站給了
+   ['-0% 50%','50% 50%']）⇒ 從根元素的 data-bc-sticker-start／-end 讀（單位＝%），
+   沒給就沿用預設 -120% ／ 30%。
 
    ◎ 原站 PeelSticker（Next.js bundle）→ 本檔逐條對譯
      ① 撕紙進度
@@ -16,9 +24,10 @@
               start:'-120% 50%', end:'30% 50%', scrub:1}})
               → tl.to({peel:1},{peel:0, ease:'none', onUpdate: 寫 --peel-amount})
         本檔：同一條公式，不引入 GSAP：
-                start_scrollY = triggerTop − 1.2 × h − vh/2
-                end_scrollY   = triggerTop + 0.3 × h − vh/2
+                start_scrollY = triggerTop + START_RATIO × h − vh/2
+                end_scrollY   = triggerTop + END_RATIO   × h − vh/2
                 peel = 1 − clamp((scrollY − start) / (end − start))
+              （START_RATIO／END_RATIO 預設 -1.2／0.3，可被 data-bc-sticker-start／-end 覆寫）
               （'X% Y%' ＝ trigger 內 X% 那條線對到視口 Y%；50% 就是視口中線。）
               scrub:1 的追趕感＝一階落後濾波（時間常數 0.45s，見 SCRUB_TAU），
               rAF 只在還沒收斂時排隊，靜止即停（不長駐迴圈）。
@@ -50,6 +59,11 @@
     this.container = root.querySelector('[data-bc-sticker-peel]');
     this.light = root.querySelector('[data-bc-sticker-light]');
     this.lightFlip = root.querySelector('[data-bc-sticker-light-flip]');
+    // 原站 triggers 可逐實例傳入（%）：data-bc-sticker-start／-end；缺省＝原站預設 -120%／30%
+    var s = parseFloat(root.getAttribute('data-bc-sticker-start'));
+    var e = parseFloat(root.getAttribute('data-bc-sticker-end'));
+    this.startRatio = isFinite(s) ? s / 100 : START_RATIO;
+    this.endRatio = isFinite(e) ? e / 100 : END_RATIO;
     this.peel = 1;
     this.target = 1;
     this.range = null;
@@ -79,8 +93,8 @@
     var h = rect.height || 1;
     var top = rect.top + this.scrollY();
     this.range = {
-      start: top + START_RATIO * h - vh / 2,
-      end: top + END_RATIO * h - vh / 2
+      start: top + this.startRatio * h - vh / 2,
+      end: top + this.endRatio * h - vh / 2
     };
   };
 

@@ -21,6 +21,11 @@
     （partials/bc_sticker.html，咖啡杯右上角、z-index 低杯子一層）。
     以 include 旗標 `deco_sticker=1` 控制 ⇒ 只有首頁會渲染；
     about 頁品牌舞台 include 本 partial 時不帶旗標，畫面完全不變。
+  2026-12-14 第三版：`bc_sticker.html` 已改成「可參數化」的共用貼紙 partial
+    （sticker_key／sticker_img／sticker_class／sticker_start／sticker_end），
+    `.bc-sticker__artboard` 這層「與 canvas 同一個正方形座標系」的定位層移到這裡包；
+    另兩張貼紙（burger.webp／burger-boy.png）直接寫在 index.html 的 #bc-deco-who，
+    不經過本 partial。
 
 {% endcomment %}
           <svg class="bc-deco-keydef" width="0" height="0" aria-hidden="true" focusable="false">
@@ -79,7 +84,7 @@
       <div class="bc-deco-duo__half" data-bc-deco data-deco-variant="cheio"
            data-rive-runtime="{% static 'library/rive-canvas-2.35.2/rive.js' %}"
            data-rive-wasm="{% static 'library/rive-canvas-2.35.2/rive.wasm' %}">
-        {% if deco_sticker %}{% include 'betweencoffee_delivery/partials/bc_sticker.html' %}{% endif %}
+        {% if deco_sticker %}<div class="bc-sticker__artboard">{% include 'betweencoffee_delivery/partials/bc_sticker.html' with sticker_key='duo' sticker_img='images/deco_sticker.png' sticker_img_v='20261214c' sticker_class='bc-sticker--duo' %}</div>{% endif %}
         <canvas class="bc-deco__canvas" width="512" height="512"
                 data-riv="{% static 'animations/rive/consumo-mobile.riv' %}?v=20261125a"
                 data-artboard="cheio"
