@@ -19,7 +19,7 @@
 - **技術棧**：Django 4.x + PostgreSQL + Django Channels（InMemoryChannelLayer，無 Redis）+ DRF + Bootstrap 5 + Vanilla JS ES6；Celery 以 **MockCelery** 同步降級。
 - **模組**：`eshop/`（商品/訂單/支付/隊列）、`cart/`、`socialuser/`、`restaurant/`、`core/`。
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
-  ＝live `7d2bbff2`（2026-12-14：頁尾 `.bc-mh` 高度 ×0.7、`.bc-lineup` 下方 `#who` 隱藏）。
+  ＝live `231c2b36`（12-14：`.bc-mh` ×0.7、`#who` 隱藏、deco-who 文字上移）。
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
 
 ## 2. 核心業務
