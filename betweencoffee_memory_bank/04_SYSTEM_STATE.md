@@ -18,8 +18,8 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 首頁頁尾 `.bc-mh` | ✅ 已上線 `495a4dcb` | 2026-12-12「窗口拼貼」自 `/about/` 搬進首頁 `bcc_footer`（`footer.bc-mh-footer`，`.bc-page-content` 之後）；按鈕改「Top ↑」、`bc-mask-hero.css/js?v=20261212a` |
-| 部署（Render） | ✅ 正常 | `live`＝`495a4dcb`（12-12 首頁頁尾改掛 `.bc-mh`，見上一行）。**autoDeploy 已開啟 ⇒ push main 即部署**。線上複驗：首頁 1440 頁尾高 1620／gap 0／p 0.5 sticky top 0／按鈕 Top、390 高 844／p 0，`/about/` 已無 `.bc-mh`，0 console error |
+| 首頁頁尾 `.bc-mh` | ✅ 已上線 `7d2bbff2` | 2026-12-12「窗口拼貼」自 `/about/` 搬進首頁 `bcc_footer`（`footer.bc-mh-footer`，`.bc-page-content` 之後）；按鈕「Top ↑」。**2026-12-14 高度縮減 30%**：手機 `.bc-mh` 100svh→70svh（`.bc-mh__meta` 改 `height:100%`）、≥768 `clamp(100svh,78.75vw,1260px)`；`bc-mask-hero.css?v=20261214b`（JS 未改，仍 `20261212a`） |
+| 部署（Render） | ✅ 正常 | `live`＝`7d2bbff2`（12-14 頁尾 `.bc-mh` 高度 ×0.7）。autoDeploy 已開（push main 即部署）。線上複驗：首頁 1440 頁尾高 1134（p 0→0.9996、字卡與 Top 在框內）、390 高 591（p 恆 0）、無橫向捲動、0 console error |
 | 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`5b0eb731`（2026-12-10，程式碼；後續 docs commit 不影響畫面）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀

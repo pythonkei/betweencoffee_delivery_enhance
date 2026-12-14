@@ -19,9 +19,8 @@
 - **技術棧**：Django 4.x + PostgreSQL + Django Channels（InMemoryChannelLayer，無 Redis）+ DRF + Bootstrap 5 + Vanilla JS ES6；Celery 以 **MockCelery** 同步降級。
 - **模組**：`eshop/`（商品/訂單/支付/隊列）、`cart/`、`socialuser/`、`restaurant/`、`core/`。
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
-- **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。
-  ✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
-- **版本狀態**：live＝`495a4dcb`；12-12 首頁頁尾改掛 `.bc-mh` 窗口拼貼（`bc-mask-hero.css/js?v=20261212a`）。
+  ＝live `7d2bbff2`（2026-12-14：頁尾 `.bc-mh` 高度 ×0.7、`.bc-lineup` 下方 `#who` 隱藏）。
+- **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
 
 ## 2. 核心業務
 
@@ -47,7 +46,7 @@
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
-| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | 首頁 `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content.html` 吃 `wwa_sfx` 加 id 後綴 |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content.html` 吃 `wwa_sfx` 加 id 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方（loader→2020→2026）；`/coffee/<id>/`＝商品主區下方（`--detail` 1.4×） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
@@ -55,7 +54,7 @@
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（seiwaceramics；12-12 自 about 搬來）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、按鈕「Top ↑」 |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；**12-14 高度 ×0.7**（手機 70svh＋meta 100%、≥768 `clamp(100svh,78.75vw,1260px)`） |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 中段捲動式頁尾（seiwaceramics）：300svh＋sticky、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
