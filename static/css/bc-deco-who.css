@@ -25,8 +25,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* 上下層間距（與 bc-who-section 的 96px 內距分開算，避免手機過窄時兩塊黏在一起） */
-    row-gap: clamp(40px, 6vw, 96px);
+    /* 上下層間距（與 bc-who-section 的 96px 內距分開算，避免手機過窄時兩塊黏在一起）
+       2026-12-14（使用者指示「bc-deco-who__text 和 bc-deco-duo__half 之間縮小它們的間距」）：
+       原 clamp(40px, 6vw, 96px) → ×0.5 ＝ clamp(20px, 3vw, 48px)
+       （@1440 86.4 → 43.2、@1920 96 → 48、手機 40 → 20）。只動兩層之間的 gap，
+       杯身格高／--bc-deco-xform 位移／文字塊尺寸都不動。 */
+    row-gap: clamp(20px, 3vw, 48px);
 }
 
 /* 兩層各自撐滿再用 flex 置中 ⇒ 內容（單杯 grid／文字塊）落在頁面正中央 */
@@ -35,6 +39,17 @@
     display: flex;
     justify-content: center;
     width: 100%;
+}
+
+/* 2026-12-14 第二輪（同一指示「縮小兩層間距」）：
+   .bc-deco-duo__half 的格子高 432px，但 canvas／fallback 只有格高的 84%（362.9px）
+   且被 --bc-deco-xform 的 -15.937% 往上抬 ⇒ 視覺杯底與格子下緣之間還留著約 92px 的
+   透明死空白（@1440 實測）。那段空白也算在「杯子到文字」的視覺間距裡，
+   只縮 row-gap 看起來還是很空 ⇒ 用負 margin-bottom 把死空白扣掉一部分（桌面 -48px）。
+   clamp 三值順序＝min(-48) ≤ preferred(-3.5vw) ≤ max(-12)：@390 -13.7、@1440 -48、≥1372 -48。
+   ⚠ 不影響杯身尺寸與位置（-15.937% 仍對齊液體中心），只是把格子下方的空白收掉。 */
+.bc-deco-who__deco {
+    margin-bottom: clamp(-48px, -3.5vw, -12px);
 }
 
 /* ---------- 上層：單杯（.bc-deco-duo 幾何同 about 頁） ---------- */
