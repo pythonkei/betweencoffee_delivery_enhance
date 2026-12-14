@@ -47,9 +47,11 @@
    透明死空白（@1440 實測）。那段空白也算在「杯子到文字」的視覺間距裡，
    只縮 row-gap 看起來還是很空 ⇒ 用負 margin-bottom 把死空白扣掉一部分（桌面 -48px）。
    clamp 三值順序＝min(-48) ≤ preferred(-3.5vw) ≤ max(-12)：@390 -13.7、@1440 -48、≥1372 -48。
+   2026-12-14 第三輪：格子與杯身同步 ×1.2 ⇒ 格下死空白也 ×1.2（92→110.4 @1440），
+   負 margin 的三個值同批 ×1.2（-57.6 / -4.2vw / -14.4）⇒ 上一輪調好的視覺間距維持不變。
    ⚠ 不影響杯身尺寸與位置（-15.937% 仍對齊液體中心），只是把格子下方的空白收掉。 */
 .bc-deco-who__deco {
-    margin-bottom: clamp(-48px, -3.5vw, -12px);
+    margin-bottom: clamp(-57.6px, -4.2vw, -14.4px);
 }
 
 /* ---------- 上層：單杯（.bc-deco-duo 幾何同 about 頁） ---------- */
@@ -66,13 +68,19 @@
 
 .bc-deco-who .bc-deco-duo__half {
     position: relative;
-    height: clamp(180px, 30vw, 480px);
+    /* 2026-12-14 第三輪（使用者指示「bc-deco-duo__half 放大 20%」）：
+       格高就是杯身的縮放基準（canvas／fallback 高＝格高 84%，見下方規則）
+       ⇒ 三個值一律 ×1.2：clamp(180, 30vw, 480) → clamp(216, 36vw, 576)。
+       實測 @1440 格 432→518.4、杯身 362.9→435.5（×1.2）；@390 格 179.4→215.3。
+       --bc-deco-xform 是元素自身尺寸的百分比 ⇒ 位移比例自動同步，中央對位不變。 */
+    height: clamp(216px, 36vw, 576px);
     overflow: hidden;
 }
 
 @media (max-width: 767px) {
     .bc-deco-who .bc-deco-duo__half {
-        height: clamp(140px, 46vw, 260px);
+        /* 同批 ×1.2：clamp(140, 46vw, 260) → clamp(168, 55.2vw, 312) */
+        height: clamp(168px, 55.2vw, 312px);
     }
 }
 
