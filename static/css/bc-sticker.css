@@ -2,59 +2,59 @@
    bc-sticker.css — 首頁「可撕貼紙（peel sticker）」裝飾層
    （2026-12-14 使用者指示：「使用 https://www.cravburgers.shop/ 內
      .sticker-container 相同設計動畫效果，整合到現有 index.html 中，
-     置於 .bc-deco-duo 內，咖啡杯動畫 z-index 低一層，位置在咖啡杯右上角處」）
+     置於 .bc-deco-duo 內，咖啡杯動畫 z-index 低一層，位置在咖啡杯右上角處」；
+     同日第二版：「我要 100% 一模一樣，也要使用他們的圖片」）
 
-   markup：partials/bc_sticker.html（由 partials/bc_deco_duo.html 以
-           `deco_sticker=1` 條件式 include ⇒ 只有首頁 #bc-deco-who 會有，
-           about 頁品牌舞台共用同一個 duo partial 但不會出現貼紙）
+   markup：partials/bc_sticker.html（bc_deco_duo.html 以 deco_sticker=1 條件式 include）
    腳本：static/js/bc-sticker.js（滾動撕紙進度 + 游標打光）
-   素材：static/images/sticker_v1.png（＝商品詳情頁 .sticker .bg 同一個白色齒邊貼紙底）
+   素材：static/images/deco_sticker.png（＝原站 /img/burgerselfie.png）
 
    ------------------------------------------------------------
-   ◎ 移植來源（原站是 Next.js bundle，原樣搬不過來，這裡逐行對譯）
-     原站 CSS（_next/static/chunks/05n9…css）：
-       :root{--sticker-p:20%;--sticker-shadow-opacity:.6;--sticker-lighting-constant:.1;
-             --peel-direction:0deg;--peel-amount:1;
-             --sticker-start:calc(-1*var(--sticker-p));--sticker-end:calc(100%+var(--sticker-p))}
-       .sticker-container{--sticker-peel-y:calc(start + peel-amount*(end-start));position:relative}
-       .sticker-main{clip-path:polygon(start peel-y, end peel-y, end end, start end);filter:url(#dropShadow)}
-       .flap{clip-path:polygon(start start, end start, end peel-y, start peel-y);
-             top:calc(-100% + 2*peel-y - 1px);transform:scaleY(-1)}
-       .flap-image{filter:url(#expandAndFill)}
-     原站 JS（同 bundle 的 PeelSticker 元件）：
-       · scrollTrigger start '-120% 50%'、end '30% 50%'、scrub 1
-         ⇒ 元素頂端離視口中心還有 1.2 個自身高時 peel=1（整張尚未貼上），
-            頂端滑過中心上方 0.3 個自身高時 peel=0（完全貼平），中間線性。
-       · mousemove 把 <fePointLight> 的 x/y 設成游標在貼紙內的座標
-         （flap 那組光源 y 取鏡射：height - y），做出「光跟著游標跑」的亮面。
-       · (pointer: coarse) 或 Safari ⇒ 加 `simple-effects`：把 feSpecularLighting／
-         expandAndFill 全部關掉，只留一層 CSS drop-shadow（原站自己的降級路徑，
-         這裡同樣照做，理由＝行動裝置與 Safari 對大面積 SVG 濾鏡很吃效能）。
+   ◎ 本檔「撕紙核心」是原站 CSS 的逐字搬運（class 加 bc-sticker__ 前綴、
+     濾鏡 id 加 bc-sticker- 前綴）。原站 PeelSticker 內嵌 CSS 原文：
+       .sticker-container{--sticker-peel-y:calc(var(--sticker-start) +
+             var(--peel-amount)*(var(--sticker-end)-var(--sticker-start)));
+           transform:rotate(var(--peel-direction));transform-origin:50% center;position:relative}
+       .sticker-main{clip-path:polygon(start peel-y,end peel-y,end end,start end);
+           will-change:clip-path;filter:url(#dropShadow)}
+       .sticker-main > *{transform:rotate(calc(-1*var(--peel-direction)))}
+       .sticker-lighting{filter:url(#pointLight)}
+       .sticker-image{transform:rotate(var(--sticker-rotate));width:var(--sticker-width,200px)}
+       .flap{width:100%;height:100%;clip-path:polygon(start start,end start,end peel-y,start peel-y);
+           left:0;top:calc(-100% + 2*var(--sticker-peel-y) - 1px);
+           will-change:clip-path,top;position:absolute;transform:scaleY(-1)}
+       .flap > *{transform:rotate(calc(-1*var(--peel-direction)))}
+       .flap-lighting{filter:url(#pointLightFlipped)}
+       .flap-image{transform:rotate(var(--sticker-rotate));filter:url(#expandAndFill);
+           width:var(--sticker-width,200px)}
+       .simple-effects .sticker-lighting,.simple-effects .flap-lighting,
+       .simple-effects .flap-image{filter:none !important}
+       .simple-effects .sticker-main{filter:drop-shadow(2px 4px 6px rgba(0,0,0,.3)) !important}
+     參數（原站預設）＝ rotate 30deg、p 20%、shadow-opacity .6、
+     lighting-constant .1、peel-direction 0deg、width 100%（外層 w-[15vw]）。
 
-   ◎ 幾何：貼紙要「貼在杯子右上角」，而杯子的位置是
-     canvas 高＝格高 84%、置中、再 translate(3.733%, -15.937%)（見 bc-deco-who.css）。
-     若直接用 vw/% 寫死座標，手機（duo 寬＝視窗寬、杯子只有 181px）和桌機
-     （duo 880px、杯子 435px）會完全對不上。因此：
-       .bc-sticker 這一層直接複製 canvas 的盒子（正方形、高 84%、同樣的 transform）
-       ⇒ 它與 Rive artboard 是「同一個座標系」，貼紙位置改用 artboard 內的百分比。
+   ◎ 為什麼 flap 是「鏡射」而不是「線以上填灰」：
+     撕起來的那一段在真實貼紙上是**繞著撕紙線翻過去**的背面 ⇒ 原站用
+     `top:-100% + 2*peel-y` 把 flap 抬到撕紙線上方、再 `scaleY(-1)` 鏡射，
+     clip 只留 peel-y 以上那條 ⇒ 視覺上就是「紙背沿著線往上翻、正面從下方長出來」。
+     貼紙背面用 expandAndFill 把剪影整片填成 rgb(179,179,179)（紙背灰）。
+
+   ◎ 幾何：貼紙要「貼在杯子右上角」，而杯子的位置是 canvas 高＝格高 84%、
+     置中、再 translate(3.733%, -15.937%)（見 bc-deco-who.css）。
+     若直接用 vw/% 寫死座標，手機（duo 寬＝視窗寬、杯身 181px）和桌機
+     （duo 880px、杯身 435px）會完全對不上。因此：
+       .bc-sticker__artboard 直接複製 canvas 的盒子（正方形、高 84%、同樣的 transform）
+       ⇒ 它與 Rive artboard 是「同一個座標系」，貼紙位置／尺寸都用 artboard 內的 %。
      artboard 內杯子的 alpha 外框（_deco_cheio_static.png 1024² 量測）：
-       x 277..674、y 398..948 ⇒ 右上角＝(674/1024, 398/1024)＝(65.8%, 38.9%)。
-     --bc-sticker-anchor-x/y 就是這個角；尺寸也用同一顆正方形的 %，跨斷點等比。
+       x 277..674、y 398..948 ⇒ 右上角＝(65.8%, 38.9%)。
 
-   ◎ 為什麼不是 <img> + HTML 文字（像詳情頁 .sticker）：
-     貼紙上的字必須隨貼紙等比縮放，HTML 文字的 font-size 沒辦法用「容器寬度的 %」
-     （font-size 的 % 是相對父字級）。改成 inline SVG（viewBox 0 0 260 260）
-     ⇒ 圖與字同一個縮放單位，手機 68px 到桌機 165px 都正確，也不必用 cqw（本專案未用 CQ）。
-     flap（撕起來的背面）只放貼紙底圖、不放字：真實貼紙背面本來就沒有印刷。
-
-   ◎ z-index：使用者要求「咖啡杯動畫 z-index 低一層」⇒ 貼紙在杯子後面。
-     兩者都在 .bc-deco-duo__half 內，直接比 z-index：
-       .bc-sticker           z-index 0
-       canvas / fallback img z-index 1（規則在本檔最後，補在 bc-deco-who.css 之後）
+   ◎ z-index：貼紙在杯子後面（使用者要求「咖啡杯動畫 z-index 低一層」）。
+       .bc-sticker__artboard  z-index 0
+       canvas / fallback img  z-index 1（規則在本檔最後，補在 bc-deco-who.css 之後）
    ============================================================ */
 
-/* ---------- 位置：與 canvas 同一個正方形（artboard 座標系） ---------- */
-.bc-deco-who .bc-deco-duo__half > .bc-sticker {
+/* ---------- 定位層：與 canvas 同一個正方形（artboard 座標系） ---------- */
+.bc-deco-who .bc-deco-duo__half > .bc-sticker__artboard {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -63,38 +63,48 @@
     aspect-ratio: 1 / 1;
     transform: translate(-50%, -50%) var(--bc-deco-xform);
     z-index: 0;
-    pointer-events: none;            /* 純裝飾：不攔點擊（打光改聽父層 mousemove） */
-    --sticker-p: 20%;                /* 撕紙線前後各留 20% 行程（線一定滑出貼紙外） */
+    pointer-events: none;            /* 只有貼紙本身吃游標（打光需要） */
+}
+
+/* ---------- 貼紙本體（＝原站外層 .absolute.w-[15vw]，也是 ScrollTrigger 的 trigger） ---------- */
+.bc-sticker {
+    position: absolute;
+    left: var(--bc-sticker-x, 68%);   /* 杯子右上角（artboard 正方形的 %） */
+    top: var(--bc-sticker-y, 32%);
+    width: var(--bc-sticker-w, 40%);
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+
+    /* 原站 PeelSticker 的預設參數（值一字不差） */
+    --sticker-rotate: 30deg;
+    --sticker-p: 20%;
     --sticker-start: calc(-1 * var(--sticker-p));
     --sticker-end: calc(100% + var(--sticker-p));
+    --sticker-shadow-opacity: 0.6;
+    --sticker-lighting-constant: 0.1;
     --peel-direction: 0deg;
-    --peel-amount: 1;
-    --bc-sticker-size: 38%;          /* 貼紙直徑＝artboard 邊長的 38%（杯子高約 54%） */
-    --bc-sticker-anchor-x: 62%;      /* 杯子右上角（65.8% / 38.9% 再往內收一點） */
-    --bc-sticker-anchor-y: 35%;
-    --bc-sticker-tilt: -8deg;        /* 貼上去的手感：整體微歪，撕紙線仍保持水平 */
+    --peel-amount: 1;                /* 1＝整張還沒貼上（看不見）、0＝完全貼平 */
+    --sticker-width: 100%;
 }
 
-/* ---------- 貼紙座標（以杯子右上角為中心） ---------- */
-.bc-sticker__anchor {
+/* 濾鏡定義用的 <svg width="0" height="0">：原站靠 Tailwind preflight 的
+   `svg{display:block}`（不然 inline svg 會撐出一個 line box，外層高度多 ~25px、
+   ScrollTrigger 的 h 也跟著多 25px）；本專案沒有那條 reset ⇒ 自己補。 */
+.bc-sticker__defs {
+    display: block;
     position: absolute;
-    left: var(--bc-sticker-anchor-x);
-    top: var(--bc-sticker-anchor-y);
-    width: var(--bc-sticker-size);
-    height: var(--bc-sticker-size);
-    transform: translate(-50%, -50%) rotate(var(--bc-sticker-tilt));
-    transform-origin: 50% 50%;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-/* ---------- 撕紙核心（原站 .sticker-container） ---------- */
+/* ---------- 撕紙核心（原站 .sticker-container，逐字） ---------- */
 .bc-sticker__container {
-    /* peel=1 ⇒ peel-y 落在 --sticker-end（完全沒貼上）；peel=0 ⇒ 落在 start（整張貼平） */
     --sticker-peel-y: calc(var(--sticker-start) + var(--peel-amount) * (var(--sticker-end) - var(--sticker-start)));
     position: relative;
-    width: 100%;
-    height: 100%;
     transform: rotate(var(--peel-direction));
-    transform-origin: 50%;
+    transform-origin: 50% center;
 }
 
 .bc-sticker__container * {
@@ -104,7 +114,7 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-/* 正面：clip-path 只留「還沒被撕起」的下半段，邊界就是撕紙線 */
+/* 正面：clip-path 只留撕紙線以下（peel-y → 底），線以上被撕起 */
 .bc-sticker__main {
     clip-path: polygon(
         var(--sticker-start) var(--sticker-peel-y),
@@ -120,7 +130,7 @@
     transform: rotate(calc(-1 * var(--peel-direction)));
 }
 
-/* 亮面：跟著游標的點光源（JS 只改 fePointLight 的 x/y） */
+/* 亮面：點光源濾鏡（JS 只改 fePointLight 的 x／y） */
 .bc-sticker__lighting {
     filter: url(#bc-sticker-light);
 }
@@ -129,64 +139,45 @@
     filter: url(#bc-sticker-light-flip);
 }
 
-.bc-sticker__face {
-    display: block;
-    width: 100%;
+.bc-sticker__image {
+    display: block;                  /* 原站靠 Tailwind preflight；本專案沒有 ⇒ 自己寫 */
+    width: var(--sticker-width, 200px);
+    max-width: none;
     height: auto;
+    transform: rotate(var(--sticker-rotate));
 }
 
-/* 貼紙上的字（viewBox 單位，隨貼紙等比縮放） */
-.bc-sticker__face-text {
-    font-family: "Josefin Sans", "trade-gothic", "Noto Sans TC", sans-serif;
-    font-size: 30px;
-    font-style: italic;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    fill: var(--bc-gold, #c49b63);
-}
-
-/* 背面（還沒貼上、翻起來的那一段）：只留「撕紙線以上」，填成紙背灰
-   ⚠ 與原站幾何不同（刻意的）：原站 .flap 用 `top:-100% + 2*peel-y` ＋ `scaleY(-1)`，
-      鏡射後的可見帶落在撕紙線「下方」，paint 順序又壓在正面之上 ⇒ 在淺底＋彩色貼紙
-      上看起來像「背面壓在正面」沒問題；但本頁是深底＋白色貼紙，那樣會變成一大塊白
-      （正面被背面蓋住、只剩 specular 亮面）。
-      這裡改成最直覺的擦除式撕紙：線以上＝背面（灰剪影）、線以下＝正面（白貼紙），
-      兩者剛好互補、不會互相覆蓋，視覺語彙與原站一致（貼紙由上往下貼平）。
-      撕紙線再補一條 2px 純色陰影（uiux-core 禁用漸變，所以不用 gradient）。 */
+/* 背面：抬到撕紙線上方 2*peel-y、上下鏡射，clip 只留線以上那一段 */
 .bc-sticker__flap {
     position: absolute;
-    inset: 0;
-    clip-path: inset(0 0 calc(100% - var(--sticker-peel-y)) 0);
-    will-change: clip-path;
-}
-
-.bc-sticker__flap::after {
-    content: "";
-    position: absolute;
     left: 0;
-    right: 0;
-    top: calc(var(--sticker-peel-y) - 2px);
-    height: 2px;
-    background: rgba(0, 0, 0, 0.18);
-    pointer-events: none;
+    top: calc(-100% + 2 * var(--sticker-peel-y) - 1px);
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(
+        var(--sticker-start) var(--sticker-start),
+        var(--sticker-end) var(--sticker-start),
+        var(--sticker-end) var(--sticker-peel-y),
+        var(--sticker-start) var(--sticker-peel-y)
+    );
+    transform: scaleY(-1);
+    will-change: clip-path, top;
 }
 
-.bc-sticker__back {
-    display: block;
-    width: 100%;
-    height: auto;
+.bc-sticker__flap > * {
+    transform: rotate(calc(-1 * var(--peel-direction)));
+}
+
+/* 紙背：剪影整片填灰（expandAndFill） */
+.bc-sticker__image--back {
     filter: url(#bc-sticker-fill);
 }
 
-/* ---------- 降級（觸控裝置／Safari）：關掉 SVG 濾鏡，只留一層陰影 ---------- */
+/* ---------- 降級（(pointer: coarse) 或 Safari）：原站 .simple-effects，逐字 ---------- */
 .bc-sticker--flat .bc-sticker__lighting,
-.bc-sticker--flat .bc-sticker__lighting--flip {
+.bc-sticker--flat .bc-sticker__lighting--flip,
+.bc-sticker--flat .bc-sticker__image--back {
     filter: none !important;
-}
-
-/* 背面沒有 SVG 的 fill 濾鏡可用 ⇒ 用 CSS 近似紙背灰（去彩＋壓暗；0.55 才看得出撕紙線） */
-.bc-sticker--flat .bc-sticker__back {
-    filter: grayscale(1) brightness(0.55) !important;
 }
 
 .bc-sticker--flat .bc-sticker__main {

@@ -1231,7 +1231,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      條件式 include ⇒ about 頁不受影響）；腳本＝static/js/bc-sticker.js。
      ⚠ 必須排在 bc-deco-who.css 之後：本檔最後兩條規則把 canvas／fallback 的 z-index 提到 1，
        貼紙留在 0（＝貼紙在杯子後面）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214a">
+<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214b">
 <!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
      每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
      .bc-deco-carousel，與其他模組不共用選擇器。 -->
@@ -1475,7 +1475,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
            ② 游標移動時改 <fePointLight> 座標做亮面
            ③ (pointer: coarse) 或 Safari → 只留 CSS 陰影；prefers-reduced-motion → 直接貼平
      掛載：partials/bc_sticker.html（首頁 #bc-deco-who 的 .bc-deco-duo 內）。 -->
-<script src="{% static 'js/bc-sticker.js' %}?v=20261214a"></script>
+<script src="{% static 'js/bc-sticker.js' %}?v=20261214b"></script>
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 動畫隨模組自 about.html 移入本頁
      （原生 scroll + requestAnimationFrame，不依賴 GSAP／ScrollTrigger；about 已不再載入）。 -->
 <script src="{% static 'js/bc-capabilities.js' %}?v=20261206a"></script>
