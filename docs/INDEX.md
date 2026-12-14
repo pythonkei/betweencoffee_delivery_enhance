@@ -1,6 +1,6 @@
 # docs/ 索引（先讀這頁，再決定要讀哪個檔）
 
-> 目的：**避免 AI 亂翻 2MB 文件**。規則：只讀「活文件」；`[ARCHIVE]` 只能用 `grep` 找關鍵字，不要整檔讀。
+> 目的：**避免 AI 亂翻 2MB 文件**。規則：只讀「活文件」；`[ARCHIVE]` 只用 `grep`，不要整檔讀。
 
 ## 一、活文件（會持續更新，值得讀）
 
@@ -15,7 +15,7 @@
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸變數、地雷、格位） | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation、換素材） | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（400、3s） | 4K |
-| `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙貼紙（杯子右上角） | 3K |
+| `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙貼紙 ×3（杯右上／文字左下／下方） | 10K |
 | `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（LINE UP 空心字） | 9K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
 | `docs/keep-alive.md` | 防休眠／健康監控設定 | 3K |
@@ -40,7 +40,7 @@
 - 購物車/結帳：`cdp_verify_floating_cart.py`、`cdp_verify_payment_item_style.py`
 - 其他：`cdp_verify_welcome_mobile.py`、`cdp_verify_leader.py`、`cdp_verify_login_deco.py`
 
-> 執行方式與前置（dev server + chromium `--remote-debugging-port=9222`）見 `docs/verify/CDP_SETUP.md`。
+> 執行方式與前置（dev server＋chromium 9222）見 `docs/verify/CDP_SETUP.md`。
 
 ## 三、`[ARCHIVE]` 歸檔區（不要主動讀）
 
