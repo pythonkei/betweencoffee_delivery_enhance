@@ -195,61 +195,10 @@
 </section>
 <!-- end for loop coffee_id -->
 
-<!-- 2026-11-20（使用者指示）：把 about.html 的 .bc-coffee-ring 旋轉字輪移植到咖啡詳情頁，
-     位置＝商品主區（.ftco-subpage-section ... .bc-section-with-bg-text）正下方。
-     依指示「移除 2020 2026 動畫」→ 這裡刻意不輸出 .cw-loader（細線伸出＋年份
-     2020→2026 滾動那段）；js/bc-coffee-ring.js 以 loader 是否存在分流（hasIntro）：
-     沒有 loader 就跳過開場時間軸，字輪與直排副標直接顯示（root 直接標 is-ready）。
-     其餘行為與 about.html 同一模組：自動慢轉＋滾輪／拖曳慣性、中心去背圖＋中文亮點、
-     中心可點進該杯詳情頁（href 由 JS 隨中心品項同步）。
-     資料＝views.Coffee 的 wheel_items（_build_wheel_items()，與 About 共用結構；
-     品項沿用本頁 Prev／Next 帶的 series＝全部咖啡、菜單排序）。
-     樣式 static/css/bc-coffee-ring.css／腳本 static/js/bc-coffee-ring.js。
-     2026-11-20（使用者指示，本輪）：① 模組改名 .bc-coffee-ring（原 bc-popeye50）；
-     ② 字輪咖啡名稱放大（CSS `.bc-coffee-ring--detail .cw-word` 的 scale，見檔尾）；
-     ③ 與上方商品主區間距太近 → 本頁加修飾類別 `bc-coffee-ring--detail`，
-     由 CSS 給 margin-top（about 頁不加，避免 sticky-mv 下方多一段空白）。 -->
-<section class="bc-coffee-ring bc-coffee-ring--detail is-ready" aria-label="Between Coffee 咖啡字輪">
-    <p class="cw-title-sub is-visible"><b>一杯咖啡<br>一段留白</b></p>
-
-    <div class="cw-stage">
-        <div class="cw-wheel-hitarea" aria-hidden="true"></div>
-        <div class="cw-center" aria-live="polite">
-            {% if wheel_items %}
-            <a class="cw-center-link" href="{{ wheel_items.0.url }}"
-               aria-label="{{ wheel_items.0.name }}：前往商品詳情頁">
-            {% else %}
-            <a class="cw-center-link">
-            {% endif %}
-                <div class="cw-center-img-wrap">
-                    <picture class="cw-center-picture">
-                        <source class="cw-center-source-webp" type="image/webp" />
-                        <img class="cw-center-img" alt="" decoding="async" draggable="false" />
-                    </picture>
-                </div>
-                <div class="cw-center-name"></div>
-            </a>
-        </div>
-        <p class="cw-empty" hidden>咖啡準備中。</p>
-        <div class="cw-wheel" aria-hidden="true"></div>
-    </div>
-
-    {{ wheel_items|json_script:"bc-coffee-ring-data" }}
-
-    <!-- 2026-11-21（使用者指示）：hover 圓形徽章 —— 與首頁環形照片列
-         （.bc-stage-photo-list 的 #bc-stage-hand-badge）同一套效果：跟著游標、
-         回彈放大；但圓內沒有「詳情／Detail」文字，改放左右箭頭圖示
-         （提示字輪可左右拖曳旋轉）。11-21 更正：hover 觸發點＝中心杯圖
-         .cw-center（不是環上的字）。只放在本頁 → about 頁不受影響。
-         必須是 section 直屬層級：徽章是 position:fixed，若放進任何會
-         transform／filter 的容器，fixed 會退化成相對定位。
-         顯示時機／定位＝static/js/bc-coffee-ring.js 的「hover 徽章」段；
-         樣式＝static/css/bc-coffee-ring.css 檔尾 `.bc-coffee-ring--detail .cw-badge`。 -->
-    <div class="cw-badge" data-cw-badge aria-hidden="true">
-        <i class="cw-badge-icon icon-arrow-left"></i>
-        <i class="cw-badge-icon icon-arrow-right"></i>
-    </div>
-</section>
+<!-- 2026-12-14（使用者指示）：本頁字輪移除 —— 原本 2026-11-20 從 about.html 移植過來的
+     .bc-coffee-ring.bc-coffee-ring--detail（無 loader 版、含 hover 徽章）整組刪除，
+     連同本頁 extra_css／extra_scripts 的 bc-coffee-ring.css／.js 引用一併移除。
+     目前字輪只存在 /about/（同一個 --detail 版本）；模組檔案本身保留。 -->
 
 <div class="flexable-vh-20"></div>
 
@@ -629,14 +578,7 @@ function debugLog(message) {
      同日第九版（使用者指示）變暗改用 filter:brightness（非 opacity，照片真的變暗
      且不透明）＋淡出條件改為「主區填不滿視窗」就不再包含頁腳（i） -->
 <link rel="stylesheet" href="{% static 'css/bc-coffee-dirs.css' %}?v=20261124b">
-<!-- 2026-11-20（使用者指示）：About 頁的 .bc-coffee-ring 旋轉字輪移植到本頁（商品主區下方）。
-     2026-11-20 第二輪（使用者指示）：模組改名 bc-coffee-ring；本頁字輪咖啡名稱放大、
-     與商品主區間距加大（規則在 css 檔尾 `.bc-coffee-ring--detail`）→ CSS 一併升版。
-     JS 因「loader 選配」＋改名升版。
-     2026-11-21（使用者指示）：字輪 hover 圓形徽章（左右箭頭、無「詳情」文字）
-     2026-11-21 更正：觸發點改為中心杯圖 .cw-center（不是環上的字）
-     → CSS／JS 均升版 ?v=20261121b（about 頁共用同兩檔，版號同步）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-ring.css' %}?v=20261121b">
+<!-- 2026-12-14：bc-coffee-ring.css 已隨字輪移除（模組只剩 /about/ 使用）。 -->
 {% endblock %}
 
 {% block extra_scripts %}
@@ -645,12 +587,7 @@ function debugLog(message) {
 <!-- 2026-11-19：上一杯／下一杯帶的捲動淡出（scroll + rAF 比較主區下緣與視窗高；
      css/bc-coffee-dirs.css 的 .is-out 狀態） -->
 <script src="{% static 'js/bc-coffee-dirs.js' %}?v=20261119b"></script>
-<!-- 2026-11-20（使用者指示）：旋轉字輪（移植 about 頁；本頁無 .cw-loader → 跳過
-     2020→2026 開場，直接顯示字輪）。loader 選配＋模組更名 → 版號 20261120b。
-     2026-11-21（使用者指示）：字輪 hover 圓形徽章（跟著游標＋左右箭頭圖示，
-     無「詳情」文字）→ 版號 20261121a；同日更正：觸發點改為中心杯圖
-     .cw-center（環上的字不再有 hover 狀態、恢復 pointer-events:none）→ 20261121b。 -->
-<script src="{% static 'js/bc-coffee-ring.js' %}?v=20261121b"></script>
+<!-- 2026-12-14：bc-coffee-ring.js 已隨字輪移除（模組只剩 /about/ 使用）。 -->
 <!-- 2026-11-11：next-link 面板（IntersectionObserver 進場可重播＋rAF 視差；背景為照片） -->
 <script src="{% static 'js/bc-next-link.js' %}?v=20261111e"></script>
 {% endblock %}

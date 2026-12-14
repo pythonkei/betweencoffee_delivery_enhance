@@ -512,11 +512,11 @@ def _get_user_avatar(user):
 
 
 def _build_wheel_items(coffees):
-    """bc-coffee-ring 旋轉字輪的品項（About 頁與咖啡詳情頁共用）。
+    """bc-coffee-ring 旋轉字輪的品項（目前只有 /about/ 使用）。
 
     2026-11-02 建立（/about/ 首屏移植 popeyemagazine.jp/50interviews/）；
-    2026-11-20 抽成本函式（使用者指示：把 about 頁的 .bc-coffee-ring 移植到
-    /coffee/<id>/ 詳情頁）⇒ 兩頁吃同一份結構，改欄位只要改這裡。
+    2026-11-20 抽成本函式（當時也給 /coffee/<id>/ 用）；
+    2026-12-14（使用者指示）詳情頁字輪移除 ⇒ 只剩 About view 呼叫。
 
     欄位：
       word  → 字輪上的英文品名（CoffeeItem.name）
@@ -605,10 +605,9 @@ class Coffee(View):
             # 首屏巨型 Prev／Next（partials/bc_coffee_dirs.html）
             "prev_coffee": prev_coffee,
             "next_coffee": next_coffee,
-            # 2026-11-20（使用者指示）：About 頁的 .bc-coffee-ring 旋轉字輪移植到詳情頁
-            # （位置＝商品主區 .bc-section-with-bg-text 正下方）。字輪品項沿用本頁
-            # 已在用的 series（全部咖啡、與菜單同排序）→ 與 Prev／Next 帶同一組資料。
-            "wheel_items": _build_wheel_items(series),
+            # 2026-12-14（使用者指示）：本頁字輪移除（原 2026-11-20 移植的
+            # .bc-coffee-ring.bc-coffee-ring--detail）⇒ 不再傳 wheel_items；
+            # 字輪現在只在 /about/（About view 自己用 _build_wheel_items(series_coffees)）。
         }
         return render(request, "betweencoffee_delivery/coffee.html", context)
 
