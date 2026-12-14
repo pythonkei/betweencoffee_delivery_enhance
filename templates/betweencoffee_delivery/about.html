@@ -263,29 +263,27 @@
 
 <!-- 2026-11-06（使用者指示）：重新顯示 popeyemagazine.jp/50interviews/ 字輪模組，
      並改放在 #bc-sticky-mv 正下方（原本 2026-11-02 是在頁面最上方、被 sticky 影片取代後移除）。
-     ① loader：細線伸出後年份 2020→2026 沿線滾動、抹除、年份滑到角落（時間軸同原站）
-     ② 字輪：咖啡品名繞圈自動慢轉，可滑鼠滾輪／拖曳旋轉（含慣性），中心圖文跟著換
-     資料來源＝下方 #bc-coffee-ring-data（About view 以 series_coffees 組出，context 仍保留）
-     ③ 中心（照片＋品名）＝目前高亮咖啡的連結 → 該咖啡詳情頁
-        （href 由 JS 依 wheel_items[].url 同步；拖曳轉字輪不會誤觸導頁）
+     2026-12-14（使用者指示）：本頁不再輸出 loader（細線＋2020→2026）開場，
+     改「移植 /coffee/<id>/ 那顆字輪」＝ `bc-coffee-ring bc-coffee-ring--detail`（位置＝原本這裡）。
+      ① 沒有 .cw-loader ⇒ js/bc-coffee-ring.js 的 hasIntro=false，跳過開場時間軸：
+        root 直接 is-ready、直排副標直接 is-visible、stage 不做 opacity 0 淡入。
+      ② 修飾類別 --detail（規則在 bc-coffee-ring.css 檔尾）⇒ 字輪品名放大 1.4×、
+        與上方 sticky 影片之間留一段間距（margin-top），並帶 hover 徽章（左右箭頭提示可拖曳）。
+      ③ 字輪：咖啡品名繞圈自動慢轉，可滑鼠滾輪／拖曳旋轉（含慣性），中心圖文跟著換。
+     資料來源＝下方 #bc-coffee-ring-data（About view 的 wheel_items＝series_coffees）
+     中心（照片＋品名）＝目前高亮咖啡的連結 → 該咖啡詳情頁（href 由 JS 依 wheel_items[].url 同步）。
      樣式：static/css/bc-coffee-ring.css（本頁 extra_css）／腳本：static/js/bc-coffee-ring.js（extra_scripts）
-     註：模組 height:100vh＋overflow:hidden＋isolation:isolate，loader 是自身範圍內的
-         position:absolute → 移到第二屏不會覆蓋上方 sticky 影片，也不會撐出水平捲軸。 -->
-<section class="bc-coffee-ring is-loading" data-year-start="2020" data-year-end="2026" aria-label="Between Coffee 咖啡字輪">
-    <div class="cw-loader" aria-hidden="true">
-        <div class="cw-loader-line"><div class="cw-loader-line-fill"></div></div>
-        <div class="cw-loader-year cw-loader-start-year">2020</div>
-        <div class="cw-loader-year cw-loader-moving-year">2020</div>
-    </div>
-
-    <p class="cw-title-sub"><b>一杯咖啡<br>一段留白</b></p>
+     註：模組 height:100vh＋overflow:hidden＋isolation:isolate → 移到第二屏不會覆蓋上方 sticky 影片，
+         也不會撐出水平捲軸；徽章是 position:fixed，必須是 section 直屬層級。 -->
+<section class="bc-coffee-ring bc-coffee-ring--detail is-ready" aria-label="Between Coffee 咖啡字輪">
+    <p class="cw-title-sub is-visible"><b>一杯咖啡<br>一段留白</b></p>
 
     <div class="cw-stage">
         <div class="cw-wheel-hitarea" aria-hidden="true"></div>
         <div class="cw-center" aria-live="polite">
-            {% if series_coffees %}
-            <a class="cw-center-link" href="{% url 'coffee' product_id=series_coffees.0.id %}"
-               aria-label="{{ series_coffees.0.highlight|default:series_coffees.0.name }}：前往商品詳情頁">
+            {% if wheel_items %}
+            <a class="cw-center-link" href="{{ wheel_items.0.url }}"
+               aria-label="{{ wheel_items.0.name }}：前往商品詳情頁">
             {% else %}
             <a class="cw-center-link">
             {% endif %}
@@ -303,6 +301,16 @@
     </div>
 
     {{ wheel_items|json_script:"bc-coffee-ring-data" }}
+
+    <!-- hover 徽章（與 /coffee/<id>/ 同一組 markup，2026-12-14 一併移植過來）：
+         跟著游標＋回彈放大，圓內放左右箭頭（提示字輪可左右拖曳）；
+         顯示時機／定位＝static/js/bc-coffee-ring.js 的「hover 徽章」段，
+         樣式＝static/css/bc-coffee-ring.css 檔尾 `.bc-coffee-ring--detail .cw-badge`。
+         必須是 section 直屬層級（position:fixed 才不會被祖先 transform／filter 變成相對定位）。 -->
+    <div class="cw-badge" data-cw-badge aria-hidden="true">
+        <i class="cw-badge-icon icon-arrow-left"></i>
+        <i class="cw-badge-icon icon-arrow-right"></i>
+    </div>
 </section>
 
 
