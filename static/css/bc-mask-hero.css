@@ -6,6 +6,11 @@
    footer」）⇒ 掛載點由 about.html `.bc-search` 正下方改為 index.html 頁尾
    （bcc_footer 區塊內、.bc-page-content 之後的 footer.bc-mh-footer）；
    樣式內容未變，只同步 ?v= 20261124b → 20261212a。
+   2026-12-14（使用者指示「bc-mh-footer 高度縮減 30%」）⇒ 海報長度 ×0.7：
+     手機 .bc-mh 100svh → 70svh（.bc-mh__meta 同步改 height:100%）；
+     ≥768 clamp(100svh,112.5vw,1800px) → clamp(100svh,78.75vw,1260px)
+     （@1440 1620 → 1134px、@1920 1800 → 1260px）。視差位移以圖片高度 %
+     表達，故 JS 不動；?v= 20261212a → 20261214b。
    ------------------------------------------------------------
    原站實測（Chrome DevTools，1440×900）：
      .index__hero            高度 1620px＝112.5vw
@@ -43,8 +48,13 @@
     --bmh-ease: cubic-bezier(.7, .1, 0, 1);
     position: relative;
     z-index: 1;
-    height: 100vh;          /* 舊瀏覽器 fallback */
-    height: 100svh;         /* 手機：一屏，sticky 無位移 */
+    /* 2026-12-14（使用者指示「bc-mh-footer 高度縮減 30%」）：整段長度 ×0.7 ——
+       手機 100svh → 70svh（原本 sticky 就無位移空間，故下方 @media 同步把
+       .bc-mh__meta 由 100svh 改 100%，避免圖說層溢出 section）；
+       ≥768 的 112.5vw／1800px 上限 → 78.75vw／1260px（見下一段 @media）。
+       視差位移全部以「圖片自身高度 %」表達（見下方 視差 區塊）⇒ 不必改 JS 與位移數值。 */
+    height: 70vh;           /* 舊瀏覽器 fallback */
+    height: 70svh;
     min-height: 34rem;
     background: var(--bc-bg, #0e0e0e);
     color: var(--bc-text, rgba(255, 255, 255, .9));
@@ -55,8 +65,10 @@
     .bc-mh {
         --bmh-pad: 1.875rem;
         height: 100vh;
-        /* 原站 112.5vw；上限 1800px 避免超寬螢幕海報過長 */
-        height: clamp(100svh, 112.5vw, 1800px);
+        /* 原站 112.5vw；2026-12-14 使用者指示「高度縮減 30%」⇒ ×0.7 ＝ 78.75vw，
+           上限 1800×0.7 ＝ 1260px；下限維持 100svh（短於一屏時 sticky 會失效／圖說層溢出）。
+           @1440 → 1134px（位移空間 234px）、@1920 → 1260px。 */
+        height: clamp(100svh, 78.75vw, 1260px);
     }
 }
 
@@ -329,6 +341,12 @@
 
 /* ---------------- 響應式 ---------------- */
 @media (max-width: 767.98px) {
+    /* 2026-12-14「高度縮減 30%」：.bc-mh 在手機只有 70svh（< 一屏，sticky 無位移），
+       圖說層不能再固定 100svh（會溢出 section、壓到後面上層內容）⇒ 改貼齊容器高度。 */
+    .bc-mh__meta {
+        height: 100%;
+    }
+
     .bc-mh__mark {
         display: none;
     }
