@@ -46,15 +46,15 @@
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
-| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content.html` 吃 `wwa_sfx` 加 id 後綴 |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`partials/bc_deco_{duo,who_content,carousel}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco SVG 10 張、400 正方＋`{ }` 括號、3s、goo 揭示）；`bc_who_content` 吃 `wwa_sfx` 後綴 |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
-| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：about＝`#bc-sticky-mv` 下方、`/coffee/<id>/`＝商品主區下方，兩頁同一組 `--detail`（1.4×、無 loader） |
+| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章；`/coffee/<id>/` 於 12-14 移除） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；**12-14 高度 ×0.7**（手機 70svh＋meta 100%、≥768 `clamp(100svh,78.75vw,1260px)`） |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；**12-14 高度 ×0.7**（手機 70svh、≥768 `clamp(100svh,78.75vw,1260px)`） |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 中段捲動式頁尾（seiwaceramics）：300svh＋sticky、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |

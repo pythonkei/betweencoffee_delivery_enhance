@@ -65,6 +65,7 @@
 | `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo`、黑縫成因、量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
 | `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸點 | 回歸或追舊值 |
 | `docs/archive/task_progress_20261130_batch.md` | 11-30 四則：首頁天氣貼齊時鐘列／兩頁首屏隱藏插畫＋置中／首頁頁尾隱藏 `.bc-sf__main` | 追舊值 |
+| `docs/archive/task_progress_20261214_{reviews_overlay,mh_h30_carousel,who_mh_lineup}.md` | 12-10~12-14：reviews overlay／`.bc-mh` −30%＋`#bc-deco-carousel`／`#who` 隱藏＋`.bc-mh` 搬首頁＋`.bc-lineup-band` | 改 `bc-reviews`／`bc-mask-hero`／`bc-deco-carousel`／`bc-who`／`bc-lineup` 時比對舊值 |
 | `docs/archive/task_progress_20261105_{weather_navbar,baker_ring_badge}.md` | navbar 天氣位移舊值／氣泡頭像 `baker_01–04.svg`＋環形照片列改名／hover 徽章 | 再動 `bc-weather`／`bc-coffee-comment`／`bc-hand-ring` 時比對 |
 | `docs/reports/**`（47 份） | 2026 年完成／遷移／優化方案 | 只 `grep` |
 | `docs/*.md`（頂層 20+ 份一次性報告、MCP／MB 紀錄） | 已完成任務 | 只 `grep` |
