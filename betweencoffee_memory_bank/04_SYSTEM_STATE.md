@@ -19,7 +19,7 @@
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
 | 首頁頁尾 `.bc-mh` | ✅ 已上線 `7d2bbff2` | 2026-12-12「窗口拼貼」自 `/about/` 搬進首頁 `bcc_footer`（`footer.bc-mh-footer`，`.bc-page-content` 之後）；按鈕「Top ↑」。**2026-12-14 高度縮減 30%**：手機 `.bc-mh` 100svh→70svh（`.bc-mh__meta` 改 `height:100%`）、≥768 `clamp(100svh,78.75vw,1260px)`；`bc-mask-hero.css?v=20261214b`（JS 未改，仍 `20261212a`） |
-| 部署（Render） | ✅ 正常 | `live`＝`a5ae5677`（12-14：about 字輪改 `--detail`、deco-who 杯 ×1.2、`/coffee/<id>/` 字輪移除）。autoDeploy 已開（push main 即部署）。線上複驗：`/about/` 環距影片 108px、字 21.42px、無 loader；`/coffee/4/` 已無 `.bc-coffee-ring`／無該模組資源、0 console error |
+| 部署（Render） | ✅ 正常 | `live`＝`a5ae5677`（12-14：about 字輪改 `--detail`、deco-who 杯 ×1.2、`/coffee/<id>/` 字輪移除）。autoDeploy 已開。線上複驗：`/about/` 環距影片 108px、字 21.42px；`/coffee/4/` 已無字輪、0 console error |
 | 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`5b0eb731`（2026-12-10，程式碼；後續 docs commit 不影響畫面）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
 ## 資料庫現狀

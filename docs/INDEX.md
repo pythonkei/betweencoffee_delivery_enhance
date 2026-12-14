@@ -58,14 +58,13 @@
 | `docs/archive/task_progress_20261119_coffee_dirs_band.md` | `/coffee/<id>/` 上一杯／下一杯帶 v1–v9（逐版參數與實測值） | 改 `bc-coffee-dirs` 時比對舊值 |
 | `docs/archive/task_progress_20261118_featured_kicker.md` | `/coffee_menu/` COFFEE 上方「Featured」小標首版（48px／8.1px 行距；已被 11-20 定版覆蓋） | 改 `bc-coffee-title__featured` 定位時比對 |
 | `docs/archive/task_progress_20261120_coffee_title_lineup.md` | `/coffee_menu/` 首屏標題定版（隱藏直排小標／banner 620／列表上緣 734／插畫 0.86em） | 比對舊值 |
-| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge}.md` | 11-22 三則：品牌舞台時鐘冒號閃爍／字輪模組更名 `.bc-coffee-ring`＋字級上距／中心 hover 圓形徽章 | 改 `bc-brand-stage`／`bc-coffee-ring` 時比對舊值 |
-| `docs/archive/task_progress_20261122_price_who_spacing_scaleref.md` | 11-22 四則：`/coffee_menu/` 價格字級／首頁 who 區 SVG 改品牌金／產品卡間距＋小標花括號／首屏單一比例尺 | 改 `bc-components`／`bc-who`／`bc-coffee-title` 時比對 |
+| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge,price_who_spacing_scaleref}.md` | 11-22 七則：時鐘冒號閃爍／字輪更名＋字級上距／中心 hover 徽章／價格字級／who SVG 品牌金／卡間距＋小標括號／首屏單一比例尺 | 改該批模組時比對舊值 |
 | `docs/archive/task_progress_20261123_{blob_reveal,visual_regression_345,theme2_colors}.md` | 11-23：膠囊揭幕（結構／時序／上線 smoke）＋視覺回歸 #3–#5＋主題色 | 改該模組幾何／時序／配色時比對 |
 | `docs/archive/task_progress_20261124_{bc_sf,fullmenu}.md` | 11-24：`.bc-sf` 捲動頁尾／`.bc-fm` 全頁 MENU（白紙框＋`difference`） | 比對舊值 |
 | `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo`、黑縫成因、量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
 | `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸點 | 回歸或追舊值 |
 | `docs/archive/task_progress_20261130_batch.md` | 11-30 四則：首頁天氣貼齊時鐘列／兩頁首屏隱藏插畫＋置中／首頁頁尾隱藏 `.bc-sf__main` | 追舊值 |
-| `docs/archive/task_progress_20261214_{reviews_overlay,mh_h30_carousel,who_mh_lineup}.md` | 12-10~12-14：reviews overlay／`.bc-mh` −30%＋`#bc-deco-carousel`／`#who` 隱藏＋`.bc-mh` 搬首頁＋`.bc-lineup-band` | 改 `bc-reviews`／`bc-mask-hero`／`bc-deco-carousel`／`bc-who`／`bc-lineup` 時比對舊值 |
+| `docs/archive/task_progress_20261214_{reviews_overlay,mh_h30_carousel,who_mh_lineup}.md` | 12-10~14：reviews overlay／`.bc-mh` −30%＋carousel／`#who` 隱藏＋`bc-mh` 搬首頁＋lineup-band | 比對舊值 |
 | `docs/archive/task_progress_20261105_{weather_navbar,baker_ring_badge}.md` | navbar 天氣位移舊值／氣泡頭像 `baker_01–04.svg`＋環形照片列改名／hover 徽章 | 再動 `bc-weather`／`bc-coffee-comment`／`bc-hand-ring` 時比對 |
 | `docs/reports/**`（47 份） | 2026 年完成／遷移／優化方案 | 只 `grep` |
 | `docs/*.md`（頂層 20+ 份一次性報告、MCP／MB 紀錄） | 已完成任務 | 只 `grep` |
