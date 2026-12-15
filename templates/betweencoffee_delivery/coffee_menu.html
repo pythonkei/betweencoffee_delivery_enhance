@@ -50,6 +50,10 @@
 <style>
   .bc-banner-bgonly .bc-coffee-title-bg { display: none; }
 </style>
+<!-- 2026-12-15（使用者指示「yucca.co.za 按鈕 hover 動畫套到 /coffee_menu/ 與
+     /bean_menu/ 的落單按鈕，尺寸不變」）：落單按鈕 hover 模組（兩頁共用）。
+     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。 -->
+<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215a">
 {% endblock %}
 
 {% block content %}
@@ -139,7 +143,9 @@
                   <p class="price"><span>$ {{ coffee.price|floatformat:"-2"|default:"0" }}</span></p>
                   <p class="coffee-menu-desc">{{ coffee.description }}</p>
                   <div class="pt-2">
-                    <a href="{% url 'coffee' coffee.id %}" class="btn btn-primary btn-outline-primary">落單</a>
+                    {# 2026-12-15：落單按鈕改用 partial（yucca .btn hover 動畫，尺寸不變） #}
+                    {% url 'coffee' coffee.id as order_href %}
+                    {% include 'betweencoffee_delivery/partials/bc_order_btn.html' with btn_href=order_href %}
                   </div>
                 </div>
               </div>

@@ -18,6 +18,10 @@
      同一列右上角」）：[L] 的垂直對位由「浮在大字上方」改成「與大字同一列、墨跡
      頂對齊」⇒ 版號 20261130e → 20261202a（coffee_menu 同步）。 -->
 <link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261202a">
+<!-- 2026-12-15（使用者指示「yucca.co.za 按鈕 hover 動畫套到 /coffee_menu/ 與
+     /bean_menu/ 的落單按鈕，尺寸不變」）：落單按鈕 hover 模組（兩頁共用）。
+     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。 -->
+<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215a">
 {% endblock %}
 
 {% block content %}
@@ -143,7 +147,9 @@
                   <p class="price"><span>$ {{ bean.price_200g|floatformat:"0"|default:"0" }}</span></p>
                   <p class="coffee-menu-desc">{{ bean.description }}</p>
                   <div class="pt-2">
-                    <a href="{% url 'bean' bean.id %}" class="btn btn-primary btn-outline-primary">落單</a>
+                    {# 2026-12-15：落單按鈕改用 partial（yucca .btn hover 動畫，尺寸不變） #}
+                    {% url 'bean' bean.id as order_href %}
+                    {% include 'betweencoffee_delivery/partials/bc_order_btn.html' with btn_href=order_href %}
                   </div>
                 </div>
               </div>

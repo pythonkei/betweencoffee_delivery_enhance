@@ -13,15 +13,16 @@
 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 10.2K |
 | `task_progress.md` | 當前任務進度（只留現況） | 11.5K |
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸變數、地雷、格位） | 3K |
-| `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation、換素材） | 6K |
+| `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation） | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（400、3s） | 4K |
 | `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙貼紙 ×3（杯右上／文字左下／下方） | 10K |
 | `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（LINE UP 空心字） | 9K |
+| `docs/menu-order-btn.md` | 兩頁落單按鈕 `.bc-order-btn` hover | 5K |
 | `docs/guides/RENDER_DEPLOY_GUIDE.md` | Render 部署步驟（Docker、env、migration） | 11K |
 | `docs/keep-alive.md` | 防休眠／健康監控設定 | 3K |
 | `docs/guides/WEBSOCKET_MIGRATION_GUIDE.md` | WebSocket 三層架構與遷移 | 8K |
 | `docs/security/git-history-cleanup.md` | 金鑰清除與 repo 安全待辦 | — |
-| `docs/verify/CDP_SETUP.md` | CDP 啟動方式（9222、snap chromium 注意）→ 跑腳本前讀一次 | 35K（前 80 行） |
+| `docs/verify/CDP_SETUP.md` | CDP 啟動方式（9222、snap chromium 注意） | 35K（前 80 行） |
 
 ## 一之二、Skills（按需載入；資料夾名＝`SKILL.md` 的 name）
 
@@ -33,7 +34,7 @@
 
 ## 二、驗證腳本（`docs/verify/`，改前端後挑一支跑）
 
-命名慣例：`cdp_verify_<主題>.py`（斷言式，輸出 PASS/FAIL）、`cdp_measure_*`／`cdp_diag_*`（量測診斷）、`cdp_shot_*`（截圖）。
+命名慣例：`cdp_verify_<主題>.py`（斷言式 PASS/FAIL）、`cdp_measure_*`／`cdp_diag_*`、`cdp_shot_*`。
 
 - 首頁：`cdp_verify_feed_animation.py`、`cdp_verify_hero_coffee_photos.py`、`cdp_verify_hero_weather.py`、`cdp_verify_clock_braces.py`、`cdp_verify_clock_clash.py`、`cdp_verify_bg_footer.py`、`cdp_verify_footer_scroller.py`、`cdp_verify_top_art.py`
 - 商品/選項：`cdp_verify_roast_active.py`、`cdp_verify_oz_label.py`、`verify_coffee_roast_option.py`、`verify_coffee_tea_type_option.py`、`verify_cup_strength_option.py`、`verify_bean_group_order.py`

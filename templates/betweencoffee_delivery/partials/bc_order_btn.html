@@ -1,0 +1,21 @@
+{% comment %}
+   ============================================================
+   partials/bc_order_btn.html — /coffee_menu/、/bean_menu/「落單」按鈕
+   2026-12-15 建立
+   ------------------------------------------------------------------
+   來源：yucca.co.za `.btn` hover 動畫（fill 由下往上滑入＋文字上滑換字
+   scale(.9)＋icon scale(1.2)，.5s cubic-bezier(0.22,1,0.36,1)）。
+   markup 逐項對照原站：
+     .btn-fill         → .bc-order-btn__fill         （底色層）
+     .btn-text-wrapper → .bc-order-btn__text         （裁切容器）
+     .btn-text         → .bc-order-btn__text-normal  （常態字）
+     .btn-text-hover   → .bc-order-btn__text-hover   （hover 字，aria-hidden）
+   ※ 尺寸不變：外層仍是最原本的 .btn.btn-primary.btn-outline-primary（padding／
+     font-size／line-height 完全不動），只多兩個裝飾用 span。
+   [樣式] static/css/bc-order-btn.css（兩頁的 extra_css 載入）
+   [腳本] 無（純 CSS）
+   用法：{% include 'betweencoffee_delivery/partials/bc_order_btn.html' with btn_href=order_href %}
+   ※ 用 comment 區塊而非 {# #}：後者不支援跨行，會把內文印在頁面上。
+   ============================================================
+{% endcomment %}
+<a href="{{ btn_href }}" class="btn btn-primary btn-outline-primary bc-order-btn"><span class="bc-order-btn__fill" aria-hidden="true"></span><span class="bc-order-btn__text"><span class="bc-order-btn__text-normal">落單</span><span class="bc-order-btn__text-hover" aria-hidden="true">落單</span></span></a>
