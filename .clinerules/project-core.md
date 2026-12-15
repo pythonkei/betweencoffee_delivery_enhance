@@ -4,7 +4,7 @@
 
 ## 0. AI 工作守則（省 token / 加速，優先遵守）
 
-1. **先搜後讀**：先 `grep -n` 或 search 取得「檔案:行號」，再 `read_files(start_line, end_line)` 只讀該段。**不要整檔讀 > 500 行的檔案**。
+1. **先搜後讀**：先 `grep -n` 取行號，再 `read_files(start_line, end_line)` 只讀該段。**不整檔讀 >500 行的檔案**。
 2. **預設不讀**：`docs/archive/**`、`docs/reports/**`（一次性報告）、`task_progress.md` 歷史段、`node_modules/**`、`media/**`、`*.log`、`_herocmp/**`、`js_analysis_report/**`。
 3. **讀文件順序**：`docs/INDEX.md` → 對應「活文件」→ 原始碼。Memory Bank 只在需要系統全貌時讀 `04` / `05`。
 4. **單次驗證迴圈**：改完 → `python3 manage.py check` → 前端才加跑一支 CDP 腳本 + 看 console error。**不要重跑整套驗證**，除非使用者要求回歸。
@@ -12,6 +12,8 @@
 6. **回報格式**：結論 + `檔案:行號`；不貼大段程式碼、不重述已完成事項。
 7. **改檔前**：先 grep 同類命名／既有 class，沿用 `.bc-*` 命名與既有元件，不新增樣式體系。
 8. **改文件後**：跑 `python3 scripts/docs_size_check.py`；超標就把歷史段移到 `docs/archive/`，只留現況摘要。
+9. **瀏覽器驗證**：用 `evaluate` 回傳精簡 JSON（數字／boolean）；**不截圖**（1 張≈1.5K token）、**不對長頁 `browser_snapshot`**（a11y tree 數千 token）。
+10. **續接**：新對話第一句貼「讀 `HANDOFF.md` 再照指示做」（該檔含現況＋效能守則，本機不入庫）。
 
 ## 1. 專案與部署
 
@@ -41,12 +43,12 @@
 | `static/js/websocket-core.js` | 前端 WS 三層架構底層 |
 | `static/js/staff-order-management/base-order-renderer-v2.js` | 員工端渲染器基底 |
 | `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card`） |
-| `bc-lineup.css/js` | 首頁推薦雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（LINE UP **Akzidenz 空心字**、10 item 等寬；`docs/home-lineup-band.md`） |
-| `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段輪播）：`/about/` `.bc-search` 下方 |
+| `bc-lineup.css/js` | 首頁推薦雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（`docs/home-lineup-band.md`） |
+| `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段）：`/about/` `.bc-search` 下方 |
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
-| `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差（hicard）：黑蒙版 **75%**、落點洗牌；`docs/home-photoarea.md` |
+| `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差：黑蒙版 75%、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
-| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco 10 張、3s、goo）；`.bc-sticker` 撕紙 ×3（duo 杯右上 z 低杯子／text 文字左下疊字上／boy 文字下方；`docs/home-sticker.md`）；`bc_who_content` 吃 `wwa_sfx` |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco 10 張、3s、goo）；`.bc-sticker` 撕紙 ×3（位置見 `docs/home-sticker.md`）；`bc_who_content` 吃 `wwa_sfx` |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章；`/coffee/<id>/` 於 12-14 移除） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
@@ -54,7 +56,7 @@
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；**12-14 高度 ×0.7**（手機 70svh、≥768 `clamp(100svh,78.75vw,1260px)`） |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；12-14 高度 ×0.7 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 中段捲動式頁尾（seiwaceramics）：300svh＋sticky、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
@@ -73,7 +75,6 @@
 - **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）+ `.option-item`（nowrap）+ `.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（自帶深底）。
-- **品牌舞台社群列已刪**：`#bc-stage-socials` markup 已移除。
 - **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（`--overlay` 距底 60px＋上下 1px 白線、z3）。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
@@ -97,7 +98,7 @@
 - **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。
 - **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
 - **商品圖走 `get_index_image()`**：`image_index` 空 → fallback 詳情圖（`860×1100`），列表圖 `840×1200`；同 3:4 `contain` 盒下杯身寬差 40%。**補 `image_index`（data migration），不要針對單品加 CSS**。
-- **`/about/` 首屏輪播品項＝`views.About` 的 `MV_EXCLUDE_IDS`**（現為 `{7}` → 5 張）；`series_coffees` 仍是完整 6 筆。改常數，不要在模板加 `{% if coffee.id != 7 %}`。
+- **`/about/` 首屏輪播品項＝`views.About` 的 `MV_EXCLUDE_IDS`**（現為 `{7}` → 5 張）；`series_coffees` 仍是完整 6 筆。改常數，別在模板加 `{% if %}`。
 
 ## 8. 文件導覽
 
