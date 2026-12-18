@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg preserveAspectRatio="xMidYMid slice" width="125px" height="157px" xmlns="http://www.w3.org/2000/svg" id="Layer_2" data-name="Layer 2" viewBox="0 0 349.64 438.44">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        stroke-width: .44px;
+      }
+
+      .cls-2, .cls-7, .cls-3, .cls-4, .cls-5, .cls-8, .cls-6 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2, .cls-7, .cls-3, .cls-4, .cls-5, .cls-6 {
+        stroke: #fff;
+      }
+
+      .cls-7 {
+        stroke-width: .32px;
+      }
+
+      .cls-7, .cls-8 {
+        fill: #116b37;
+      }
+
+      .cls-3 {
+        stroke-width: .34px;
+      }
+
+      .cls-4, .cls-8 {
+        stroke-width: .34px;
+      }
+
+      .cls-5 {
+        stroke-width: .41px;
+      }
+
+      .cls-8 {
+        stroke: #116b37;
+      }
+
+      .cls-6 {
+        stroke-width: .34px;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <rect class="cls-1" x="129.11" y="386.75" width="91.41" height="51.69"></rect>
+      <g>
+        <polygon class="cls-7" points="349.48 133.19 313.98 133.19 313.98 .16 35.66 .16 35.66 133.19 .16 133.19 .16 238.48 35.66 238.48 35.66 392.74 313.98 392.74 313.98 238.48 349.48 238.48 349.48 133.19"></polygon>
+        <path class="cls-6" d="M222.92,336.42c-1.41,10.92-22.43,19.59-48.12,19.59s-46.68-8.68-48.09-19.59h96.21Z"></path>
+        <polygon class="cls-2" points="174.82 43.17 133.4 274.39 216.24 274.39 174.82 43.17"></polygon>
+        <rect class="cls-5" x="62.8" y="37.16" width="84.27" height="18.98"></rect>
+        <path class="cls-4" d="M132.89,62.49c-.82,18.93-13.03,33.97-27.96,33.97s-27.13-15.05-27.95-33.97h55.91Z"></path>
+        <circle class="cls-8" cx="104.93" cy="76.06" r="7.89"></circle>
+        <rect class="cls-5" x="202.57" y="37.16" width="84.27" height="18.98"></rect>
+        <path class="cls-4" d="M272.66,62.49c-.82,18.93-13.03,33.97-27.96,33.97s-27.13-15.05-27.95-33.97h55.91Z"></path>
+        <circle class="cls-8" cx="244.7" cy="76.06" r="7.89"></circle>
+        <rect class="cls-3" x="126.02" y="308.94" width="97.6" height="16.32"></rect>
+      </g>
+      <g>
+        <rect class="cls-1" x="12.98" y="148.7" width="13.06" height="75.9"></rect>
+        <rect class="cls-1" x="323.94" y="148.7" width="13.06" height="75.9"></rect>
+      </g>
+    </g>
+  </g>
+</svg>
