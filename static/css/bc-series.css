@@ -712,36 +712,8 @@
     }
 }
 
-/* ============================================================
-   咖啡豆詳情頁專用（2026-10-28，使用者指示）
-   - 標題改為兩行「Recommend / Roastery」→ 字級需比 about 的單行 SERIES 小
-   - 只在 bean.html 的 section 加上 .bc-series-beans，about 頁 SERIES 不受影響
-     （兩頁原本共用 .bc-series-hero.bc-series-bracket，無法用既有 class 區分）
-   - 覆寫基礎 50px／平板 52px／桌面 140px；行動 30px
-   ============================================================ */
-.bc-series-beans .bc-series-heading {
-    /* 2026-10-28（使用者指示「行距縮小＋文字加大」）：26px → 32px、行距 0.9 */
-    font-size: 32px;
-    line-height: 0.9;
-}
-@media (min-width: 768px) {
-    .bc-series-beans .bc-series-heading {
-        /* 2026-10-28（使用者指示「行距縮小＋文字加大」）：40px → 48px */
-        font-size: 48px;
-        line-height: 0.9;
-    }
-}
-@media (min-width: 1200px) {
-    .bc-series-beans .bc-series-heading {
-        /* 2026-10-28（使用者指示「行距縮小＋文字加大」）：80px → 96px、行距 1.05 → 0.85 */
-        font-size: 96px;
-        line-height: 0.85; /* 兩行更緊湊（基礎 0.95、桌面 0.9） */
-    }
-    /* bean 桌面字級 96px（about 為 160px），副標間距可比基礎 52px 小 */
-    .bc-series-beans .bc-series-heading-sub {
-        margin-top: 44px;
-    }
-}
+/* 2026-12-17（使用者指示）：bean.html 的 SERIES 滑桿整塊移除 ⇒ 本檔的 .bc-series-beans
+   專用覆寫（原 2026-10-28 加入）一併刪除；本檔現在只服務 about.html 的 SERIES。 */
 
 
 

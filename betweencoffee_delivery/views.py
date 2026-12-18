@@ -37,6 +37,29 @@ from eshop.models import BeanItem, CoffeeItem
 # 2026-11-04（使用者指示）：可在此增減；只影響首屏輪播，不影響下方 SERIES 滑桿／字輪。
 MV_EXCLUDE_IDS = {7}  # #7 Nice Step
 
+# /coffee/<id>/ 頁尾「推薦其他咖啡」橫向跑馬列（2026-12-15 使用者指示，移植
+# iwatetown-sdgs.jp 的 .c-text-scroll-area）：縮圖依品項指定（static/images 相對路徑）。
+# 對照：既有 hero 素材（_build_top_art_cards 的 PC 圖）即是同一組圖——使用者給的
+# 01_1080 (1).jpg／05_630.jpg 在站上就是 01_1080.webp／05_630.webp（同名 jpg 的 webp 版）；
+# 抹茉改用 04_600.jpg、Sunshine 改用 pexels-freestocks-1002778.jpg、
+# Nice Step → 06_1265.jpg、WakeMeUp → 01_sp_510x680.webp（依使用者指定）。
+COFFEE_SCROLL_IMAGES = {
+    "Butter King": "images/02_1080.webp",
+    "Black Blend": "images/01_1080.webp",
+    "果香浅煎": "images/03_1080.webp",
+    "抹茉": "images/04_600.jpg",
+    "Flat White": "images/05_630.webp",
+    "Sunshine": "images/pexels-freestocks-1002778.jpg",
+    "Nice Step": "images/06_1265.jpg",
+    # 注意 DB 的 CoffeeItem.name 是小寫 u 的 "WakeMeup"（原本 key 寫 WakeMeUp 對不到 → 一直 fallback）
+    "WakeMeup": "images/lineup_01.webp",  # 2026-12-15 使用者指示改 lineup_01.webp
+}
+# 頁尾跑馬列的列數（原站 4 列）；候選不足時有幾筆輸出幾筆。
+COFFEE_SCROLL_ROWS = 4
+# 咖啡豆詳情頁頁尾「推薦其他咖啡豆」展開清單的列數（2026-12-17 移植
+# decathlonyestalgia.com 的 .c-footer-list）；候選不足時有幾筆輸出幾筆。
+BEAN_SCROLL_ROWS = 4
+
 # Facebook Graph API 版本（頭像 URL 與代理共用；v3.0 已過舊，2026-11-23 升為 v22.0）
 FB_GRAPH_VERSION = "v22.0"
 
@@ -598,6 +621,26 @@ class Coffee(View):
                 prev_coffee = series[index - 1]
                 next_coffee = series[(index + 1) % len(series)]
 
+        # 頁尾「推薦其他咖啡」跑馬列（2026-12-15 使用者指示，移植 iwatetown-sdgs.jp
+        # 的 .c-text-scroll-area）：從「其他咖啡」（排除本頁）隨機抽 COFFEE_SCROLL_ROWS 列，
+        # 每次載入順序都不同；縮圖用 COFFEE_SCROLL_IMAGES 的指定圖，查無對應時退回
+        # get_index_image()（列表圖）。資料結構與 partials/bc_coffee_scroll.html 對應。
+        pool = [item for item in series if item.id != coffee.id]
+        random.shuffle(pool)
+        coffee_recommends = []
+        for item in pool[:COFFEE_SCROLL_ROWS]:
+            filename = COFFEE_SCROLL_IMAGES.get(item.name)
+            coffee_recommends.append(
+                {
+                    "name": item.name,
+                    "highlight": item.highlight,
+                    "image": static(filename)
+                    if filename
+                    else item.get_index_image(),
+                    "url": reverse("coffee", kwargs={"product_id": item.id}),
+                }
+            )
+
         context = {
             "coffee": coffee,
             "cart": cart,  # Add the cart to the context
@@ -605,6 +648,8 @@ class Coffee(View):
             # 首屏巨型 Prev／Next（partials/bc_coffee_dirs.html）
             "prev_coffee": prev_coffee,
             "next_coffee": next_coffee,
+            # 頁尾跑馬列（partials/bc_coffee_scroll.html）
+            "coffee_recommends": coffee_recommends,
             # 2026-12-14（使用者指示）：本頁字輪移除（原 2026-11-20 移植的
             # .bc-coffee-ring.bc-coffee-ring--detail）⇒ 不再傳 wheel_items；
             # 字輪現在只在 /about/（About view 自己用 _build_wheel_items(series_coffees)）。
@@ -649,11 +694,29 @@ class Bean(View):
         )
 
         origin_group = next((g for g in BEAN_OPTION_GROUPS if g["key"] == "origin"), None)
-        # 2026-10-28（使用者指示）：about.html 的「咖啡豆 SERIES 括號滑桿」移入本頁
-        # （位置＝商品主區 .ftco-subpage-section.ftco-section-single-product 正下方）
-        # → 需要同一組咖啡豆清單。原本 About 用固定 id 1,2,3,6,7,8（＝目前全部 6 支），
-        #   此處改為全部 BeanItem 依 id 排序，結果相同但新增咖啡豆時會自動納入。
-        series_beans = list(BeanItem.objects.all().order_by("id"))
+        # 2026-12-17（使用者指示）：本頁的「咖啡豆 SERIES 括號滑桿」整塊移除
+        # → 不再需要 series_beans（2026-10-28 加入）；該模組現在只剩 /about/ 使用。
+
+        # 頁尾「推薦其他咖啡豆」捲動展開清單（2026-12-17 使用者指示，移植
+        # decathlonyestalgia.com 的 .c-footer-list bg-beige）：從其他咖啡豆（排除本頁）
+        # 以 random.shuffle 抽 BEAN_SCROLL_ROWS 列 → 每次載入順序都不同；豆照用
+        # get_index_image()（image_index 全空 → 退回詳情圖，1263×1263 正方形）。
+        # 資料結構與 partials/bc_bean_scroll.html 對應。
+        pool = [
+            item
+            for item in BeanItem.objects.all().order_by("sort_order", "id")
+            if item.id != bean.id
+        ]
+        random.shuffle(pool)
+        bean_recommends = [
+            {
+                "name": item.name,
+                "highlight": item.highlight,
+                "image": item.get_index_image(),
+                "url": reverse("bean", kwargs={"product_id": item.id}),
+            }
+            for item in pool[:BEAN_SCROLL_ROWS]
+        ]
 
         context = {
             "bean": bean,
@@ -661,8 +724,8 @@ class Bean(View):
             "option_groups": get_bean_option_groups(bean),
             # 產地沿用既有排版顯示；中文值在此解析（「其他（自填）」→ origin_custom）
             "origin_display": bean_option_display_value(bean, origin_group) if origin_group else "",
-            # 咖啡豆 SERIES 括號滑桿（頁面底部）
-            "series_beans": series_beans,
+            # 頁尾「推薦其他咖啡豆」（partials/bc_bean_scroll.html）
+            "bean_recommends": bean_recommends,
         }
         return render(request, "betweencoffee_delivery/bean.html", context)
 

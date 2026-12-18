@@ -1,0 +1,56 @@
+{% comment %}
+============================================================
+   betweencoffee_delivery/partials/bc_bean_scroll.html
+   /bean/<id>/ 頁尾「推薦其他咖啡豆」捲動展開清單（2026-12-17 建立）
+   ※ 注意：Django 的 {# #} 不支援跨行、內文也不可再出現 {#／#}（會提早結束註解），
+     故本檔說明一律使用 comment 區塊。
+   ------------------------------------------------------------------
+   來源：decathlonyestalgia.com 的 .c-footer-list bg-beige（使用者指定移植；
+         原站標記／CSS／JS 細節整理在 static/css/bc-bean-scroll.css 檔頭）。
+   每個「列（item）」＝ <li class="bc-bean-scroll__item" data-bc-bs-item>
+      __title  巨型標題（bean.name，uppercase、置中、lh .85；點未展開的列＝先展開）
+      __content 展開區（預設 height:0、overflow:hidden，由 JS 寫 px 高度）
+        └ __inner  三欄 grid：左 __label「[01]」／中 __media 方形豆照（連結）／
+                   右 __meta＝__highlight（金，BeanItem.highlight）；
+                   （2026-12-17 使用者指示：移除原本第二行的「200g NT$ xx」價格）
+        標籤與 meta 平時 opacity:0，列展開（.is-open）才淡入（delay .3s，同原站）。
+
+   資料來源（betweencoffee_delivery/views.py → Bean.get）：
+     bean_recommends 4 筆，每筆 { name, highlight, image, url }：
+       · 從「其他咖啡豆」（排除本頁）以 random.shuffle 抽前 BEAN_SCROLL_ROWS 筆
+         → 每次載入順序都不同
+       · image ＝ get_index_image()（image_index 全空 → 退回詳情圖，正方形）
+       · url   ＝ 該咖啡豆詳情頁
+     候選少於 4 筆時就只輸出實際筆數；0 筆時整段不輸出。
+   樣式：static/css/bc-bean-scroll.css
+   行為：static/js/bc-bean-scroll.js（桌機＝列中心通過視窗 35% 時展開該列，
+         同一時間只一列展開；手機＝點標題展開；無 JS 時內容全展開、連結可點）
+   使用方式：{% include 'betweencoffee_delivery/partials/bc_bean_scroll.html' %}
+             放在 bean.html 的 bcc_footer 區塊、block.super 之前
+             （＝ base.html 的 ftco-footer.ftco-section.img 正上方）。
+   ※ 圖片 width/height 僅為保留比例（實際尺寸由 CSS 的 --bc-bs-media 決定）。
+============================================================
+{% endcomment %}
+{% if bean_recommends %}
+<section class="bc-bean-scroll" aria-label="推薦其他咖啡豆" data-bc-bs>
+    <ul class="bc-bean-scroll__list">
+        {% for item in bean_recommends %}
+        <li class="bc-bean-scroll__item" data-bc-bs-item>
+            <a class="bc-bean-scroll__title" href="{{ item.url }}" data-bc-bs-title>{{ item.name }}</a>
+            <div class="bc-bean-scroll__content" data-bc-bs-content>
+                <div class="bc-bean-scroll__inner" data-bc-bs-inner>
+                    <span class="bc-bean-scroll__label" aria-hidden="true">[{{ forloop.counter|stringformat:"02d" }}]</span>
+                    <a class="bc-bean-scroll__media" href="{{ item.url }}" tabindex="-1">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" width="450" height="450"
+                             loading="lazy" decoding="async">
+                    </a>
+                    <span class="bc-bean-scroll__meta">
+                        {% if item.highlight %}<span class="bc-bean-scroll__highlight">{{ item.highlight }}</span>{% endif %}
+                    </span>
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
