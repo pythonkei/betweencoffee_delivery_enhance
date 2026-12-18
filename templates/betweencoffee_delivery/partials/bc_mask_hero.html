@@ -9,12 +9,25 @@
              `{% block bcc_footer %}` 內的 <footer class="bc-mh-footer">，
              位置＝`.bc-page-content` 之後（全頁最末段）。
              （2026-11-23 ~ 2026-12-11 原掛 about.html「aside.bc-search」正下方，已移除。）
-   樣式：static/css/bc-mask-hero.css（?v=20261214b）
+   樣式：static/css/bc-mask-hero.css（?v=20261216c）
    腳本：static/js/bc-mask-hero.js（原生 JS，無 GSAP／Alpine／three.js）
    頁尾模式：include 時傳 bc_mh_footer=True ⇒ 右下按鈕由「Scroll ↓」改「Top ↑」
              （頁尾下方已無內容），section 帶 data-bmh-target="top" 讓 JS 回頂端。
+   2026-12-16（使用者指示）：
+     ①「移除 .bc-mh__mark 與 .bc-mh__eyebrow」⇒ 這兩個元素已從 .bc-mh__meta 拿掉
+       （CSS 規則同步刪除，見 bc-mask-hero.css 檔頭）。
+     ②「套 tanukie.jp .pDark__image 的向下捲動效果，元素用 .bc-deco-carousel-section」
+       ⇒ 裝飾線稿輪播（partials/bc_deco_carousel.html）整組自 #bc-deco-who 下方搬進
+         .bc-mh__meta（已 sticky 的那層）＝ 釘在視窗上、隨頁尾進場由下往上 24vh 到位
+         （--bmh-e），舞台縮 20%（400 → 320）。
+     ③「slide-2 的圖上疊黑色 75%」＋「slide-2 換成 bg_3.jpg」⇒ slide-2 的 4 個
+       <img>（底圖＋三層遮罩）由 who_02.jpg 換成 images/bg_3.jpg；黑色疊層
+       由 CSS 的 slide `::after` 負責（本檔 markup 不用加元素）。
+     ④「2 張圖片上疊黑色 80%」⇒ 該疊層改套兩張 slide（`:slide-1`／`:slide-2`），
+       透明度 75% → 80%（見 bc-mask-hero.css）。
    素材：
-     · 照片  static/images/who_01.jpg（外帶窗口）、who_02.jpg（產地採收），
+     · 照片  static/images/who_01.jpg（外帶窗口，slide-1）、bg_3.jpg（slide-2，
+             2026-12-16 由 who_02.jpg 換成），
              每張 slide 的底圖與三層遮罩都用「同一張」（與原站一致：
              原站 fv_img_1 在 slide-1 內出現四次、slide-2 為 fv_img_2）
      · 遮罩  static/images/mask-hero/bmh-mask-{1,2,3}.svg（自製，非原站素材；
@@ -24,7 +37,6 @@
      .bc-mh                  .index__hero
      .bc-mh__meta            .index__hero__meta（100vh，原站 GSAP pin）
      .bc-mh__tagline         .index__hero__tagline（左下四行字）
-     .bc-mh__mark            .index__hero__sclogo（右上直書 logo）
      .bc-mh__scroll          .index__hero__button.pillbutton--down
      .bc-mh__visual          .index__hero__visual（整段海報）
      .bc-mh__slide-1/2       .index__hero__visual__slide.slide-1/2
@@ -43,8 +55,6 @@
 
     {# ---- 圖說層：sticky 1 屏（原站 GSAP pin 的等價寫法） ---- #}
     <div class="bc-mh__meta">
-        <p class="bc-mh__eyebrow">About Between Coffee</p>
-
         <h2 class="bc-mh__tagline">
             <span class="bc-mh__tag"><span>Between</span></span>
             <span class="bc-mh__tag"><span>Coffee</span></span>
@@ -52,7 +62,10 @@
             <span class="bc-mh__tag"><span>Moment</span></span>
         </h2>
 
-        <div class="bc-mh__mark" aria-hidden="true"><span>Between Coffee</span></div>
+        {# ---- 2026-12-16：裝飾線稿輪播搬進這裡（tanukie .pDark__image 的 sticky 捲動效果） ---- #}
+        <div class="bc-deco-carousel-section" id="bc-deco-carousel">
+            {% include 'betweencoffee_delivery/partials/bc_deco_carousel.html' %}
+        </div>
 
         <button type="button" class="bc-btn bc-btn-secondary bc-mh__scroll"
                 data-bmh-scroll aria-label="{% if bc_mh_footer %}回到頁面頂端{% else %}繼續往下瀏覽{% endif %}">
@@ -81,18 +94,18 @@
         </div>
 
         <div class="bc-mh__slide bc-mh__slide-2">
-            <img class="bc-mh__base" src="{% static 'images/who_02.jpg' %}"
+            <img class="bc-mh__base" src="{% static 'images/bg_3.jpg' %}"
                  alt="" loading="lazy" decoding="async">
             <div class="bc-mh__layer bc-mh__layer-1">
-                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                <img class="bc-mh__layer-img" src="{% static 'images/bg_3.jpg' %}"
                      alt="" loading="lazy" decoding="async">
             </div>
             <div class="bc-mh__layer bc-mh__layer-2">
-                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                <img class="bc-mh__layer-img" src="{% static 'images/bg_3.jpg' %}"
                      alt="" loading="lazy" decoding="async">
             </div>
             <div class="bc-mh__layer bc-mh__layer-3">
-                <img class="bc-mh__layer-img" src="{% static 'images/who_02.jpg' %}"
+                <img class="bc-mh__layer-img" src="{% static 'images/bg_3.jpg' %}"
                      alt="" loading="lazy" decoding="async">
             </div>
         </div>

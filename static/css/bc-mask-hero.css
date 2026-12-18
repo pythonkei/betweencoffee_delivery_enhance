@@ -11,6 +11,18 @@
      ≥768 clamp(100svh,112.5vw,1800px) → clamp(100svh,78.75vw,1260px)
      （@1440 1620 → 1134px、@1920 1800 → 1260px）。視差位移以圖片高度 %
      表達，故 JS 不動；?v= 20261212a → 20261214b。
+   2026-12-16（使用者指示）：
+     ①「移除 .bc-mh__mark 與 .bc-mh__eyebrow」⇒ 兩者的 markup 與本檔規則全部刪除
+       （進場／行動版／減少動態三處的群組選擇器同步拿掉）。
+     ②「套用 tanukie.jp .pDark__image 的向下捲動效果，元素用 .bc-deco-carousel-section」
+       ⇒ 新增 `--bmh-e`（頁尾進場進度 0~1，bc-mask-hero.js 寫），
+         供 bc-deco-carousel.css 做由下往上 24vh 的 sticky 進場位移。
+     ③「slide-2 的圖上疊黑色 75%」＋「slide-2 換 bg_3.jpg」
+       ⇒ slide-2 的 4 個 <img>（底圖＋三層）改 images/bg_3.jpg；
+         新增 `.bc-mh__slide-2::after`（黑色 75%，z-index:3 蓋在三層之上）。
+     ④「2 張圖片上疊黑色 80%」⇒ 同一條規則改成 `.bc-mh__slide-1::after,
+       .bc-mh__slide-2::after`、opacity .75 → .8（兩張都壓）。
+       ?v= 20261214b → 20261216a → 20261216b → 20261216c。
    ------------------------------------------------------------
    原站實測（Chrome DevTools，1440×900）：
      .index__hero            高度 1620px＝112.5vw
@@ -39,11 +51,13 @@
                    三層都用同一張（與原站手法一致）
    ------------------------------------------------------------
    class 對照：.bc-mh＝.index__hero｜__visual／__slide-1/2／__layer-1/2/3／
-   __meta／__tagline／__mark（原 __sclogo）／__scroll（原 pillbutton--down）
+   __meta／__tagline／__scroll（原 pillbutton--down）
+   （__mark／__eyebrow 已於 2026-12-16 依使用者指示移除）
    ============================================================ */
 
 .bc-mh {
     --bmh-p: 0;             /* 捲動進度 0~1（由 JS 寫入） */
+    --bmh-e: 1;             /* 頁尾進場進度 0~1（0＝上緣貼視窗底、1＝已 sticky；JS 寫入） */
     --bmh-pad: 1.25rem;     /* 四角留白 */
     --bmh-ease: cubic-bezier(.7, .1, 0, 1);
     position: relative;
@@ -94,6 +108,22 @@
 .bc-mh[data-position="1"] .bc-mh__slide-2 {
     z-index: 2;
     opacity: 1;
+}
+
+/* 2026-12-16（使用者指示）：兩張 slide 的圖上都疊一層黑色 80%
+   （當日先只有 slide-2 黑色 75%，同日改為兩張都套、透明度 80%）。
+   掛在 slide 自己的 ::after（z-index:3 ⇒ 底圖 0 < 三層遮罩 2 都在它下面），
+   並且是 .bc-mh__slide 的子節點 ⇒ 跟著 slide 的 opacity 一起淡入淡出，
+   換圖時不會突然出現或消失。 */
+.bc-mh__slide-1::after,
+.bc-mh__slide-2::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #000;
+    opacity: .8;
+    pointer-events: none;
 }
 
 /* 底圖與三層共用同一個 box → 靜止時完全對齊（窗外＝底圖，像一張完整照片） */
@@ -203,46 +233,9 @@
     pointer-events: none;   /* 只有按鈕可點 */
 }
 
-.bc-mh__eyebrow,
-.bc-mh__mark,
 .bc-mh__tagline,
 .bc-mh__scroll {
     position: absolute;
-}
-
-.bc-mh__eyebrow {
-    top: var(--bmh-pad);
-    left: var(--bmh-pad);
-    margin: 0;
-    font-size: .68rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: .34em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .62);
-}
-
-.bc-mh__mark {
-    top: var(--bmh-pad);
-    right: var(--bmh-pad);
-    writing-mode: vertical-rl;
-    font-family: "Noto Sans TC", sans-serif;
-    font-size: .78rem;
-    font-weight: 500;
-    letter-spacing: .42em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .75);
-}
-
-.bc-mh__mark span {
-    display: block;
-}
-
-/* ≥768px：右側是站方固定 UI（Order 膠囊＋購物袋，距右緣約 5.3rem）→ 直書 mark 往左讓開 */
-@media (min-width: 768px) {
-    .bc-mh__mark {
-        right: calc(var(--bmh-pad) + 4.5rem);
-    }
 }
 
 .bc-mh__tagline {
@@ -284,22 +277,17 @@
 .bc-mh.is-armed.is-in .bc-mh__tag:nth-child(3) > span { transition-delay: .24s; }
 .bc-mh.is-armed.is-in .bc-mh__tag:nth-child(4) > span { transition-delay: .32s; }
 
-.bc-mh.is-armed .bc-mh__eyebrow,
-.bc-mh.is-armed .bc-mh__mark,
 .bc-mh.is-armed .bc-mh__scroll {
     opacity: 0;
     translate: 0 10px;
     transition: opacity .8s ease, translate .8s cubic-bezier(.22, 1, .36, 1);
 }
 
-.bc-mh.is-armed.is-in .bc-mh__eyebrow,
-.bc-mh.is-armed.is-in .bc-mh__mark,
 .bc-mh.is-armed.is-in .bc-mh__scroll {
     opacity: 1;
     translate: 0 0;
 }
 
-.bc-mh.is-armed.is-in .bc-mh__mark { transition-delay: .1s; }
 .bc-mh.is-armed.is-in .bc-mh__scroll { transition-delay: .25s; }
 
 /* ---------------- 右下 pill 按鈕（沿用 .bc-btn / .bc-btn-secondary） ---------------- */
@@ -347,10 +335,6 @@
         height: 100%;
     }
 
-    .bc-mh__mark {
-        display: none;
-    }
-
     .bc-mh__tagline {
         font-size: clamp(1.5rem, 7vw, 2rem);
         line-height: 1.2;
@@ -382,8 +366,6 @@
         transform: none;
     }
 
-    .bc-mh.is-armed .bc-mh__eyebrow,
-    .bc-mh.is-armed .bc-mh__mark,
     .bc-mh.is-armed .bc-mh__scroll {
         opacity: 1;
         translate: none;

@@ -9,12 +9,34 @@
      ⑤（第二輪追加）外面套現成的 `.bc-bracket-frame noise-img` 括號動畫，
         看起來像 { svg }
 
+   2026-12-16（使用者指示）：「套用 https://tanukie.jp/ 的 .pDark__image 向下捲動效果，
+     整合到 index.html 的 .bc-mh-footer 內，使用現有的 .bc-deco-carousel-section 當
+     捲動效果元素」＋「縮小 20%」⇒ 模組整組自 #bc-deco-who 下方搬進頁尾 .bc-mh 的
+     .bc-mh__meta（＝已經 sticky 的那一層），舞台 400 → 320。標題區同時移除
+     .bc-mh__mark／.bc-mh__eyebrow（見 bc-mask-hero.css／partials/bc_mask_hero.html）。
+     tanukie .pDark 的做法（2026-12-16 追原始 CSS／JS 實測）：
+       · .pDark__image { position:sticky; top:0; padding-top:30vh; height:224px+30vh }
+         釘在視窗上，隔壁的 .pNews 清單繼續往上捲 ⇒ 視覺元素「由下往上到位後釘住」
+       · .pDark__image_item 三張疊在一起：.is-prev 保持 opacity 1 墊在下面、
+         .is-active 以 1.2s ease-out-expo 淡入 ⇒ 換圖中間不會掉亮度
+         ⚠ 這一條本站**不能照抄**（2026-12-16 第二版）：tanukie 的圖是不透明照片，
+           本模組的線稿是透明底白線 SVG ⇒ 舊圖留著會透出來變成兩張疊一起；
+           本站改為「舊圖 .25s 快收淡出、新圖 1.2s 淡入」，見下方 .bc-deco-carousel__item
+       · 只有 group 在視口內才跑 3s 計時器（ScrollTrigger start/stop）
+     本站對應（沒有 GSAP，也不為此引入）：
+       · 釘住 → .bc-mh__meta 本來就是 position:sticky;top:0（照抄）
+       · 進場 → bc-mask-hero.js 多寫一個 --bmh-e（頁尾進場進度 0→1），本檔據此把整組
+                由下往上位移 24vh → 0（＝tanukie 那支 sticky 的進場位移）
+       · 換圖 → 舊圖快速淡出（.25s）＋ 新圖 1.2s ease-out-expo 淡入
+                （不用 .is-prev 墊底，原因見上一段 ⚠）
+       · 省電 → bc-deco-carousel.js 的 IntersectionObserver 已經在做
+
    markup：templates/betweencoffee_delivery/partials/bc_deco_carousel.html
            （static/images/deco_template-01.svg ～ deco_template-10.svg，共 10 張）
    腳本　：static/js/bc-deco-carousel.js
            （3s 輪播；每次切換呼叫 bc-brand-stage.js 開放的 window.BC_MEDIA_REVEAL，
              與品牌舞台「Follow Your Rhythm」文字／環形第一張照片同一組 goo 濾鏡時間軸）
-   掛載　：index.html 的 #bc-deco-who 區塊正下方
+   掛載　：index.html 頁尾 partials/bc_mask_hero.html 的 .bc-mh__meta 內（唯一掛載點）
    ------------------------------------------------------------
    ◎ 為什麼「反相」在外層、goo 濾鏡在內層：
      這 10 支 SVG 沒有任何 fill／stroke 屬性 ⇒ 預設填色是黑（#000），
@@ -24,41 +46,50 @@
      因此分兩層：
        .bc-deco-carousel__item（常駐 filter: invert(1)，只負責變白）
          └─ <img>（切換時由 JS 交給 goo 揭示；同一時間只有這層有 inline filter）
-   ◎ 尺寸：舞台（正方形）＝ --dc-stage = min(400px, (100vw - 40px) / 1.9)
-     桌面 400×400；手機為了讓括號完整入鏡一起等比縮小（390 ⇒ 舞台 184、括號 350）。
+   ◎ 尺寸：舞台（正方形）＝ --dc-stage = min(320px, (100vw - 40px) / 1.9)
+     桌面 320×320（2026-12-16 縮 20%：400 → 320）；手機為了讓括號完整入鏡一起等比縮小
+     （390 ⇒ 舞台 184、括號 350）。
    ◎ 圖檔是 600×650 的 viewBox（略高於寬）⇒ object-fit: contain 置中，不變形。
    ◎ 括號框（⑤）用現成素材 static/images/ani_border.svg（2026-12-10 使用者指定，
      取代第一輪的 coffee_border_02.svg），沒有現成的「包住內容」尺寸，因此本檔自己算：
      viewBox 600×480，實測墨跡 bbox（getBBox）＝ x 18.6–581.4、y 83–406
      ⇒ 內緣淨空 405.5 × 323（＝0.6758W × 0.5383W，W＝框寬）。
-     要包住 400 的方框 ⇒ 下限 W ＝ 400 / 0.5383 ≈ 743；取 W = 760（＝舞台的 1.9 倍）：
-       垂直淨空 409 ⇒ 上下各 4.5px（括號尖幾乎貼齊方框上下緣）
-       水平淨空 513.6 ⇒ 左右各 56.8px（左右留白本來較寬，是括號形狀使然）
+     要包住 320 的方框 ⇒ 下限 W ＝ 320 / 0.5383 ≈ 594；取 W = 608（＝舞台的 1.9 倍）：
+       垂直淨空 327.3 ⇒ 上下各 3.6px（括號尖幾乎貼齊方框上下緣）
+       水平淨空 410.8 ⇒ 左右各 45.4px（左右留白本來較寬，是括號形狀使然）
      墨跡中心 (300, 244.5) 比框中心 (300, 240) 偏 0 / +4.5 ⇒ transform 再補
      -0.94%（Y），讓「視覺中心」對齊舞台中心（純幾何置中會看起來偏下）。
      高度溢出舞台 ＝ (1.9×0.8 − 1)/2 ＝ 0.26×舞台，加上上面的 0.94% 修正（≈0.014×舞台）⇒
-     上方 padding 取 0.275×舞台（400 ⇒ 110px），括號才不會壓到 #bc-deco-who 的文字。
+     上下 padding 取 0.275×舞台（320 ⇒ 88px），括號才不會被視窗上緣裁掉。
    ============================================================ */
 
-/* ---------- 區塊：緊接 #bc-deco-who 下方、內容置中 ---------- */
+/* ---------- 區塊：頁尾 .bc-mh__meta 內、填滿 sticky 那層並置中 ---------- */
 .bc-deco-carousel-section {
-    /* 舞台邊長：桌面 400；窄螢幕讓「舞台＋括號」整組塞進可視寬度（左右各 20px 留白） */
-    --dc-stage: min(400px, calc((100vw - 40px) / 1.9));
+    /* 舞台邊長：桌面 320（2026-12-16 縮 20%：400 → 320）；
+       窄螢幕讓「舞台＋括號」整組塞進可視寬度（左右各 20px 留白） */
+    --dc-stage: min(320px, calc((100vw - 40px) / 1.9));
+    position: absolute;
+    inset: 0;
     display: flex;
+    align-items: center;
     justify-content: center;
-    /* 上緣 ＝ 括號溢出舞台的量（0.26 × 舞台）＋ 墨跡中心修正上移的 0.94%×括號高（≈0.014 × 舞台）
-       ＝ 0.275 × 舞台（400 ⇒ 110px），剛好讓括號上緣落在 who 區下內距之內、不壓到它的文字；
-       下緣：本區塊之後是 hidden 的 capabilities／gunte hero（不佔高度），
-       這道 fluid 留白就是頁面最後一屏的收尾空間。 */
-    padding: calc(var(--dc-stage) * 0.275) 20px clamp(72px, 10vw, 144px);
-    max-width: 1920px;
-    margin: 0 auto;
+    /* 上下對稱的 0.275 × 舞台（320 ⇒ 88px）＝括號溢出舞台的量（0.26×）
+       ＋墨跡中心修正（≈0.014×）：flex 置中後舞台仍落在視窗正中央，
+       括號上緣也不會被視窗上緣裁掉。 */
+    padding: calc(var(--dc-stage) * 0.275) 20px;
+    pointer-events: none;
+    /* 2026-12-16（tanukie .pDark__image 的 sticky 進場位移）：頁尾還在視窗下方時整組
+       往下 24vh，隨著頁尾捲上來收成 0 ⇒ 看起來像「由下往上到位後釘住」。
+       --bmh-e 由 bc-mask-hero.js 寫入（0＝頁尾上緣貼視窗底、1＝已 sticky 在頂）；
+       JS 沒跑時預設 1 ⇒ 停在置中位置，靜態呈現不受影響。 */
+    transform: translate3d(0, calc((1 - var(--bmh-e, 1)) * 24vh), 0);
+    will-change: transform;
 }
 
 /* ---------- 方形舞台 ---------- */
 .bc-deco-carousel {
     position: relative;
-    width: var(--dc-stage);     /* ② 桌面 400px（<400 的可視寬度時等比縮） */
+    width: var(--dc-stage);     /* ② 桌面 320px（<320 的可視寬度時等比縮） */
     aspect-ratio: 1 / 1;        /* 正方形（高度跟著寬度） */
     flex: 0 0 auto;
     isolation: isolate;         /* 括號／線稿的 z-index 只在舞台內比較 */
@@ -71,10 +102,10 @@
     left: 50%;
     /* 置中 ＋ 依墨跡 bbox 修正視覺中心（見檔頭「括號框」那段） */
     transform: translate(-50%, -50.94%);
-    width: 190%;                /* ⑤ 1.9 × 舞台 ⇒ 400 的舞台配 760 的括號 */
+    width: 190%;                /* ⑤ 1.9 × 舞台 ⇒ 320 的舞台配 608 的括號 */
     max-width: none;            /* 蓋掉 .noise-img 在 ≤767 的 width: 32vw */
     display: block;             /* 同上（.noise-img 會變 flex） */
-    z-index: 1;                 /* 線稿（.is-active 是 2）在上，括號墊在下 */
+    z-index: 1;                 /* 線稿（.bc-deco-carousel__item 是 2）在上，括號墊在下 */
     pointer-events: none;
 }
 
@@ -89,8 +120,16 @@
     position: absolute;
     inset: 0;
     opacity: 0;
-    /* 換圖的淡出／淡入（與 goo 揭示同時進行：進場那張一邊收斂、一邊淡入） */
-    transition: opacity .3s cubic-bezier(.4, 0, .2, 1);
+    z-index: 2;                 /* 恆在括號（z-index:1）之上 */
+    /* ⚠ 淡出＝這一條（.25s 快收）；淡入＝.is-active 那條（1.2s ease-out-expo）。
+       transition 由「目標狀態」那條規則決定 ⇒ 進場時吃 .is-active 的 1.2s、
+       退場時吃這條 .25s。
+       2026-12-16 第二版（使用者回報「上一張疊在下一張一起顯示」）：
+       線稿是「透明底白線」的 SVG，不像 tanukie 的照片是不透明矩形
+       ⇒ 舊的那張若像 .pDark__image_item 的 .is-prev 一樣留在下面維持 opacity 1，
+       會從新圖的透明處整張透出來（兩張疊在一起）。
+       所以舊的必須真的淡出，只是讓它收得快、新的慢慢淡入（goo 揭示同時進行）。 */
+    transition: opacity .25s cubic-bezier(.4, 0, .2, 1);
     /* SVG 是黑色線稿 → 反相成白（見檔頭「為什麼分兩層」）；
        只掛在這一層，內層 <img> 的 inline goo filter 才不會把它蓋掉 */
     filter: invert(1);
@@ -99,7 +138,7 @@
 
 .bc-deco-carousel__item.is-active {
     opacity: 1;
-    z-index: 2;                 /* 進場那張壓在正在淡出的前一張之上 */
+    transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1);
 }
 
 .bc-deco-carousel__item img {

@@ -114,6 +114,15 @@
        → **500**（Noto Sans TC 已載入 300/400/500/700/900）。
        標題、clip、卡片尺寸、間距皆未動；1/3 寬卡片仍有 60px 以上餘裕（實測
        overflow 0、維持 1 行）。要再調只改這兩個屬性。
+     · 2026-12-17（使用者指示）：標題「Coffee」／「Beans」字型由 Mogra 改為
+       **與 /coffee_menu/、/bean_menu/ 的 .bc-coffee-title__stage 相同**
+       （`var(--bc-font-trade-gothic, …)`，League Gothic 窄體）＋ font-weight 400、
+       letter-spacing: normal（原 -0.04167em 是為 Mogra 調的）。
+     · 2026-12-17 稍後同項追加（使用者指示「放大文字尺寸」）：
+       .bc-lineup-page__title 26 → **32** spacing（base）、52 → **64** spacing（≥64rem），
+       ＋23.1%（@1440 52 → 64px；回到換字型前的 2026-10-24 原始字級）。
+       只動字級：卡片尺寸、clip、--bg-cup-*、底部標籤皆未動；
+       見下方 `.bc-lineup-page__title` 的 2026-12-17 註解。
 
      · 標題結尾原本另加裝飾 APNG（2026-10-24 使用者指示，非常駐原站元素）：
        來源 static/images/ani_{coffee,bean}_apng.png，離線縮成 176×176 的
@@ -325,33 +334,37 @@
   gap: 0.22em;
   margin: 0;
   font-family: "Helvetica Neue", "Noto Sans TC", Helvetica, Arial, sans-serif;
-  font-size: calc(var(--spacing) * 26);
+  /* 2026-12-17（使用者指示「放大文字尺寸」）：26 → 32 spacing（pc 52 → 64，見下方
+     @media 64rem）；＝換成 trade-gothic 窄體前的 2026-10-24 原始字級，+23.1%。 */
+  font-size: calc(var(--spacing) * 32);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
   transition: color 0.5s var(--lineup-ease-2);
 }
 
-/* ---------- 標題字體（2026-11-13 使用者指示） ----------
-   「Coffee / Beans」改用左上角 logo（.bc-navbar-brand-fixed，見 bc-components.css:135）
-   的 Mogra 字型。**font-size 完全不動**（沿用上面的 --spacing 倍數：pc 56、mobile 28，
-   ≤991.98 的覆寫也不動）→ 只換字型、不改大小。
-   · font-weight 400：Mogra 只有單一字重，logo 也是預設 400；
-     沿用 700 會被瀏覽器做「偽粗體」而糊掉，故標題一併設 400。
-   · 2026-11-14 起 **font-size 由 28／56 縮為 26／52**（使用者指示「再稍微小一點」）；
-     以下三行只覆寫字型相關屬性，font-size 仍由上面的 #spacing 規則決定。
-   · text-transform: uppercase：與 logo 同做法（nav.html 寫的是「Between」，CSS 轉大寫）
-     ⇒ 呈現「COFFEE」／「BEANS」，HTML 仍保留好讀的 Coffee / Beans。
-   · letter-spacing：-2px ÷ 48px（logo 的 -2px ＠48px）= -0.04167em，
-     改用 em ⇒ 各斷點與 logo 等比例（@56px ≈ -2.33px、@26.25px ≈ -1.09px）。
-     ⚠ 不可寫死 px，否則行動端字小會黏在一起。
-   · 2026-11-13 後續指示：**移除 ｛ ｝ 全角括號**（原寫法抄 nav.html:112 的 logo），
-     標題只剩 Mogra 文字，故也不再需要「Mogra 缺括號 → Arial 補字」的後備處理。 */
+/* ---------- 標題字體 ----------
+   2026-12-17（使用者指示）：`.bc-lineup-page__title-text` 的「Coffee」／「Beans」改成
+   **與 /coffee_menu/、/bean_menu/ 的 .bc-coffee-title__stage 同一支字型**
+   （bc-coffee-title.css:171 ＝ `var(--bc-font-trade-gothic, …)`，League Gothic 窄體）。
+   同日稍後再依指示「放大文字尺寸」：font-size 26 → 32（base）、52 → 64（≥64rem），
+   ＋23.1%（＝換字型前的 2026-10-24 原始字級；仍為 --spacing 倍數）。
+   歷史（已作廢）：2026-11-13 起曾用 logo 的 Mogra ＋ letter-spacing -0.04167em；
+   2026-11-14 上述字級由 28／56 縮為 26／52；2026-11-13 後續移除 ｛ ｝ 全角括號。
+   · font-weight 400：trade-gothic（League Gothic）只有單一字重（bc-fonts.css:25 宣告
+     font-weight: 100 900 以免被合成假粗體）→ 沿用 700 會糊掉，故設 400（與
+     `.bc-coffee-title__word` 的 font-weight: 400 一致）。
+   · letter-spacing: normal：窄體本身已緊，原為 Mogra 調的 -0.04167em 會讓字黏在一起；
+     對照 `.bc-coffee-title__word` 也是 letter-spacing: normal。
+   · text-transform: uppercase：沿用（HTML 仍保留好讀的 Coffee / Beans），
+     /coffee_menu/、/bean_menu/ 的大字同樣是全大寫。
+   · 字型變數 `--bc-font-trade-gothic` 來自 bc-fonts.css（base.html:22 全站載入；
+     index.html 繼承 layouts/blank.html → base.html，故本頁同樣拿得到）。 */
 .bc-lineup-page__title {
-  font-family: "Mogra", "Noto Sans TC", Arial, sans-serif;
+  font-family: var(--bc-font-trade-gothic, "Arial Narrow", "Helvetica Neue", "Noto Sans TC", sans-serif);
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: -0.04167em;
+  letter-spacing: normal;
 }
 
 /* 標題結尾的裝飾 APNG（.bc-lineup-page__title-ani）已於 2026-10-25
@@ -544,7 +557,8 @@
   }
 
   .bc-lineup-page__title {
-    font-size: calc(var(--spacing) * 52);
+    /* 2026-12-17（使用者指示「放大文字尺寸」）：52 → 64 spacing（base 26 → 32 同步） */
+    font-size: calc(var(--spacing) * 64);
     white-space: nowrap;
     transform-origin: 0 0;
     transition: transform 0.6s var(--lineup-ease-1), color 0.5s var(--lineup-ease-2);

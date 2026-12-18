@@ -17,10 +17,13 @@
      2) progress → rect = hero.getBoundingClientRect()
                    p = clamp01(-rect.top / (rect.height - innerHeight))
                    0＝hero 頂端貼齊視窗；1＝sticky 的 meta 剛好被推到底
-                   只寫一個變數 --bmh-p，位移量在 CSS 用 calc() 算
-                   （不逐層寫 style，滾動時只有一次 rect 讀取）
-                   （≤767px hero＝100svh ⇒ travel 0，p 恆為 0：
-                     手機只做 7s 換圖、不做視差，避免一屏內硬位移）
+                   寫兩個變數：--bmh-p（pin 位移）＋ --bmh-e（2026-12-16 追加：
+                   頁尾進場進度 1+rect.top/innerHeight 反推，0＝footer 上緣貼
+                   視窗底、1＝已在頂端 sticky；bc-deco-carousel.css 用它做
+                   tanukie .pDark__image 那支由下往上 24vh 的進場位移）
+                   位移量一律在 CSS 用 calc() 算（不逐層寫 style，滾動時只有一次 rect 讀取）
+                   （≤767px hero＝70svh < 一屏 ⇒ travel 0，p 恆為 0：
+                     手機只做 7s 換圖、不做視差，避免一屏內硬位移；--bmh-e 照算）
      3) 換圖     → 7000ms 切 data-position（0 ↔ 1）；離開視窗／分頁隱藏
                    暫停並記住剩餘時間；prefers-reduced-motion 不自動換圖
      4) 文字進場 → IntersectionObserver 掛 .is-in（可視 15% 才播），
@@ -55,15 +58,34 @@
         var tickStartedAt = 0;
         var inView = false;
         var lastProgress = -1;
+        var lastEnter = -1;
 
-        /* ---- 1) 捲動進度 → --bmh-p ---- */
+        /* ---- 1) 捲動進度 → --bmh-p（pin 位移）＋ --bmh-e（頁尾進場進度） ---- */
         function renderProgress() {
+            var vh = window.innerHeight;
             var rect = root.getBoundingClientRect();
-            var travel = rect.height - window.innerHeight;
+            var travel = rect.height - vh;
             var progress = travel > 0 ? clamp01(-rect.top / travel) : 0;
-            if (Math.abs(progress - lastProgress) < 0.0005) return;
-            lastProgress = progress;
-            root.style.setProperty("--bmh-p", progress.toFixed(4));
+            // 2026-12-16：頁尾進場進度。0＝footer 上緣剛貼到視窗底、1＝到位。
+            // 給 .bc-deco-carousel-section 的進場位移用（tanukie .pDark__image 那支 sticky
+            // 的「由下往上到位後釘住」）。
+            // 分母＝這段路實際能走的距離（vh − 頁面捲到底時 footer 上緣還剩多少）：
+            //   桌面上 footer 高於一屏 ⇒ 捲到底時 top=0 ⇒ 分母＝vh（＝top 歸零那一刻剛好 e=1）；
+            //   手機 footer 只有 70svh（捲到底 top 仍 >0）⇒ 分母自動縮小，捲到底 e 仍 =1，
+            //   不會卡在 0.76（沿用 vh 當分母會讓元素永遠差一步到位）。
+            var maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+            var restTop = Math.max(0, rect.top + window.pageYOffset - maxScroll);
+            var enterSpan = Math.max(1, vh - restTop);
+            var enter = clamp01((vh - rect.top) / enterSpan);
+
+            if (Math.abs(progress - lastProgress) >= 0.0005) {
+                lastProgress = progress;
+                root.style.setProperty("--bmh-p", progress.toFixed(4));
+            }
+            if (Math.abs(enter - lastEnter) >= 0.0005) {
+                lastEnter = enter;
+                root.style.setProperty("--bmh-e", enter.toFixed(4));
+            }
         }
 
         function frame() {

@@ -7,9 +7,17 @@
      ③ 每 3 秒切換一次
      ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果
 
-   掛載：index.html 的 #bc-deco-who 區塊正下方（partials/bc_deco_carousel.html）
-   樣式：static/css/bc-deco-carousel.css
-   素材：static/images/deco_template-01.svg ～ deco_template-10.svg（10 張）
+   掛載：2026-12-16 起改掛 index.html 頁尾 .bc-mh 的 .bc-mh__meta 內
+         （partials/bc_mask_hero.html；原本在 #bc-deco-who 正下方）
+         樣式：static/css/bc-deco-carousel.css
+         素材：static/images/deco_template-01.svg ～ deco_template-10.svg（10 張）
+   ⚠ 2026-12-16 兩點改動（使用者指示：套 tanukie.jp 的 .pDark__image 捲動效果）：
+     ① 換圖：**只移掉舊圖的 .is-active**（CSS .25s 快收淡出）＋新圖 .is-active
+        （CSS 1.2s ease-out-expo 淡入）。曾試過 tanukie 的 .is-prev 墊底寫法，但本模組
+        線稿是透明底白線 SVG，舊圖留著會透出來變成兩張疊一起（使用者回報）⇒ 已移除。
+     ② 本檔的 IntersectionObserver（進視口才跑、捲離就停）＝ tanukie .pDark 用
+        ScrollTrigger start/stop 做的同一件事，不需改。
+     捲動時「釘住 ＋ 由下往上進場」在 CSS（.bc-mh__meta sticky ＋ --bmh-e），不在本檔。
 
    ◎ ④「Follow Your Rhythm 的效果」＝哪一支？
      品牌舞台（#bc-brand-stage）的標題文字揭示：goo 濾鏡（feGaussianBlur + feColorMatrix
@@ -61,6 +69,10 @@
     if (!n) return;
     var idx = ((i % n) + n) % n;
     if (idx === this.cur) return;
+    // 2026-12-16 第二版（使用者回報「上一張疊在下一張一起顯示」）：
+    // 不做 tanukie .pDark__image_item 的「舊圖 .is-prev 留在下面維持 opacity 1」——
+    // 這裡的線稿是透明底白線 SVG，舊圖留著會從新圖的透明處整張透出來（兩張疊一起）。
+    // 舊圖只移除 .is-active（CSS 走 .25s 快收淡出），新圖加 .is-active 走 1.2s 淡入。
     if (this.cur > -1) this.items[this.cur].classList.remove('is-active');
     var item = this.items[idx];
     item.classList.add('is-active');

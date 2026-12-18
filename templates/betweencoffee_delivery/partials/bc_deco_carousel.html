@@ -7,13 +7,17 @@
             括號動畫，置於 svg 中央，看起來像 { svg }
   - markup：本 partial（deco_template-01.svg ～ deco_template-10.svg，共 10 張；
             要增減張數只要照抄／刪掉一個 .bc-deco-carousel__item，JS 會自動適應該輪長度）
-            ＋ ani_border.svg 括號（寬＝舞台 1.9 倍 ⇒ 400 配 760）
+            ＋ ani_border.svg 括號（寬＝舞台 1.9 倍 ⇒ 320 配 608）
   - 樣式：static/css/bc-deco-carousel.css
   - 腳本：static/js/bc-deco-carousel.js
           （切換時呼叫 bc-brand-stage.js 的 window.BC_MEDIA_REVEAL，即品牌舞台
             「Follow Your Rhythm」同一套 goo 濾鏡揭示；.bc-deco-carousel__item 的
             filter: invert(1) 負責把黑線稿轉白，goo 掛在內層 <img> 上，兩層互不覆蓋）
-  - 掛載：index.html，緊接 <section class="bc-deco-who" id="bc-deco-who"> 之後
+  - 掛載：2026-12-16 起改掛 partials/bc_mask_hero.html 的 .bc-mh__meta 內
+          （首頁頁尾 .bc-mh-footer；舞台上 400 → 320）
+          ——使用者指示「套 tanukie.jp .pDark__image 的向下捲動效果，用現有的
+            .bc-deco-carousel-section 當捲動效果元素」：釘住由 .bc-mh__meta 的
+            position:sticky 提供、進場位移由 --bmh-e 提供，見 bc-deco-carousel.css 檔頭
   - loading="lazy"：10 張 SVG 合計約 120KB，且位置在首頁很下方 ⇒ 讓瀏覽器
     等接近視口才抓（腳本也只在進視口後才開始輪播）。
   - 第一張先帶 is-active：JS 還沒跑（或失敗）時至少看得到一張，不會整塊空白。
