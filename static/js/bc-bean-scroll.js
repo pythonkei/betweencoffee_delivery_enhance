@@ -15,10 +15,12 @@
         · open ：content 高度 = __inner 的實際高（原站 N.to(height: 前一個子元素高)）
         · close：content 高度 = 0
         高度動畫交給 CSS transition（0.6s；曲線見 CSS 的 --bc-bs-ease）
-      ④ 桌機（>767）：scroll + rAF 節流 → 取「標題中心 ≤ 換列線」的最後一列為 active。
+      ④ 全尺寸（≤767 手機自 2026-12-18 起也比照桌機捲動換列；原站 isMobile 不做，
+        使用者 2026-12-18「手機版上，整個區域捲動效果沒作用」→ 解除限制）：
+        scroll + rAF 節流 → 取「標題中心 ≤ 換列線」的最後一列為 active。
         換列線 settleY＝讓「整塊（標題＋展開區）」在**整個視窗**垂直置中的標題中心：
           line = (innerHeight − (標題高 + 展開高)) / 2 + 標題高 / 2
-        再夾在「標題上緣 ≥ TOP_SAFE 156px（固定 .bc-top-blur 144px ＋ 12px 留白）」～
+        再夾在「標題上緣 ≥ topSafe()（.bc-top-blur 高 ＋ 12px；桌機 156／手機 124）」～
         「照片下緣不出視窗」之間。
         2026-12-17 依使用者回饋五次調整：
           ① 下限由「標題上緣 8px＋遲滯」→ TOP_SAFE（否則名稱埋在模糊帶底下）。
@@ -34,7 +36,8 @@
         上捲門檻再 + 標題高 − 16px 遲滯，且換列方向夾住（下捲只往後、上捲只往前）
         → 換完列後落點附近 ±8px 抖動不會來回跳（CDP 驗證）。
         標題盒尺寸不隨展開改變 → 不震盪。回捲可重開前面的列（同原站 data-scroll-repeat）。
-     ⑤ 手機（≤767）：不做 scroll trigger（同原站 isMobile），只點標題。
+     ⑤ 手機（≤767）：同 ④ 吃捲動換列（只差 FIT_RATIO_MOBILE 0.68 與 topSafe() 124）；
+        點標題展開的行為兩種尺寸都保留。
      ⑥ 點標題（兩種尺寸都套用）：未展開 → preventDefault 並展開該列（第一次點擊
         只開不跳頁，同原站 onItemClick）；已展開 → 照連結前往該豆詳情頁。
      ⑦ resize（100ms debounce，同原站 0.1s）：重算 isMobile → fitTitles →
@@ -48,12 +51,20 @@
 
   var FIT_RATIO = 0.56;     // 桌機標題 fit-to-width 目標：最長那列只佔容器寬 56%（12-17 使用者：0.80→0.68→0.56）
   var FIT_RATIO_MOBILE = 0.68; // 手機維持 0.68（使用者只要求桌機縮小；0.56 → 390 寬只剩 18px 太小）
-  var TOP_SAFE = 156;       // 安全區上緣：固定 .bc-top-blur 144px ＋ 12px 留白（置中／下限都用它）
+  var TOP_SAFE_FALLBACK = 156; // .bc-top-blur 量不到時的後備（桌機 144px ＋ 12px 留白）
   var SETTLE_PAD = 8;       // 展開列照片下緣留白（safety clamp）
   var HYSTERESIS = 16;      // 上捲門檻再 +（標題高 − 16）＋方向夾住 → 不來回跳
   var PIN_MS = 520;         // 換列後「釘住」新列標題的補償捲動時間（＝CSS --bc-bs-dur 0.45s ＋ 餘裕）
-  var MOBILE_MAX = 767;     // 原站 isMobile：≤767 不做 scroll trigger
+  var MOBILE_MAX = 767;     // 斷點：≤767 視為手機（只切 FIT_RATIO_MOBILE；捲動換列照做）
   var RESIZE_DELAY = 100;   // 原站 debounce 0.1s
+
+  /* 安全區上緣＝固定模糊帶 .bc-top-blur 的高度 ＋ 12px 留白
+     （桌機 144＋12＝156；手機 ≤767 是 112＋12＝124）→ 豆名不被模糊帶蓋住。 */
+  function topSafe() {
+    var el = document.querySelector('.bc-top-blur');
+    var h = el ? Math.round(el.getBoundingClientRect().height) : 0;
+    return h > 0 ? h + 12 : TOP_SAFE_FALLBACK;
+  }
 
   function BeanScroll(root) {
     this.root = root;
@@ -225,7 +236,7 @@
 
   /* ④ 換列線＝「整塊（豆名＋展開區）在**整個視窗**垂直置中」的標題中心：
        line = (innerHeight − 整塊高) / 2 + 標題高 / 2
-     夾在「標題上緣 ≥ TOP_SAFE 156px（固定 .bc-top-blur 144px ＋ 12px 留白）」～
+     夾在「標題上緣 ≥ topSafe()（.bc-top-blur 高 ＋ 12px；桌機 156／手機 124）」～
      「照片下緣不出視窗（SETTLE_PAD 8）」之間。
      2026-12-17 五次調整：① 下限 8px → TOP_SAFE 156；② 觸發線 0.70 → 0.50；
      ③ 加 pin() 補償捲動讓照片可從 140 → 270px；④ 改成整塊在「安全區」置中（標題
@@ -237,7 +248,7 @@
     var contentH = this.active > -1 ? this.inners[this.active].offsetHeight : 0;
     var blockH = titleH + contentH;
     var target = (h - blockH) / 2 + titleH / 2;
-    var min = titleH / 2 + TOP_SAFE;
+    var min = titleH / 2 + topSafe();
     var max = h - titleH / 2 - contentH - SETTLE_PAD;
     return Math.max(min, Math.min(target, max));
   };
@@ -257,7 +268,8 @@
     var i, rect, center;
 
     if (dir === 'up') {
-      line += titleH - HYSTERESIS;
+      // 遲滯至少半個標題高：手機標題只有 ~19px，titleH − 16 只剩 3px → 落點附近會抖
+      line += Math.max(titleH - HYSTERESIS, titleH * 0.5);
     }
 
     for (i = 0; i < this.items.length; i++) {
@@ -284,7 +296,7 @@
 
   BeanScroll.prototype.onScroll = function () {
     var self = this;
-    if (this.isMobile || this.rafId) {
+    if (this.rafId) {
       return;
     }
     this.rafId = window.requestAnimationFrame(function () {
@@ -317,7 +329,7 @@
     }, RESIZE_DELAY);
   };
 
-  /* ⑤⑥ 事件：卷動（桌機）＋ 點標題（未展開先展開、已展開照連結跳頁） */
+  /* ⑤⑥ 事件：卷動（全尺寸，含手機）＋ 點標題（未展開先展開、已展開照連結跳頁） */
   BeanScroll.prototype.bind = function () {
     var self = this;
 

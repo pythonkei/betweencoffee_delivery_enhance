@@ -22,6 +22,9 @@
      data-scroll-repeat 可回捲重開），內容高度 tween 0.6s（桌機 power1.out／手機
      power2.inOut），prefers-reduced-motion → duration 0；手機不做 scroll trigger，
      改點標題展開（未開時 preventDefault），載入 3 秒後自動開第一列。
+     ↑原站行為；本站自 2026-12-18 起**手機（≤767）也做捲動換列**
+     （使用者：「在手機版上，整個區域捲動效果沒作用」），只差 FIT_RATIO_MOBILE 0.68
+     與 topSafe() 124（模糊帶 112＋12）。
    ------------------------------------------------------------
    本站差異（2026-12-17）：
      ① 配色改品牌深底（使用者 2026-12-17 選擇）：原站米色 #f1f3ed＋黑字 → 本檔走
@@ -38,8 +41,8 @@
         並於 resize 重算（邏輯同 bc-coffee-title.js 的 calibrateInk）。
      ④ 展開區第三欄原站是價格，本站改放 highlight（金）；2026-12-17 使用者指示移除
        價格（「200g NT$ xx」）→ 第三欄只剩亮點、字級再放大。
-     ⑤ 區塊上下留白不用原站 128/192px，比照 bc-coffee-scroll 的 56/96px（上方已有
-        .ftco-section-blank-small）。
+     ⑤ 區塊上下留白不用原站 128/192px：手機 96/160、桌機 180/280（2026-12-17 使用者
+        兩次要求加大：「與 footer 增加更多間距」→「上下方要增加間距」）。
    ------------------------------------------------------------
    本檔負責：版面／字體／展開高度 transition／label 淡入／reduced-motion。
    行為在 static/js/bc-bean-scroll.js（.bc-bs--js 由 JS 加上；沒有它 = 無 JS →

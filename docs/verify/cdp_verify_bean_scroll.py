@@ -11,8 +11,9 @@ partials/bc_bean_scroll.html；資料 views.Bean 的 bean_recommends（隨機 4�
      其餘 0、media transition==none（不吃全域 a{transition:.3s all}）、留白 96、
      緊接 footer 前、無水平溢出、下捲 openIdx 單調 0→3 且全程只 1 列展開、
      點未展開標題不跳頁且展開、點已展開標題前往該豆頁。
-  B. @390：4 列、media 180、字級統一不溢出、留白 56、無水平溢出、
-     捲到頁底不換列、點未展開標題展開且不跳頁。
+  B. @390：4 列、media 180、字級統一不溢出、留白 96/160、無水平溢出、
+     捲動換列（2026-12-18 起手機同桌機：openIdx 單調 0→3、換列後豆名上緣 ≥ topSafe
+     124＝模糊帶 112＋12、整列落於視窗內、上捲遞減回 0）、點未展開標題展開且不跳頁。
   C. 連續 3 次載入順序不全相同。
 依賴：websockets；CDP 9222 見 docs/verify/CDP_SETUP.md；Django 8081。
 """
@@ -62,7 +63,11 @@ JS_STATE = r"""
     space_bottom: getComputedStyle(sec).paddingBottom,
     overflow_x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     next_tag: next ? next.tagName : '',
-    next_cls: next ? String(next.className) : ''
+    next_cls: next ? String(next.className) : '',
+    blur_h: (function () {
+      var b = document.querySelector('.bc-top-blur');
+      return b ? Math.round(b.getBoundingClientRect().height) : 0;
+    })()
   };
 })()
 """
@@ -307,7 +312,12 @@ async def main():
         chk(st["media_w"] == exp_media,
             f"豆照寬 {exp_media}（min(450px, max(180px, 50vh−20px)) @720）", st["media_w"])
         chk(st["media_w"] >= 330, "豆照 ≥ 330（12-17 使用者：270 再大一點）", st["media_w"])
-        chk(st["fs"][0] <= 72, "標題字級 ≤ 72px（FIT_RATIO 0.56，原本 81）", st["fs"])
+        # 每次隨機抽 4 個豆名：抽到的都短 → 不需縮字（維持基準 81px@1280）；
+        # 重點是最長那列 ≤ 容器寬 × 0.56（FIT_RATIO）
+        ratio = max(st["text_w"]) / float(st["title_w"][0])
+        chk(ratio <= 0.58 and st["fs"][0] <= 81,
+            "最長標題 ≤ 容器寬 0.56（FIT_RATIO；短名不縮字，維持 81px）",
+            (max(st["text_w"]), st["title_w"][0], round(ratio, 3), st["fs"][0]))
         chk(st["inner_w"] == 1100, "展開區內層寬 1100（2026-12-17 加寬放兩側文字）", st["inner_w"])
         chk(st["content_h"][0] == st["inner_h"][0] and st["content_h"][0] > 0,
             "展開列 content 高 == inner 高", (st["content_h"][0], st["inner_h"][0]))
@@ -426,13 +436,43 @@ async def main():
         chk(st["overflow_x"] <= 0, "無水平溢出", st["overflow_x"])
         notes.append(f"@390: fs={st['fs'][0]}px, title_w={st['title_w'][0]}, text_w={st['text_w']}")
 
-        maxy = await ev("document.documentElement.scrollHeight - window.innerHeight")
-        await ev(f"window.scrollTo(0, {maxy})")
-        await asyncio.sleep(0.8)
-        oi = await ev(
-            "Array.prototype.slice.call(document.querySelectorAll('[data-bc-bs-item]'))"
-            ".map(function (li) { return li.classList.contains('is-open'); }).indexOf(true)")
-        chk(oi == 0, "手機捲到頁底不換列（只點擊）", oi)
+        # 手機自 2026-12-18 起也吃捲動換列（使用者：手機版整個區域捲動效果沒作用）
+        blur_h = st["blur_h"]                       # 112（≧768 才是 144）
+        tsafe = blur_h + 12                         # 124
+        chk(blur_h == 112, "手機 .bc-top-blur 高 112", st["blur_h"])
+        scm = await ev(JS_SCROLL)
+        if scm.get("__error__"):
+            chk(False, "手機捲動換列探測", scm["__error__"])
+        else:
+            Hm = scm["H"]
+            mids = scm["seq"]
+            chk(scm["one_open_always"], "手機捲動全程只有 1 列展開", scm["seq"])
+            chk(mids == sorted(mids) and mids[0] == 0 and mids[-1] == len(st["names"]) - 1,
+                "手機下捲 openIdx 單調 0→3", mids)
+            mev = scm["ev"]
+            chk(len(mev) == len(st["names"]) - 1 and all(e["idx"] == k + 1 for k, e in enumerate(mev)),
+                "手機下捲逐列換一次（共 3 次）", [(e["idx"], e["y"]) for e in mev])
+            chk(all(e["c"] == 1 for e in mev), "手機換列後仍只有 1 列展開", [e["c"] for e in mev])
+            chk(all(e["tc"] >= 0 and e["ct"] >= 0 and e["cb"] <= Hm for e in mev),
+                "手機換列後（豆名＋豆照）完整落在視窗內",
+                [(e["tc"], e["ct"], e["cb"], Hm) for e in mev])
+            chk(all(e["tt"] >= tsafe - 4 for e in mev),
+                f"手機換列後豆名上緣 ≥ {tsafe - 4}（topSafe＝模糊帶 112＋12）",
+                [e["tt"] for e in mev])
+            chk(all(e["tc"] <= Hm * 0.5 for e in mev),
+                "手機換完列豆名在視窗上半（< 50%）", [(e["tc"], round(Hm * 0.5)) for e in mev])
+            chk(all(abs(e["tc"] - e["tc_trig"]) <= 24 for e in mev),
+                "手機換列後豆名停在觸發位置（pin 補償捲動）",
+                [(e["tc"], e["tc_trig"]) for e in mev])
+            mups = scm["up"]
+            mupids = [e["idx"] for e in mups]
+            chk(bool(mupids) and mupids == sorted(mupids, reverse=True) and mupids[-1] == 0,
+                "手機上捲 openIdx 逐列遞減回 0", mupids)
+            chk(all(e["c"] == 1 and e["tc"] >= 0 and e["ct"] >= 0 and e["cb"] <= Hm for e in mups),
+                "手機上捲換列後完整落在視窗內",
+                [(e["tc"], e["ct"], e["cb"], Hm) for e in mups])
+            notes.append(f"@390 H={Hm} down={mev}")
+            notes.append(f"@390 up={mups}")
 
         await ev("window.scrollTo(0, 0)")
         await asyncio.sleep(0.3)

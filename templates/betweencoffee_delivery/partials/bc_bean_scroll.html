@@ -23,8 +23,9 @@
        · url   ＝ 該咖啡豆詳情頁
      候選少於 4 筆時就只輸出實際筆數；0 筆時整段不輸出。
    樣式：static/css/bc-bean-scroll.css
-   行為：static/js/bc-bean-scroll.js（桌機＝列中心通過視窗 35% 時展開該列，
-         同一時間只一列展開；手機＝點標題展開；無 JS 時內容全展開、連結可點）
+   行為：static/js/bc-bean-scroll.js（桌機／手機皆為捲動換列：標題中心捲到換列線就
+         展開該列、同一時間只一列展開；點未展開的標題＝先展開；無 JS 時內容全展開、
+         連結可點）
    使用方式：{% include 'betweencoffee_delivery/partials/bc_bean_scroll.html' %}
              放在 bean.html 的 bcc_footer 區塊、block.super 之前
              （＝ base.html 的 ftco-footer.ftco-section.img 正上方）。

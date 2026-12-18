@@ -69,10 +69,11 @@ section.bc-bean-scroll[data-bc-bs]           ← JS 掛載點＋行為根
    → 取最大超出倍率 → `floor(基準字級 / 倍率) - 1`，全部列套同一 px 字級。
 3. `activate(i, instant)`：一次只有一列 `.is-open`；open 寫 `__inner.offsetHeight`、
    close 寫 `0`（inline `height`），動畫交給 CSS transition；`instant` 時暫關 transition。
-4. 桌機（>767）`scroll` + rAF 節流 → `update(dir)`：取「標題盒中心 ≤ 換列線」的最後一列。
+4. **全尺寸（含手機 ≤767）** `scroll` + rAF 節流 → `update(dir)`：取「標題盒中心 ≤ 換列線」的最後一列。
    - 換列線 `settleY()` ＝ **整塊（豆名＋展開區）在整個視窗垂直置中**的標題中心：
-     `(innerHeight − (標題高 ＋ 展開高)) / 2 + 標題高 / 2`，夾在「標題上緣 ≥ `TOP_SAFE`
-     **156px**（＝固定 `.bc-top-blur` 144px ＋ 12px）」～「照片下緣不出視窗（`SETTLE_PAD` 8）」。
+     `(innerHeight − (標題高 ＋ 展開高)) / 2 + 標題高 / 2`，夾在「標題上緣 ≥ `topSafe()`
+     （＝`.bc-top-blur` 高 ＋ 12px：桌機 144＋12＝**156**／手機 112＋12＝**124**）」～
+     「照片下緣不出視窗（`SETTLE_PAD` 8）」。
      12-17 沿革：`TRIGGER_RATIO 0.50`（→「偏中間、太低」）→ 在安全區（156～視窗底）置中
      （標題中心 280，→「還是有點低」）→ **改成對整個視窗置中**（720 高被 `TOP_SAFE`
      夾住：標題上緣 156、中心 184）。
@@ -84,11 +85,14 @@ section.bc-bean-scroll[data-bc-bs]           ← JS 掛載點＋行為根
      100px，舊寫法落點會隨步幅亂跑 → 現在慢捲／快捲都收在同一位置（CDP 量測 tt 皆 156）。
      沒有這段補償，落點只能是「觸發位置 − 展開高」→ 720 高時照片必須 ≤140px（使用者：
      照片太小）。上捲換列時新列在舊列上方、收合在下方 ⇒ 位移 0，但同樣會被吸到線（略往下）。
-   - **上捲**：門檻再 `+ 標題高 − 16px`（遲滯）；**方向夾住**（下捲只往後換、上捲只往前換）
+   - **上捲**：門檻再 `+ max(標題高 − 16px, 標題高 × 0.5)`（遲滯；手機標題只 ~19px，
+     單用 −16 只剩 3px 會在落點附近抖）；**方向夾住**（下捲只往後換、上捲只往前換）
      → 換完列後落點附近 ±8px 抖動不會來回跳（CDP 驗證 `JS_JITTER`）。
    - 用標題盒而非列中心：展開會撐高列、列中心下移 → 同列會反覆開關；標題盒尺寸不隨展開改變。
    - 回捲可重新開前面的列（原站 `data-scroll-repeat`）。
-5. 手機（≤767）：不做 scroll trigger（原站 `isMobile`），只點標題。
+5. 手機（≤767）：**同 4 吃捲動換列**（2026-12-18 使用者「在手機版上，整個區域捲動效果
+   沒作用」→ 解除原站 `isMobile` 限制；只差 `FIT_RATIO_MOBILE` 0.68、`topSafe()` 124、
+   上捲遲滯下限半個標題高）。點標題展開的行為兩種尺寸都保留。
 6. 點標題：**未展開 → `preventDefault()` + 展開**（第一次點只開不跳頁，同原站）；已展開 → 照 `href` 前進。
    豆照本身也是 `/bean/<id>/` 連結（`tabindex="-1"` 避免重複 Tab 停點）。
 7. `resize`（100ms debounce，同原站 0.1s）→ 重算斷點 → `refresh()`（fitTitles ＋ 重寫展開列高度）。
@@ -104,7 +108,7 @@ section.bc-bean-scroll[data-bc-bs]           ← JS 掛載點＋行為根
   一定用 `transition: none` → 設高度 → `void offsetHeight` 強制 reflow → 還原。
 - **dev server `--noreload`**：Django 4.1 cached template loader 不重讀樣板 → 改 `bean.html` 或
   partial 後**要重啟 server**。
-- 版號：改 css/js 一定要升 `?v=`（WhiteNoise 快取 1 年），現為 `20261217o`。
+- 版號：改 css/js 一定要升 `?v=`（WhiteNoise 快取 1 年），現為 `20261217p`。
 - **`--bc-bs-media` 會隨視窗高變**（`calc(50vh - 20px)`）→ 驗證腳本的豆照寬／展開高不能寫死
   450／482，要用公式（720 高 → 340／372）；改公式常數時要一起看（CSS 的 20、JS 的
   `TOP_SAFE 156`／`PIN_MS 520`／置中算式）。
@@ -130,7 +134,7 @@ section.bc-bean-scroll[data-bc-bs]           ← JS 掛載點＋行為根
   兩側 12/11 → 16/13 → 22/14px。）
 - 其他尺寸：1024×768 → `__inner` 984、豆照 364、展開 396；1280×900 → `__inner` 1100、豆照 430、
   展開 462（亮點 189~212 ≤ 兩側欄）——皆 `sw == cw` 無橫向溢出。
-- 捲動（`docs/verify/cdp_verify_bean_scroll.py`，**PASS 50 / FAIL 0**）：openIdx 0→1→2→3 單調切換
+- 捲動（`docs/verify/cdp_verify_bean_scroll.py`，**PASS 50 / FAIL 0**；12-18 追加手機項後 **PASS 60 / FAIL 0**）：openIdx 0→1→2→3 單調切換
   （下捲 3 次切換、無震盪），上捲 3→2→1→0；下捲**換列當下標題中心 172/181/181、換完釘在 184**
   （MutationObserver 抓 `.is-open` 剛加上、transition progress 0 的瞬間；60ms 輪詢會被動畫污染）；
   換列穩定後標題上緣 **156**（＝`TOP_SAFE` 夾住、離 `.bc-top-blur` 144px 有 12px）、標題中心 184、
@@ -138,11 +142,19 @@ section.bc-bean-scroll[data-bc-bs]           ← JS 掛載點＋行為根
   上捲 tc 皆 184、cb 585（吸附到線後與下捲同一落點）；落點 **±8px 抖動 openIdx 不變**
   （`JS_JITTER`，hit=1792 為補償後的實際位置）。
   探測掃描一律 **16px 細步**（`JS_SCROLL` 與 `JS_JITTER`）：相鄰兩次換列只差 ~`titleH`（< 69px）。
-- 換列線可調：`bc-bean-scroll.js` 的 `TOP_SAFE` 156、`SETTLE_PAD` 8、`HYSTERESIS` 16、`PIN_MS` 520；
+- 換列線可調：`bc-bean-scroll.js` 的 `topSafe()`（桌機 156＝模糊帶 144＋12、手機 124＝112＋12）、
+  `SETTLE_PAD` 8、`HYSTERESIS` 16、`PIN_MS` 520；
   720 高時已被 `TOP_SAFE` 夾住（標題上緣 156 = 模糊帶下緣 + 12）→ 想再往上只能降 `TOP_SAFE`
   （會貼到 `.bc-top-blur`）；高視窗（≥900）是「整塊置中」，想偏上就改置中算式係數。
 - 點擊：未展開標題 click → URL 不變、該列展開（aria-expanded true）；已展開再 click → 前往
   `/bean/<id>/`。`/bean/2/` 清單不含 Rwanda（排除本頁正確）。
-- 390×844：字級統一 **22px**（`FIT_RATIO_MOBILE` 0.68，依當次最長名；縮小前 33~37px）、兩側文字 14px、`__media` 180、展開高 204、捲動**不**換列
-  （openIdx 維持 0）、點擊可展開、`overflowX` 0、無 console error。
+- 390×844（2026-12-18 起手機也捲動換列）：字級統一 **22px**（`FIT_RATIO_MOBILE` 0.68）、
+  兩側文字 14px、`__media` 180、展開高 204；捲動換列 openIdx 0→3 單調（同桌機）、
+  換列落點 **tt 310 / tc 320、內容 329~534**（整塊 310~534、中心 422 ≈ 視窗中心 422；
+  手機 `.bc-top-blur` 112 → `topSafe()` 124，未被模糊帶蓋住）、上捲遞減回 0、±8px 不抖、
+  點擊可展開、`overflowX` 0、無 console error。
+  驗證腳本 `cdp_verify_bean_scroll.py` **PASS 60 / FAIL 0**（2026-12-18 重跑）。
 - 隨機性：兩次載入順序不同。
+- 桌機字級斷言（12-18 改）：原本寫死 `fs <= 72`，但 4 個豆名是**隨機**抽的 → 抽到的都短時
+  文字寬 ≤ `0.56 × 容器寬`，`fitTitles()` 不縮字、維持基準 81px（曾誤判 FAIL）→ 改斷言
+  `max(text_w) / title_w <= 0.56`（實際 674/1225 = 0.55，67px）。
