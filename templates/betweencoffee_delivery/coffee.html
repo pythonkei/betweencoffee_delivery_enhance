@@ -578,6 +578,20 @@ function debugLog(message) {
      同日第九版（使用者指示）變暗改用 filter:brightness（非 opacity，照片真的變暗
      且不透明）＋淡出條件改為「主區填不滿視窗」就不再包含頁腳（i） -->
 <link rel="stylesheet" href="{% static 'css/bc-coffee-dirs.css' %}?v=20261124b">
+<!-- 2026-12-15（使用者指示）：頁尾上方「推薦其他咖啡」橫向跑馬列（移植
+     iwatetown-sdgs.jp .c-text-scroll-area）；資料由 views.Coffee 的 coffee_recommends
+     提供（其他咖啡隨機 4 列＋指定縮圖），行為見 js/bc-coffee-scroll.js。
+     同日第二版（使用者指示）：與上方 .ftco-subpage-section 增加間距（--bc-cs-space-top
+     56／96px）＋ highlight 字重 400 → 300；同日第三版：咖啡名稱改大寫
+     （text-transform: uppercase）；同日第四版：本段底色改透明（原本的 #0e0e0e 會在
+     body 底圖 bg_4.jpg 上蓋黑帶）；同日第五版：咖啡名稱字型改同 .coffee-title（Josefin Sans 堆疊）；
+     同日第六版：名稱／亮點語 align-self: baseline 對齊基線、亮點語字重 300 → 200；
+     同日第七版：列高 86.4／106 → 104／128px、箭頭改 icon-long-arrow-right；
+     同日第八版：列高再增為 124／152px；第九版：內部文字縮小 56／66 → 46／54px
+     （箭頭改用 --bc-cs-icon-fs 固定 px，不跟著縮；基線對齊不變）；第十版：文字再縮
+     46／54 → 38／44px；第十一版：箭頭再換 icon-angle-right；第十二版：文字整組
+     translateY（9／10.5px）與縮圖垂直置中（css ?v=b → … → k → l → m）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-scroll.css' %}?v=20261215m">
 <!-- 2026-12-14：bc-coffee-ring.css 已隨字輪移除（模組只剩 /about/ 使用）。 -->
 {% endblock %}
 
@@ -590,6 +604,9 @@ function debugLog(message) {
 <!-- 2026-12-14：bc-coffee-ring.js 已隨字輪移除（模組只剩 /about/ 使用）。 -->
 <!-- 2026-11-11：next-link 面板（IntersectionObserver 進場可重播＋rAF 視差；背景為照片） -->
 <script src="{% static 'js/bc-next-link.js' %}?v=20261111e"></script>
+<!-- 2026-12-15：頁尾跑馬列的複製內容＋WAAPI 無限平移＋hover 暫停／填色方向
+     （css/bc-coffee-scroll.css 搭配檔） -->
+<script src="{% static 'js/bc-coffee-scroll.js' %}?v=20261215c"></script>
 {% endblock %}
 
 {% block bcc_footer %}
@@ -605,6 +622,9 @@ function debugLog(message) {
 故本頁覆寫 bcc_footer：先用 block.super 輸出 base.html 的靜態頁尾，再把面板接在後面，
 面板因而成為頁面最後一個可見區塊（下緣＝文件底、與頁尾無縫）。
 {% endcomment %}
+<!-- 2026-12-15（使用者指示）：推薦其他咖啡橫向跑馬列，位置＝ftco-footer 正上方
+     （bcc_footer 先輸出本 include，再由 block.super 輸出 base.html 的靜態頁尾）。 -->
+{% include 'betweencoffee_delivery/partials/bc_coffee_scroll.html' %}
 {{ block.super }}
 {% include 'betweencoffee_delivery/partials/bc_next_link.html' %}
 {% endblock %}

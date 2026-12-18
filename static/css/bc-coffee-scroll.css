@@ -1,0 +1,317 @@
+/* ============================================================
+   bc-coffee-scroll.css — /coffee/<id>/ 頁尾（ftco-footer 上方）
+   「推薦其他咖啡」橫向跑馬列
+   2026-12-15 建立（使用者指定移植 iwatetown-sdgs.jp .c-text-scroll-area）
+   ------------------------------------------------------------------
+   原站標記（style-top.css 對應；每列一份）：
+     <div class="c-text-scroll-area u-lh-1 u-ls-20 u-fs-66-md u-fs-56 u-relative">
+       <div class="c-text-scroll-area__item u-overflow-hidden">          ← 列
+         <div class="js-text-scroll [is-reverse]">                       ← 軌道
+           <div class="js-text-scroll__item">                            ← 單筆
+             <a class="js-text-scroll__item-link u-flex-center-y">
+               <p class="u-text">名稱</p>
+               <div class="js-text-scroll__img u-rounded-99em">…圖…</div>
+               <p class="u-text">亮點字</p>
+               <div class="js-text-scroll__icon c-icon c-icon--arrow-lg"></div>
+               <div class="js-text-scroll__overlay-top u-posi-full"></div>
+               <div class="js-text-scroll__overlay-bottom u-posi-full"></div>
+             </a>
+           </div>
+         </div>
+         <div class="js-text-scroll__overlay u-posi-full u-bg-black"></div>
+       </div>
+     </div>
+
+   原站 CSS 實測（2026-12-15 抓 style-top.css）
+     .c-text-scroll-area           font-size 3.5rem（≤767）／4.125rem（≥768）
+                                   line-height 1、letter-spacing .02em
+     .c-text-scroll-area__item     height 5.4rem（≤767）／6.625rem（≥768）
+                                   1px 下框線（#3A3E33）、首列另加 1px 上框線
+     .js-text-scroll               position absolute; top 0; left 0; z-index 1;
+                                   display flex; align-items center;
+                                   transform translateZ(0); visibility hidden
+                                   （.is-active 才顯示 → 本站不用，無 JS 要能靜態看）
+     .js-text-scroll__item         box-sizing content-box; flex-shrink 0;
+                                   padding-right 24px（≤767）／30px（≥768）
+     .js-text-scroll__item-link    display flex; align-items center;
+                                   padding 13px 0 12px（≤767）／18px 0 17px（≥768）
+     .js-text-scroll__img          120×70（≥768）／102×60（≤767），margin 0 22px／20px
+                                   每列圓角不同：99em（膠囊）／50%（圓）／14px
+                                   → 本站簡化為兩型輪替：--pill ／ --round
+     .js-text-scroll__icon         align-self flex-end; margin-left 10px;
+                                   margin-bottom 1px（原站 20×19 SVG 箭頭）
+     .js-text-scroll__overlay      inset 0; transform scaleY(0); 過渡
+                                   .8s cubic-bezier(.16,1,.3,1)
+     .is-(hover|top|bottom) ~ .js-text-scroll__overlay
+                                   transform scaleY(1)（scale 原點：left top／left bottom）
+                                   同時文字轉 #fbfff3（原站深色底 #3a3e33 ＝ u-bg-black）
+
+   原站 JS（preload.js → Ws()，2026-12-15 解讀）
+     ・單筆複製到「內容總寬 ≥ 2 × 視窗寬」為止；複本 aria-hidden、內部 a tabindex -1
+     ・WAAPI 無限平移：translate3d(0 → -f)（.is-reverse 列 -f → 0），
+       duration = f / 0.04（＝40px/s）、linear、iterations Infinity、delay 列序 × 50ms
+     ・hover 上／下半列 → 填色層自**對側**長出（上 → 由下往上；下 → 由上往下）
+     ・滑鼠移入列 → pause、移出 → play；IntersectionObserver 進出視窗 play／pause
+     ・prefers-reduced-motion、無 WAAPI → 靜態一筆
+
+   本站差異（2026-12-15 使用者指示）
+     ① 位置：coffee.html 的 bcc_footer 區塊、block.super 之前
+        （＝ base.html 的 ftco-footer.ftco-section.img 正上方）。
+     ② 文字：咖啡名稱（白 --bc-text）＋ CoffeeItem.highlight 亮點標語（金 --bc-gold）。
+     ③ 圖片：依品項指定（betweencoffee_delivery/views.py → COFFEE_SCROLL_IMAGES），
+        object-fit: cover 塞滿固定框。
+     ④ 資料：Coffee.get 以 random.shuffle 從「其他咖啡」抽 4 列（不含本頁、不重複）。
+     ⑤ 配色反轉：原站淺底 → hover 填深底＋淺字；本站深底 → hover 填品牌金
+        （--bc-cs-hover-bg）＋深字（--bc-cs-hover-fg）。要改回白底只換這兩個變數。
+     ⑥ 方向：第 2、4 列反向（同原站 .is-reverse 交替）；位移量由 JS 算，CSS 不寫死。
+     ⑦ 圓角兩型輪替：--pill（膠囊，同原站 99em）／--round（14px，同原站 u-rounded-14）。
+     ⑧ 2026-12-15 追加（使用者指示）：與上方 .ftco-subpage-section 增加間距
+        （--bc-cs-space-top：56px／≥768 96px）＋ highlight 字重 400 → 300
+        ＋咖啡名稱 text-transform: uppercase＋本段背景改透明（原本的
+        background-color: var(--bc-bg) 會在 body 底圖上蓋一條黑帶）
+        ＋咖啡名稱字型改同 .coffee-title（Josefin Sans 堆疊）
+        ＋名稱／亮點語改 align-self: baseline 對齊基線＋亮點語字重 300 → 200
+        ＋列高 86.4／106 → 104／128 → 124／152px（兩次各約 +20%）＋箭頭圖示
+        icon-arrow-right → icon-long-arrow-right（icomoon 長箭頭）
+        ＋文字尺寸 56／66 → 46／54 → 38／44px（箭頭改固定 px 變數不跟著縮），基線對齊不變
+        ＋箭頭再換 icon-long-arrow-right → icon-angle-right（細角括）
+        ＋名稱／亮點語整組 translateY（--bc-cs-text-drop 9／10.5px）與縮圖垂直置中。
+   ============================================================ */
+
+
+.bc-coffee-scroll {
+  /* ≤767 尺寸（同原站 u-fs-56＝3.5rem／item 5.4rem；原站 html 預設 16px ⇒ 等效 px）。
+     ※ 本檔用 px 而非 rem：本站 html{font-size:clamp(14px,.3vw+13.5px,16px)} 會縮，
+        390px 時 rem 只剩 14.67px ⇒ 列高被壓到 79.2px，而 px 的圖（60px）＋上下
+        padding（25px）共 85px 會溢出被 overflow:hidden 裁掉。 */
+  --bc-cs-fs: 38px;                 /* 原站 3.5rem＝56px → 46px → 38px（2026-12-15 使用者指示「縮小內部文字尺寸」兩次） */
+  /* 原站 5.4rem＝86.4px；2026-12-15 使用者指示「每個 bc-coffee-scroll__row 增加高度」
+     兩次 → 86.4px → 104px → 124px（≥768 見下方 152px） */
+  --bc-cs-row-h: 124px;
+  /* 箭頭不跟 --bc-cs-fs 縮（維持改文字尺寸前的視覺大小：原 0.3em×56／66） */
+  --bc-cs-icon-fs: 16.8px;
+  /* 文字下移量：baseline 對齊時 Noto Sans TC 的「盒頂→基線」比名稱大，整組文字
+     視覺中心比縮圖中心高 9px（390）／10.5px（1440）→ 用 translateY 補回，文字與縮圖同高。 */
+  --bc-cs-text-drop: 9px;
+  --bc-cs-img-w: 102px;
+  --bc-cs-img-h: 60px;
+  --bc-cs-img-gap: 20px;
+  --bc-cs-item-gap: 24px;           /* 原站 .js-text-scroll__item padding-right */
+  --bc-cs-link-pt: 13px;
+  --bc-cs-link-pb: 12px;
+  /* hover 填色（原站 #3a3e33／#fbfff3 → 本站品牌金／深底） */
+  --bc-cs-hover-bg: var(--bc-gold, #c49b63);
+  --bc-cs-hover-fg: var(--bc-bg, #0e0e0e);
+  --bc-cs-line: var(--bc-border, rgba(255, 255, 255, 0.08));
+  /* 原站 .8s cubic-bezier(.16,1,.3,1)（填色、文字換色共用） */
+  --bc-cs-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --bc-cs-dur: 0.8s;
+
+  /* 與上方 .ftco-subpage-section 的間距（2026-12-15 使用者指示「與 ftco-subpage-section
+     增加間距」）。頁面原本只有 .flexable-vh-20＋.ftco-section-blank-small 兩段空白
+     （1440＝28＋90＝118px、390＝168＋56＝224px），本段再加這些 → 桌面 214／手機 280。 */
+  --bc-cs-space-top: 56px;
+
+  position: relative;
+  padding-top: var(--bc-cs-space-top);
+  /* 底色刻意不設（2026-12-15 使用者指示「增加間距後這個間距顯示黑色」）：
+     body 是 fixed 背景照 static/images/bg_4.jpg（全站底圖），原本本段寫
+     background-color: var(--bc-bg) 會蓋出一條純黑長方形，padding-top 之後更明顯。
+     保持透明 → padding 與列都透出 body 底圖，和上方 .ftco-section-blank-small 一致。 */
+  font-size: var(--bc-cs-fs);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--bc-text, rgba(255, 255, 255, 0.9));
+}
+
+@media (min-width: 768px) {
+  .bc-coffee-scroll {
+    /* ≥768 尺寸（同原站 u-fs-66-md＝4.125rem／item 6.625rem；等效 px） */
+    --bc-cs-fs: 44px;               /* 原站 4.125rem＝66px → 54px → 44px（同 ≤767，約 −18%／次） */
+    --bc-cs-row-h: 152px;           /* 原站 6.625rem＝106px → 128px → 152px（兩次各約 +20%） */
+    --bc-cs-icon-fs: 19.8px;
+    --bc-cs-text-drop: 10.5px;
+    --bc-cs-img-w: 120px;
+    --bc-cs-img-h: 70px;
+    --bc-cs-img-gap: 22px;
+    --bc-cs-item-gap: 30px;
+    --bc-cs-link-pt: 18px;
+    --bc-cs-link-pb: 17px;
+    --bc-cs-space-top: 96px;
+  }
+}
+
+/* ── 列（.c-text-scroll-area__item）───────────────────────── */
+.bc-coffee-scroll__row {
+  position: relative;
+  overflow: hidden;
+  height: var(--bc-cs-row-h);
+  border-bottom: 1px solid var(--bc-cs-line);
+}
+
+.bc-coffee-scroll__row:first-child {
+  border-top: 1px solid var(--bc-cs-line);
+}
+
+/* ── 軌道（.js-text-scroll）：JS 往右複製內容並以 WAAPI 平移 ──
+   預設即為可見（無 JS／reduced-motion 時靜態顯示第一筆） */
+.bc-coffee-scroll__track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ── 單筆（.js-text-scroll__item）：content-box，padding-right 即兩筆間隔 ── */
+.bc-coffee-scroll__item {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  padding-right: var(--bc-cs-item-gap);
+}
+
+.bc-coffee-scroll__link {
+  display: flex;
+  align-items: center;
+  padding: var(--bc-cs-link-pt) 0 var(--bc-cs-link-pb);
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 咖啡名稱（白）：字型同詳情頁 .coffee-title（= style-bootstrap 的 h1~h5 規則
+   `"Josefin Sans", "Noto Sans TC", Arial, sans-serif`）；2026-12-15 使用者指示
+   「咖啡名稱字型更換為目前 .coffee-title 使用中字型」→ 由 Akzidenz Grotesk Pro 換成此堆疊。
+   text-transform: uppercase（2026-12-15 使用者指示「咖啡名稱修改為大寫」；
+   中文無大小寫、只有英文名受影響；JS 量測用 getBoundingClientRect，已含轉換後寬度） */
+.bc-coffee-scroll__name {
+  font-family: "Josefin Sans", "Noto Sans TC", Arial, sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--bc-text, rgba(255, 255, 255, 0.9));
+  transition: color var(--bc-cs-dur) var(--bc-cs-ease);
+}
+
+/* 名稱／亮點語 共用基線（2026-12-15 使用者指示「更換字型後文字沒有水平對齊，
+   文字偏高了」）：Josefin Sans 的 ascent+descent＝1em（hl 0）、Noto Sans TC ＝1.446em
+   （line-height:1 下 hl −0.22em、基線被推低約 10.5px@56）、兩者 align-items:center
+   會讓基線差 10px。
+   改用 align-self: baseline → 兩個 <p> 的第一基線對齊（實測差 0.5px），
+   圖片仍由 .bc-coffee-scroll__link 的 align-items: center 置中。 */
+.bc-coffee-scroll__name,
+.bc-coffee-scroll__tag {
+  align-self: baseline;
+  /* 與縮圖垂直置中（2026-12-15 使用者指示「文字與圖片保持水平對齊，文字偏高了」）：
+     flex 的 baseline 群組以「盒頂→基線最大者」對齊（Noto 標語 0.935em＞名稱 0.75em），
+     加上兩字型 ink 上下緣不對稱 → 文字墨跡中心比縮圖中心高 9px@390／10.5px@1440。
+     兩個字一起 translateY 下移，相對基線對齊不變，且不改版面尺寸（JS 量寬不受影響）。 */
+  transform: translateY(var(--bc-cs-text-drop));
+}
+
+/* 亮點標語（主題色 gold）：中文一律 Noto Sans TC。
+   字重 400 → 300 → 200（2026-12-15 使用者指示「highlight 文字減輕字重」兩次；
+   base.html 的 Google Fonts URL 已補上 Noto Sans TC 200） */
+.bc-coffee-scroll__tag {
+  font-family: "Noto Sans TC", sans-serif;
+  font-weight: 200;
+  color: var(--bc-gold, #c49b63);
+  transition: color var(--bc-cs-dur) var(--bc-cs-ease);
+}
+
+/* ── 縮圖（.js-text-scroll__img）：固定框 + cover 裁切 ───────── */
+.bc-coffee-scroll__media {
+  flex: none;
+  width: var(--bc-cs-img-w);
+  height: var(--bc-cs-img-h);
+  margin: 0 var(--bc-cs-img-gap);
+  overflow: hidden;
+  background-color: var(--bc-bg-card, rgba(255, 255, 255, 0.04));
+}
+
+.bc-coffee-scroll__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bc-coffee-scroll__media--pill {
+  border-radius: 999em;              /* 同原站 u-rounded-99em */
+}
+
+.bc-coffee-scroll__media--round {
+  border-radius: 14px;               /* 同原站 u-rounded-14 */
+}
+
+/* ── 箭頭（.js-text-scroll__icon）：貼齊列底（原站 align-self flex-end）──
+   圖示：原站 20×19 SVG 箭頭 → 本站用 icomoon；2026-12-15 使用者指示「bc-coffee-scroll__row
+   更換他樣式箭頭圖示」→ icon-arrow-right（fa 實心箭頭）改 icon-long-arrow-right（長箭頭）；
+   同日再次「再更換他樣式箭頭圖示」→ icon-angle-right（細角括）。 */
+.bc-coffee-scroll__icon {
+  align-self: flex-end;
+  margin-left: 10px;
+  margin-bottom: 1px;
+  /* 原站 20×19；原本 0.3em（66→19.8／56→16.8）；文字縮小後改用固定 px 變數，
+     否則 0.3em 會跟著縮到 16.2／13.8。 */
+  font-size: var(--bc-cs-icon-fs);
+  line-height: 1;
+  color: var(--bc-text, rgba(255, 255, 255, 0.9));
+  transition: color var(--bc-cs-dur) var(--bc-cs-ease);
+}
+
+/* ── 填色層（.js-text-scroll__overlay）：在軌道之下（軌道 z-index 1）──
+   預設 scaleY(0)、原點在下方（＝由下往上長，同原站上／下半對側的其中一半）；
+   .is-fill-top（滑鼠在列的下半 → 由**上往下**長，JS 切換）改原點到上方。 */
+.bc-coffee-scroll__overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--bc-cs-hover-bg);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform var(--bc-cs-dur) var(--bc-cs-ease);
+  pointer-events: none;
+}
+
+.bc-coffee-scroll__row.is-fill-top .bc-coffee-scroll__overlay {
+  transform-origin: 50% 0;
+}
+
+/* hover（僅可 hover 裝置，避免觸控 tap 後殘留）／鍵盤 focus 才展開 */
+@media (hover: hover) {
+  .bc-coffee-scroll__row:hover .bc-coffee-scroll__overlay {
+    transform: scaleY(1);
+  }
+
+  .bc-coffee-scroll__row:hover .bc-coffee-scroll__name,
+  .bc-coffee-scroll__row:hover .bc-coffee-scroll__tag,
+  .bc-coffee-scroll__row:hover .bc-coffee-scroll__icon {
+    color: var(--bc-cs-hover-fg);
+  }
+}
+
+.bc-coffee-scroll__row:focus-within .bc-coffee-scroll__overlay {
+  transform: scaleY(1);
+}
+
+.bc-coffee-scroll__row:focus-within .bc-coffee-scroll__name,
+.bc-coffee-scroll__row:focus-within .bc-coffee-scroll__tag,
+.bc-coffee-scroll__row:focus-within .bc-coffee-scroll__icon {
+  color: var(--bc-cs-hover-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-coffee-scroll__overlay,
+  .bc-coffee-scroll__name,
+  .bc-coffee-scroll__tag,
+  .bc-coffee-scroll__icon {
+    transition: none;
+  }
+}

@@ -1,0 +1,58 @@
+{% comment %}
+============================================================
+   betweencoffee_delivery/partials/bc_coffee_scroll.html
+   /coffee/<id>/ 頁尾「推薦其他咖啡」橫向跑馬列（2026-12-15 建立）
+   ※ 注意：Django 的 {# #} 不支援跨行、內文也不可再出現 {#／#}（會提早結束註解），
+     故本檔說明一律使用 comment 區塊。
+   ------------------------------------------------------------------
+   來源：iwatetown-sdgs.jp 首屏 .c-text-scroll-area（使用者指定移植；同一族
+         .js-text-scroll，原站標記／CSS／JS 細節整理在 static/css/bc-coffee-scroll.css 檔頭）。
+   每個「列（row）」＝ <div class="bc-coffee-scroll__row">
+       軌道 .bc-coffee-scroll__track → 單筆 .bc-coffee-scroll__item → 連結 __link
+         內容由左到右：咖啡名稱 __name（白）→ 縮圖 __media（膠囊／14px 圓角輪替）
+                       → 亮點標語 __tag（金，CoffeeItem.highlight）→ 箭頭 __icon
+                         （icomoon icon-angle-right；2026-12-15 由 icon-arrow-right →
+                          icon-long-arrow-right → icon-angle-right，使用者兩次指示「更換他樣式箭頭圖示」）
+       填色層 __overlay（hover／focus 時整列填品牌金、文字轉深色）
+
+   資料來源（betweencoffee_delivery/views.py → Coffee.get）：
+     coffee_recommends 4 筆，每筆 { name, highlight, image, url }：
+       · 從「其他咖啡」（排除本頁）以 random.shuffle 抽前 4 筆 → 每次載入都不同
+       · image 依品項指定（COFFEE_SCROLL_IMAGES），查無對應時退回 get_index_image
+       · url ＝ 該咖啡詳情頁
+     候選少於 4 筆時（例如只有 2 杯咖啡）就只輸出實際筆數；0 筆時整段不輸出。
+   樣式：static/css/bc-coffee-scroll.css
+   行為：static/js/bc-coffee-scroll.js（複製內容 + WAAPI 無限平移 + hover 暫停 +
+         hover 上／下半決定填色方向；無 JS 時靜態顯示第一筆、連結仍可點）
+   使用方式：{% include 'betweencoffee_delivery/partials/bc_coffee_scroll.html' %}
+             放在 coffee.html 的 bcc_footer 區塊、block.super 之前
+             （＝ base.html 的 ftco-footer.ftco-section.img 正上方）。
+   ※ 圖片 width/height 僅為保留比例（實際尺寸由 CSS 的 --bc-cs-img-w/h 決定）。
+============================================================
+{% endcomment %}
+{% if coffee_recommends %}
+<section class="bc-coffee-scroll" aria-label="推薦其他咖啡">
+    {% for item in coffee_recommends %}
+    {% cycle 'pill' 'round' as bc_cs_shape silent %}
+    {% cycle '' ' is-reverse' as bc_cs_dir silent %}
+    <div class="bc-coffee-scroll__row">
+        <div class="bc-coffee-scroll__track{{ bc_cs_dir }}">
+            <div class="bc-coffee-scroll__item">
+                <a class="bc-coffee-scroll__link" href="{{ item.url }}">
+                    <span class="bc-coffee-scroll__name">{{ item.name }}</span>
+                    <span class="bc-coffee-scroll__media bc-coffee-scroll__media--{{ bc_cs_shape }}">
+                        <img src="{{ item.image }}" alt="" width="120" height="70"
+                             loading="lazy" decoding="async">
+                    </span>
+                    {% if item.highlight %}
+                    <span class="bc-coffee-scroll__tag">{{ item.highlight }}</span>
+                    {% endif %}
+                    <span class="bc-coffee-scroll__icon icon-angle-right" aria-hidden="true"></span>
+                </a>
+            </div>
+        </div>
+        <div class="bc-coffee-scroll__overlay" aria-hidden="true"></div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
