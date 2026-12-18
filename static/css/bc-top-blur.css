@@ -1,0 +1,94 @@
+/* =====================================================================
+   bc-top-blur.css — 頂部漸進式模糊帶（全站，2026-12-16）
+   ---------------------------------------------------------------------
+   [來源] 使用者指示：「我想使用這個網站 https://singlefin.nc/, 內容捲動至
+     頂部時會出現模糊效果」。原站（Astro + Tailwind v4）在 <header> 之後放：
+       <div class="pointer-events-none fixed inset-x-0 top-0 z-40 h-28 md:h-36"
+            aria-hidden="true">
+         <div class="absolute inset-0 backdrop-blur-lg    mask-[linear-gradient(to_bottom,black 0%,black 12.5%,transparent 25%)]"></div>
+         <div class="absolute inset-0 backdrop-blur-sm    mask-[linear-gradient(to_bottom,transparent 0%,black 12.5%,black 25%,transparent 37.5%)]"></div>
+         <div class="absolute inset-0 backdrop-blur-xs    mask-[linear-gradient(to_bottom,transparent 12.5%,black 25%,black 37.5%,transparent 50%)]"></div>
+         <div class="absolute inset-0 backdrop-blur-[2px] mask-[linear-gradient(to_bottom,transparent 25%,black 37.5%,black 50%,transparent 62.5%)]"></div>
+         <div class="absolute inset-0 backdrop-blur-[1px] mask-[linear-gradient(to_bottom,transparent 37.5%,black 50%,black 62.5%,transparent 75%)]"></div>
+       </div>
+     → 常駐 fixed 的「漸進式模糊（progressive blur）」帶：不是 JS、也不是滾到
+       頂才出現，而是內容捲到視口頂端時必然穿過它，越靠上越糊（16px → 1px
+       階梯，75% 高度處淡回 0）。原站 header 是 fixed z-50、模糊帶 z-40
+       ⇒ 只糊「內容」，選單文字維持清晰。
+   [移植] 忠實移植（使用者選定）：5 層、最大 16px、帶高 112px（手機）／
+     144px（≥768，原站 h-28 / md:h-36）。Tailwind 的 backdrop-blur-* 對應
+     Tailwind v4 預設 scale：lg 16px、sm 8px、xs 4px、另兩層字面 2px／1px。
+     原站 class 全展開成一般 CSS（.bc-top-blur／.bc-top-blur__layer）。
+   [層級] z-index:90 ⇒ > 頁面內容（最高 z3：#bc-brand-stage 照片、
+       .bc-scroll-cue）｜< navbar .ftco-navbar-light 100（不糊選單文字）
+       ｜< .tax-nav 200 < 購物車 9998+ < #bc-fullmenu 99995 < 浮動購物車 100000。
+   [規範] mask-image 的 linear-gradient 只當「透明度遮罩」（#000＝顯示、
+       transparent＝淡出），畫面上不產生任何顏色漸變 → 不違反 uiux「禁用
+       漸變色」；無動畫、無 JS（捲動本身驅動）。
+   [相容] 每層都寫 -webkit-backdrop-filter／-webkit-mask-image（Safari／iOS
+       必需）；整組包在 @supports 內 → 不支援 backdrop-filter 的舊瀏覽器＝
+       完全不顯示、也不佔位（fixed + pointer-events:none）。
+   [效能] 5 層滿版 backdrop blur（112/144px 高）與原站同量；pointer-events:
+       none 不吃點擊。低階手機若卡，可減層數或降帶高（改本檔即可）。
+   [關閉] base.html 以 {% block top_blur %} 包 include，單頁覆寫成空即關。
+   [?v=] 20261216a（新檔）
+   ===================================================================== */
+
+.bc-top-blur {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 112px;
+  z-index: 90;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .bc-top-blur {
+    height: 144px;
+  }
+}
+
+.bc-top-blur__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* 5 層漸進式模糊：每層只在自己的遮罩帶內出現（黑色＝生效），
+   依序 16 → 8 → 4 → 2 → 1px，重疊 12.5% 讓層與層之間有過渡、不出硬邊。 */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .bc-top-blur__layer:nth-child(1) {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 12.5%, transparent 25%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 12.5%, transparent 25%);
+  }
+
+  .bc-top-blur__layer:nth-child(2) {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+  }
+
+  .bc-top-blur__layer:nth-child(3) {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+    mask-image: linear-gradient(to bottom, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+  }
+
+  .bc-top-blur__layer:nth-child(4) {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+    mask-image: linear-gradient(to bottom, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+  }
+
+  .bc-top-blur__layer:nth-child(5) {
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+    mask-image: linear-gradient(to bottom, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+  }
+}

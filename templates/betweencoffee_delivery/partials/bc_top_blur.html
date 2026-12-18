@@ -1,0 +1,24 @@
+{% comment %} =====================================================================
+   bc_top_blur.html — 頂部漸進式模糊帶（全站，2026-12-16）
+   ---------------------------------------------------------------------
+   [來源] 使用者指示：「我想使用這個網站 https://singlefin.nc/, 內容捲動至
+     頂部時會出現模糊效果」。原站在 <header> 之後放一個
+       <div class="pointer-events-none fixed inset-x-0 top-0 z-40 h-28 md:h-36">
+     內含 5 個絕對定位子層（backdrop-blur 16/8/4/2/1px ＋ 各自的
+     mask-[linear-gradient(...)]）→ 內容捲到視口頂端時被階梯式模糊。
+     本站忠實移植（使用者選定：全站、5 層、最大 16px、帶高 112/144）。
+   [掛載] base.html：body 內 {% include 'layouts/nav.html' %} 之後，包在
+     {% block top_blur %} 裡（單頁覆寫成空即可關閉）；樣式由
+     static/css/bc-top-blur.css?v=20261216a 提供（base.html <head> 連結）。
+   [說明] 5 個 <i class="bc-top-blur__layer"> 只對應 CSS 的 :nth-child(1..5)，
+     不帶任何語意／文字；z-index 90 在 navbar(100) 之下，所以只模糊頁面內容、
+     不模糊選單。純 CSS、無 JS、無動畫（捲動本身驅動）。細節見
+     static/css/bc-top-blur.css 檔頭與 docs/top-blur.md。
+   ===================================================================== {% endcomment %}
+<div class="bc-top-blur" aria-hidden="true">
+  <i class="bc-top-blur__layer"></i>
+  <i class="bc-top-blur__layer"></i>
+  <i class="bc-top-blur__layer"></i>
+  <i class="bc-top-blur__layer"></i>
+  <i class="bc-top-blur__layer"></i>
+</div>
