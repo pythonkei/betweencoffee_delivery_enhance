@@ -729,3 +729,47 @@
     animation: loop-line01 2s infinite cubic-bezier(0.87, 0, 0.13, 1) 0s both;
 }
 
+/* ---- [K-2] 底圖變體：咖啡杯線稿（2026-12-15） ----
+   使用者指示：「修改 localhost:8081/coffee_menu/ 內 ani_bean_line_il -> ani_coffeecup.svg」。
+   · 只有 /coffee_menu/ 換底圖（partial 傳 ct_line="ani_bean_line_il bc-ct-line--cup"）；
+     /bean_menu/ 仍是 ani_bean.svg。
+   · 節點 class 仍是 .ani_bean_line_il ⇒ 幾何（鋪滿 banner）、z-index:-1、::after top:74%、
+     15° 傾斜、200vw×2vw、opacity .1、filter brightness(0) invert(1) 全部沿用，只覆寫底圖。
+   · ani_coffeecup.svg 與 ani_bean.svg 同為 646×194 線稿 ⇒ background-size:auto 100%
+     的平鋪節奏、垂直落點不變（不必另調 top）。 */
+.bc-coffee-title > .ani_bean_line_il.bc-ct-line--cup::after {
+    background-image: url(../images/ani_coffeecup.svg);
+}
+
+/* ---- [M] /bean_menu/ 小標改用「字帶外框線字型」（2026-12-17 使用者指示） -----
+   使用者原話：「localhost:8081/bean_menu/內的 Line Up: Selected 更換->
+   .bc-lineup-band外框線字型」。
+   · 只改 /bean_menu/：兩頁 banner 都是 .bc-banner-bgonly（[J] 的前綴），分不出來
+     ⇒ 由呼叫端傳 partial 參數 ct_featured_class="bc-ct-featured--outline"
+     （bean_menu.html 的 include；命名沿用 [K-2] 的 bc-ct-line--cup）。
+     /coffee_menu/ 不帶參數 ⇒「Line Up: Featured」維持 trade-gothic 實心白字。
+   · 來源＝首頁字帶 .bc-lineup-band__word（static/css/bc-lineup.css，見該檔「字帶」區塊）：
+     字型 var(--bc-font-akzidenz …)（自架 Akzidenz Grotesk Pro Medium，字重 500）＋
+     空心外框線 -webkit-text-stroke（比例同字帶 0.012em）。
+   · 字級（clamp 14~48px）／line-height:1／letter-spacing:.04em／[I] 的 translate
+     定位全部不動 ⇒ 版面、出場位移、bc-coffee-title.js 的 calibrateInk() 量測不變。
+   · 外框線寫法：color 保留（不支援 text-stroke 的瀏覽器退回實心白字），改用
+     -webkit-text-fill-color: transparent 挖空字面；stroke 顏色 currentColor
+     ⇒ 仍跟著 .bc-coffee-title 的 var(--bc-text)（.9 白）。
+   · ⚠ stroke 下限改 0.75px（字帶是 1px）：字帶字級 100／53.6px，1px 只是小尺寸的
+     保底；本小標只有 48px（≥1120）～14px（手機觸 clamp 下限），照抄 1px 等於
+     比例變兩倍（墨跡內白被吃光、看起來像實心粗字）⇒ 沿用字帶的 0.012em 比例、
+     下限降到 0.75px（14px 字時仍看得到空心）。 */
+.bc-coffee-title__featured.bc-ct-featured--outline {
+    font-family: var(--bc-font-akzidenz, "Josefin Sans", "Noto Sans TC", sans-serif);
+    font-weight: 500;
+}
+
+@supports (-webkit-text-stroke: 1px #fff) {
+    .bc-coffee-title__featured.bc-ct-featured--outline {
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke-width: max(0.75px, 0.012em);
+        -webkit-text-stroke-color: currentColor;
+    }
+}
+

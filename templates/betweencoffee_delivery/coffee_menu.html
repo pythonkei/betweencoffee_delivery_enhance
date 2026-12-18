@@ -36,8 +36,12 @@
      ⇒ 版號 20261130a → b → c → d。
      同日再依「新增顯示功能…在 BEAN 標題結尾的右上角, 顯示小字 48px 包含 "()"」：
      共用 css 新增 [L]（.bc-coffee-title__count，本頁沒有節點 ⇒ 不輸出、不受影響）
-     ⇒ 版號 20261130d → e。 -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261202a">
+     ⇒ 版號 20261130d → e。
+     2026-12-17（bean_menu 的「Line Up: Selected 更換-> .bc-lineup-band外框線字型」）：
+     共用 css 新增 [M]，選擇器＝modifier .bc-ct-featured--outline（只有 bean_menu 的
+     include 傳 ct_featured_class）⇒ 本頁「Line Up: Featured」維持原樣，
+     只同步版號 20261215a → 20261217a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261217a">
 <!-- 2026-11-30（使用者指示）：「隱藏 SVG，將 COFFEE 標題頁面置中對齊」——
      與 /bean_menu/ 同日同一做法（該頁的規則寫在 content block 的 style 區塊，
      本頁寫在 extra_css 末端，兩者都只影響自己那一頁）。
@@ -53,7 +57,7 @@
 <!-- 2026-12-15（使用者指示「yucca.co.za 按鈕 hover 動畫套到 /coffee_menu/ 與
      /bean_menu/ 的落單按鈕，尺寸不變」）：落單按鈕 hover 模組（兩頁共用）。
      標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。 -->
-<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215a">
+<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215c">
 {% endblock %}
 
 {% block content %}
@@ -92,8 +96,16 @@
   （`.bc-coffee-title > .ani_bean_line_il` 鋪滿 banner、::after top:74%）
   兩頁共用同一組選擇器 ⇒ 位置與 z-index 天然一致。
   · 只改模板參數，CSS／JS 未動 ⇒ 不必升 bc-coffee-title.css 的 ?v=。
+
+  2026-12-15（使用者指示「修改 localhost:8081/coffee_menu/ 內 ani_bean_line_il
+  -> ani_coffeecup.svg」）：本頁的動態線底圖由 ani_bean.svg 換成
+  ani_coffeecup.svg（同 646×194 線稿，可直接當 repeat-x 底圖）。
+  · 節點／class 仍是 ani_bean_line_il（幾何、層級、loop-line01 漂移全在它身上）
+    ＋加一個修飾 class bc-ct-line--cup ⇒ 只有本頁換底圖，
+    /bean_menu/ 仍是豆子（ani_bean.svg）。
+  · 換底圖寫在 bc-coffee-title.css [K] 末尾 ⇒ 該檔已升 ?v=20261215a。
   {% endcomment %}
-  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count ct_line="ani_bean_line_il" %}
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count ct_line="ani_bean_line_il bc-ct-line--cup" %}
 </section>
 <!-- End Header Banner-->
 

@@ -1,105 +1,94 @@
 /* ============================================================
    bc-order-btn.css — /coffee_menu/、/bean_menu/「落單」按鈕 hover 動畫
-   2026-12-15 建立
+   2026-12-15 建立；同日 v2 改版（來源改為 shop.vermicular.jp）
    ------------------------------------------------------------------
-   來源：yucca.co.za 主題的 `.btn` hover（使用者指示「yucca.co.za 內按鈕懸停
-   相同動畫效果，整合到 /coffee_menu/ 與 /bean_menu/ 的『落單』按鈕，尺寸不變」）。
-   ※ 使用者原貼的 `.Button_icon__DFNxD` 在 yucca 現行版本（style.css / main.js /
-     common.js／首頁、/shop/、商品頁、/cart/）都查無此 class（該站無 CSS Modules）；
-     經詢問後使用者選定「站上主要 .btn 的 hover」（底色 fill 由下往上滑入＋文字上滑
-     換字 scale(.9)＋icon scale(1.2)，.5s）。
+   來源：https://shop.vermicular.jp/ 的按鈕（`.Button_button__MHSjK`
+   內含 `.Button_icon__DFNxD` 圓形箭頭）。使用者指示「內按鈕懸停相同動畫
+   效果，整合到 /coffee_menu/ 與 /bean_menu/ 的『落單』按鈕；寬度增加 20%、
+   高度增加 5%」。※ v1（yucca.co.za `.btn`）已同日取代，見 docs/menu-order-btn.md。
 
-   原站 markup（僅供對照，實際 class 本專案改為 .bc-order-btn__*）：
-     <a class="btn btn-primary btn-m" href="…">
-       <span class="btn-fill"></span>
-       <span class="btn-text-wrapper">
-         <span class="btn-text">Shop all products</span>
-         <span class="btn-text-hover">Shop all products</span>
-       </span>
+   原站 hover 動畫（2026-12-15 實測時間序列；約 0.7s 彈簧感、延遲約 40-50ms、
+   逐字約 8ms 錯開）：
+   1) 文字：常態字 translateY(0 → -300%)＋opacity 1→0；
+      `.Button__after` 層 translateY(300%)＋opacity 0 → 0／1（同字雙層）。
+   2) 底色 `.Button_bg`：absolute inset:0、border-radius 100% 100% 0 0、
+      translateY(110%) → 0／radius → 0（穹頂液面升起攤平）。
+   3) 圖示：fill 轉白；兩層箭頭右出（→ +120%）／左入（-120% → 0）。
+      本站落單按鈕沒有圖示 ⇒ 只留 svg 轉白規則。
+   原站 markup：
+     <a class="Button_button__MHSjK">
+       <span class="Button_text__UBJjI"><div><div>字</div>…</div></span>
+       <span class="Button_bg__5_sI_"></span>
+       <span class="Button_text__UBJjI Button__after__jF5nb">…</span>
      </a>
+   → 本檔 .bc-order-btn__text／__text-normal／__text-hover／__char／__fill
 
-   原站 CSS（style.css，逐條對照 → 本檔）：
-     :root{--ease:cubic-bezier(0.22,1,0.36,1)}
-     .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;
-          justify-content:center;white-space:nowrap}
-       → 本專案的 .btn 是 Bootstrap 系 inline-block（尺寸來源，不可改）；
-         只補 position:relative + overflow:hidden 讓 fill 可被裁切。
-     .btn .btn-fill{position:absolute;width:102%;height:102%;top:-1%;left:-1%;
-          transform:translateY(104%);transition:transform .5s var(--ease)}
-       → .bc-order-btn__fill（同數值；background 換成本站 --brand-primary #c49b63）
-     .btn .btn-text-wrapper{position:relative;overflow:hidden}
-       → .bc-order-btn__text（同；多 z-index:1 疊在 fill 上）
-     .btn .btn-text-wrapper .btn-text,
-     .btn .btn-text-wrapper .btn-text-hover{display:block;line-height:120%;
-          transition:.5s var(--ease);transition-property:opacity,transform}
-       → .bc-order-btn__text-normal／-hover：transition 同值同曲線；
-         **line-height 不照抄 120%**（會改按鈕高度）→ 繼承 .btn 的 1.5，
-         確保「尺寸不變」。
-     .btn .btn-text-wrapper .btn-text-hover{position:absolute;top:0;left:0;
-          opacity:0;transform:scale(0.9) translateY(100%)}
-       → 同；另加 width:100%＋color:#fff（本站原 hover 字色）。
-     .btn:hover .btn-fill{transform:translateY(-1%)}
-     .btn:hover .btn-text-wrapper .btn-text{opacity:0;transform:scale(0.9) translateY(-100%)}
-     .btn:hover .btn-text-wrapper .btn-text-hover{opacity:1;transform:scale(1) translateY(0)}
-     .btn:hover svg{transform:scale(1.2)}   （.btn svg 亦有 transition:transform .5s）
-     .btn:active …（與 :hover 同四條）
-       → 全部照抄；選擇器掛在 .bc-order-btn:hover / :active。
+   尺寸（寬 +20%、高 +5%；推導見 docs/menu-order-btn.md §4）：
+     ★ 桌機（>767.98）：原 .btn padding .6rem 2rem／font-size 1rem／
+       line-height 1.5／border 1px（style-bootstrap.css:719）→
+       padding: calc(.0375em + .63rem + .05px) calc(.2em + 2.4rem + .2px)
+     ★ 行動端（≤767.98）：原規則 bc-components.css:4496
+       `.bean-mix-main/.bean-mix-sub .menu-wrap .text .btn{width:96px;
+       margin:0 auto; font-size:12px; padding:6px 12px}` →
+       width:115.2px；padding:6.8px 12px（高 32→33.6）
 
    覆蓋既有 hover（必須）：style-bootstrap.css:3696
      `.btn.btn-primary.btn-outline-primary:hover{border:1px solid transparent;
       background:var(--brand-primary);color:#fff}`
-   會在 hover 瞬間鋪滿底色，fill 上滑就看不見 ⇒ 以更高 specificity
-   （.btn.btn-primary.btn-outline-primary.bc-order-btn:hover）還原為透明底＋保持
-   原本金色邊與字色（邊框留在原地，fill 滑入後與金邊同色無縫）。
-   註：絕對定位子元素以 padding box 為基準 → fill 不含 1px 金邊；overflow:hidden
-   只裁 padding box 圓角，金邊與 fill 之間不會露黑。
+   → 以更高 specificity 還原透明底＋金邊金字（hover 瞬間鋪底會蓋掉 fill）。
 
-   尺寸不變：不動 .btn 的 padding／font-size／line-height／border／width，
-   hover 文字 position:absolute 不佔寬高，normal 文字 block 高度＝繼承 line-height。
-   驗證：1440/1280/390 改前後 bounding box 完全相同。
-
-   reduced-motion：只關動畫（transition:none），終態（fill 到位＋換字）保留。
-
-   放置：[樣式] 本檔（coffee_menu.html、bean_menu.html 的 extra_css 載入）
-        [標記] templates/betweencoffee_delivery/partials/bc_order_btn.html
-        [腳本] 無（純 CSS）
+   reduced-motion：只關 transition（終態保留）。
+   [樣式] 本檔（coffee_menu.html、bean_menu.html 的 extra_css 載入）
+   [標記] templates/betweencoffee_delivery/partials/bc_order_btn.html
+   [腳本] 無（純 CSS）
    ============================================================ */
 
-/* ---- 基底：只補 position/overflow，尺寸沿用既有 .btn ---- */
+/* ---- 外框：尺寸（寬 +20%、高 +5%） ---- */
 .btn.btn-primary.btn-outline-primary.bc-order-btn {
   position: relative;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
+  padding: calc(0.0375em + 0.63rem + 0.05px) calc(0.2em + 2.4rem + 0.2px);
 }
 
-/* ---- 底色 fill：預設藏在按鈕下方，hover 由下往上滑入 ---- */
+/* 行動端：原規則固定 96×32px → 115.2×33.6px */
+@media screen and (max-width: 767.98px) {
+  .bean-mix-main .menu-wrap .text .btn.bc-order-btn,
+  .bean-mix-sub .menu-wrap .text .btn.bc-order-btn {
+    width: 115.2px;
+    padding: 6.8px 12px;
+  }
+}
+
+/* ---- 底色：穹頂液面由下往上升起 ---- */
 .bc-order-btn__fill {
   position: absolute;
-  top: -1%;
-  left: -1%;
-  width: 102%;
-  height: 102%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   background: var(--brand-primary);
-  transform: translateY(104%);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 100% 100% 0 0;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 0.65s cubic-bezier(0.55, 0, 0.05, 1) 40ms,
+    border-radius 0.65s cubic-bezier(0.55, 0, 0.05, 1) 40ms;
   pointer-events: none;
   z-index: 0;
 }
 
-/* ---- 文字容器：裁切上下滑動的雙層文字 ---- */
+/* ---- 文字容器（不裁切；滑動由外框 overflow:hidden 裁掉） ----
+   2026-12-15（使用者「落單按鈕文字沒有完全置中對齊，稍微偏低」）：
+   外框／文字盒本來就上下對稱（實測 btn.cy = text.cy = 1444.55），偏低的是**字面**
+   （ink）本身：Noto Sans TC 的 ink 中心比字體盒中心低約 0.03em
+   （canvas measureText 15.72px：ink asc 14／desc 2、字體盒 asc 18／desc 5
+     ⇒ 0.47px），加上字體下緣保留的 descender 空間 ⇒ 視覺上偏低約 1px。
+   ⇒ 整層（含 hover 字層）上移 0.5px，讓字面中心＝按鈕中心；用 transform 不動版面
+   （按鈕高度不變，手機同樣微調）。 */
 .bc-order-btn__text {
   position: relative;
   z-index: 1;
   display: block;
-  overflow: hidden;
   pointer-events: none;
-}
-
-.bc-order-btn__text-normal,
-.bc-order-btn__text-hover {
-  display: block;
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, -0.5px, 0);
 }
 
 .bc-order-btn__text-hover {
@@ -107,22 +96,26 @@
   top: 0;
   left: 0;
   width: 100%;
-  opacity: 0;
-  transform: scale(0.9) translateY(100%);
   color: #fff;
 }
 
-/* ---- icon（目前落單沒有 svg；沿用原站規則以備日後加圖示） ---- */
-.btn.btn-primary.btn-outline-primary.bc-order-btn svg {
+/* ---- 逐字：8ms/字 錯開 ---- */
+.bc-order-btn__char {
+  display: inline-block;
   position: relative;
-  z-index: 1;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.55, 0, 0.05, 1),
+    opacity 0.65s cubic-bezier(0.55, 0, 0.05, 1);
+  transition-delay: calc(var(--bc-ob-i, 0) * 8ms + 40ms);
 }
 
-/* ---- hover / active：與原站同四條 ---- */
+.bc-order-btn__text-hover .bc-order-btn__char {
+  opacity: 0;
+  transform: translate3d(0, 300%, 0);
+}
+
+/* ---- hover / active ---- */
 .btn.btn-primary.btn-outline-primary.bc-order-btn:hover,
 .btn.btn-primary.btn-outline-primary.bc-order-btn:active {
-  /* 覆蓋 style-bootstrap 的瞬間鋪底；邊框與字色維持原樣（金邊＋金底無縫） */
   background: transparent;
   border-color: var(--brand-primary);
   color: var(--brand-primary);
@@ -130,31 +123,38 @@
 
 .bc-order-btn:hover .bc-order-btn__fill,
 .bc-order-btn:active .bc-order-btn__fill {
-  transform: translateY(-1%);
+  transform: translate3d(0, 0, 0);
+  border-radius: 0;
 }
 
-.bc-order-btn:hover .bc-order-btn__text-normal,
-.bc-order-btn:active .bc-order-btn__text-normal {
+.bc-order-btn:hover .bc-order-btn__text-normal .bc-order-btn__char,
+.bc-order-btn:active .bc-order-btn__text-normal .bc-order-btn__char {
   opacity: 0;
-  transform: scale(0.9) translateY(-100%);
+  transform: translate3d(0, -300%, 0);
 }
 
-.bc-order-btn:hover .bc-order-btn__text-hover,
-.bc-order-btn:active .bc-order-btn__text-hover {
+.bc-order-btn:hover .bc-order-btn__text-hover .bc-order-btn__char,
+.bc-order-btn:active .bc-order-btn__text-hover .bc-order-btn__char {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---- icon（目前落單沒有圖示；沿用原站 hover 轉白，以備日後加 svg） ---- */
+.bc-order-btn svg {
+  position: relative;
+  z-index: 1;
+  transition: fill 0.65s cubic-bezier(0.55, 0, 0.05, 1) 40ms;
 }
 
 .bc-order-btn:hover svg,
 .bc-order-btn:active svg {
-  transform: scale(1.2);
+  fill: #fff;
 }
 
 /* ---- 減少動態：關動畫、保留終態 ---- */
 @media (prefers-reduced-motion: reduce) {
   .bc-order-btn__fill,
-  .bc-order-btn__text-normal,
-  .bc-order-btn__text-hover,
+  .bc-order-btn__char,
   .bc-order-btn svg {
     transition: none;
   }

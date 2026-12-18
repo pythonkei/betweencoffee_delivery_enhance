@@ -21,6 +21,10 @@
         文字 Line up: Featured -> Line Up: Featured」把預設值也改成 "Line Up: Featured"
         ⇒ 兩頁字首統一為大寫（coffee_menu 不帶參數＝吃預設）。
         ⚠ 不要在 partial 內改成 bean／coffee 判斷：文案一律由呼叫端傳。
+      · ct_featured_class（預設空＝不輸出 class，2026-12-17 新增）：小標的修飾 class，
+        bean_menu 傳 "bc-ct-featured--outline"（改用首頁字帶的外框線字型，見
+        static/css/bc-coffee-title.css [M]）；coffee_menu 不帶 ⇒ 維持原樣。
+        ⚠ 兩頁 banner 都是 .bc-banner-bgonly，CSS 端分不出頁面 ⇒ 只能由呼叫端給。
       · ct_count（預設空＝不輸出節點，2026-11-30 新增）：大字「結尾右上角」的數量
         小字，partial 會自動補上括號 → 輸出 `(數量)`；bean_menu 傳
         `ct_count=bean_count`（＝後台已發布且模板有列出的咖啡豆數量，見
@@ -165,8 +169,12 @@
                  "Line up: Featured"），只有 bean_menu 傳「Line up: Selected」
                  ⇒ /coffee_menu/ 維持原字串；兩者字數相同（8 字母）＝寬度幾乎不變，
                  JS 的 calibrateInk() 取首字「L」做左側對齊也不受影響。
-                 ⚠ 不可放進 h1：bc-coffee-title.js 的 splitChars() 會清空重建。 -->
-            <p class="bc-coffee-title__featured">{{ ct_featured }}</p>
+                 ⚠ 不可放進 h1：bc-coffee-title.js 的 splitChars() 會清空重建。
+                 2026-12-17（使用者指示「/bean_menu/ 內的 Line Up: Selected 更換->
+                 .bc-lineup-band外框線字型」）：新增 ct_featured_class 參數，
+                 bean_menu 傳 "bc-ct-featured--outline" ⇒ css [M] 換成 Akzidenz＋
+                 外框線（空心字）；/coffee_menu/ 不帶參數、維持原樣。 -->
+            <p class="bc-coffee-title__featured{% if ct_featured_class %} {{ ct_featured_class }}{% endif %}">{{ ct_featured }}</p>
             <!-- 2026-11-30（使用者指示「新增顯示功能在 /bean_menu/, 根據後台已發布 and
                  模板已顯示咖啡豆的數量。在 BEAN 標題結尾的右上角, 顯示小字 48px 包含
                  "()"，最終呈現效果如 -> BEAN(數量)」）：大字「結尾右上角」的數量小字。
