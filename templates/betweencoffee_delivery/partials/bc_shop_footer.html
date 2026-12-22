@@ -38,6 +38,8 @@
    左上品牌字 .bc-navbar-brand-fixed 的墨跡（CSS --bc-sf-txt-left：≤991.98 16px／
    ≥992 68px）；右下 3 顆社群鈕＋回頂端鈕放大（社群 1.9→2.5rem、≥768 2.06→2.75rem）。
    兩項都只動 CSS，本 partial 的 markup／class 未變。
+  2026-12-22 第四輪（使用者指示「隱藏 Instagram 按鈕」）：社群列只留 WhatsApp／Facebook，
+   Instagram 那顆改用 Django comment 標籤整段停用（不輸出 DOM、不留空位；恢復看該區註解）。
   樣式：static/css/bc-shop-footer.css（?v=20261222c）
   腳本：static/js/bc-shop-footer.js（?v=20261222c）
 {% endcomment %}
@@ -128,9 +130,13 @@
                     <a href="#" target="_blank" rel="noopener" class="bc-sf__sns-link" aria-label="Facebook">
                         <span class="icon icon-facebook" aria-hidden="true"></span>
                     </a>
+                    {% comment %} 2026-12-22 第四輪（使用者指示「隱藏 Instagram 按鈕」）：
+                       用 Django 註解整段停用（不輸出到 DOM，所以底部不會留空位）。
+                       要恢復：把下面三行移出這個 comment 區塊即可。
                     <a href="#" target="_blank" rel="noopener" class="bc-sf__sns-link" aria-label="Instagram">
                         <span class="icon icon-instagram" aria-hidden="true"></span>
                     </a>
+                    {% endcomment %}
                 </div>
                 <a href="#" class="bc-sf__backtop" data-bc-sf-top aria-label="回到頁面頂端">
                     <span class="icon icon-arrow-up" aria-hidden="true"></span>

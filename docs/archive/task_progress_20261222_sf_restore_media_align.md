@@ -32,3 +32,10 @@
 - 驗證 `docs/verify/cdp_verify_shop_footer_media.py` 13/13 PASS；第三輪實測 390：logo 墨跡
   16.12／標語 16／版權 16、鈕 37；1440：68／68／68、鈕 44、無溢出、0 console error。
   截圖 `~/bc_verify_logs/{sf_align_1440,sf_align_buttons_390,shop_footer_media_1440}.png`。
+- 第四輪「隱藏 Instagram 按鈕」：`partials/bc_shop_footer.html` 的 Instagram `<a>` 用 Django
+  `{% comment %}` 整段停用（不輸出 DOM、不留空位；恢復＝移出 comment 區塊），社群列剩
+  WhatsApp／Facebook（1440 44px、390 37px，間距 8px；回頂端仍在最右）。CSS／JS 未動（版號
+  維持 `20261222c`）。順帶記錄：`base.html` 舊頁尾 `.ftco-footer-social` 仍有一顆 Instagram，
+  只在 `/coffee_menu/`、`/bean_menu/` 輸出（本次未動）。
+  驗證腳本加 A9／C5（社群 2 顆＋DOM 無 `.icon-instagram`）→ 19/19 PASS；`/about/` 首次 D2
+  曾因影片 metadata 未載入（rs 0）誤判，重跑即過（時序 flake）。

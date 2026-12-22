@@ -22,6 +22,7 @@
     A6 0 console error／例外／404
     A7 標語＋版權左緣＝左上品牌字墨跡（--bc-sf-txt-left 68px；2026-12-22 第三輪）
     A8 右下 3 顆社群鈕＋回頂端鈕已放大（社群邊長 ≥40、回頂端高 ≥40）
+    A9 第三輪後續：Instagram 鈕已隱藏（社群剩 2 顆、DOM 無 .icon-instagram）
   B（同一頁捲回頁頂）
     B1 3 支 video 全部暫停（IntersectionObserver → playVideos(false)）
   C（390×844 首頁，捲到底）
@@ -29,6 +30,7 @@
     C2 3 支 video 在播
     C3 標語＋版權左緣＝品牌字墨跡（--bc-sf-txt-left 16px）
     C4 右下鈕已放大（社群邊長 ≥34、回頂端高 ≥34）
+    C5 Instagram 鈕已隱藏（社群剩 2 顆、DOM 無 .icon-instagram）
   D（回歸 /about/）
     D1 .bc-sf 1 個、3 支 video、footer 內 0 個 who_0*.jpg
     D2 捲到 .bc-sf 進視窗後 video 在播（同一支 JS 行為）
@@ -136,9 +138,12 @@ JS_ALIGN = r"""
   var logoInk = lgr.left + (parseFloat(lcs.textIndent) || 0) + inkLeft(lg);
   var tag = document.querySelector('.bc-sf__tagline-text').getBoundingClientRect();
   var copy = document.querySelector('.bc-sf__copyright').getBoundingClientRect();
-  var sns = document.querySelector('.bc-sf__sns-link').getBoundingClientRect();
+  var snsEls = document.querySelectorAll('.bc-sf__sns-link');
+  var sns = snsEls[0].getBoundingClientRect();
   var bt = document.querySelector('.bc-sf__backtop').getBoundingClientRect();
   return {
+    snsCount: snsEls.length,
+    igInDom: !!f.querySelector('.icon-instagram'),
     logoInk: +logoInk.toFixed(2),
     tagLeft: +tag.left.toFixed(2),
     copyLeft: +copy.left.toFixed(2),
@@ -276,6 +281,8 @@ async def main():
                      aa["txtLeftVar"] == "68px" and _aligned(aa), aa)
         REPORT.check("A8 1440：右下鈕放大（社群 ≥40、回頂端 ≥40 高）",
                      aa["snsW"] >= 40 and aa["btW"] >= 40 and aa["btH"] >= 40, aa)
+        REPORT.check("A9 1440：Instagram 鈕已隱藏（社群剩 2 顆、DOM 無 icon-instagram）",
+                     aa["snsCount"] == 2 and not aa["igInDom"], aa)
 
         # ---------- B：捲回頁頂 → 應暫停 ----------
         await ev("window.scrollTo({top: 0, behavior: 'instant'})")
@@ -316,6 +323,8 @@ async def main():
                      cc["txtLeftVar"] == "16px" and _aligned(cc), cc)
         REPORT.check("C4 390：右下鈕放大（社群 ≥34、回頂端 ≥34 高）",
                      cc["snsW"] >= 34 and cc["btW"] >= 34 and cc["btH"] >= 34, cc)
+        REPORT.check("C5 390：Instagram 鈕已隱藏（社群剩 2 顆、DOM 無 icon-instagram）",
+                     cc["snsCount"] == 2 and not cc["igInDom"], cc)
         await shot("shop_footer_media_390.png")
 
         # ---------- D：/about/ 回歸 ----------
