@@ -10,7 +10,7 @@
   播不播由 static/js/bc-shop-footer.js 決定（footer 進到視窗才 play、捲離 pause、
   prefers-reduced-motion 不播、分頁隱藏 pause）。
   模板 partials/bc_shop_footer.html（首頁頁尾＋/about/ 中段同一支）；
-  CSS static/css/bc-shop-footer.css、JS static/js/bc-shop-footer.js 版號 ?v=20261222b。
+  CSS static/css/bc-shop-footer.css、JS static/js/bc-shop-footer.js 版號 ?v=20261222c。
 
 檢查項目
   A（1440×900 首頁，捲到底）
@@ -20,11 +20,15 @@
     A4 3 張 img 都載入（naturalWidth > 0）、footer 內 0 個 who_0*.jpg
     A5 捲到底：3 支 video 都在播（paused=false、readyState≥2、currentTime>0）
     A6 0 console error／例外／404
+    A7 標語＋版權左緣＝左上品牌字墨跡（--bc-sf-txt-left 68px；2026-12-22 第三輪）
+    A8 右下 3 顆社群鈕＋回頂端鈕已放大（社群邊長 ≥40、回頂端高 ≥40）
   B（同一頁捲回頁頂）
     B1 3 支 video 全部暫停（IntersectionObserver → playVideos(false)）
   C（390×844 首頁，捲到底）
     C1 無水平溢出、footer 高 ≈ 3 × 視窗高
     C2 3 支 video 在播
+    C3 標語＋版權左緣＝品牌字墨跡（--bc-sf-txt-left 16px）
+    C4 右下鈕已放大（社群邊長 ≥34、回頂端高 ≥34）
   D（回歸 /about/）
     D1 .bc-sf 1 個、3 支 video、footer 內 0 個 who_0*.jpg
     D2 捲到 .bc-sf 進視窗後 video 在播（同一支 JS 行為）
@@ -105,6 +109,52 @@ JS_MEDIA = r"""
   };
 })()
 """
+
+# 2026-12-22 第三輪：標語／版權左緣＝左上品牌字墨跡（--bc-sf-txt-left），右下按鈕放大。
+# logo 墨跡用 canvas 掃「｛」像素（與實際 paint 同一字形堆疊），不靠 metric。
+JS_ALIGN = r"""
+(function(){
+  var f = document.querySelector('.bc-sf');
+  if (!f) return {missing: true};
+  var lg = document.querySelector('.bc-navbar-brand-fixed');
+  function inkLeft(el){
+    var cs = getComputedStyle(el);
+    var cv = document.createElement('canvas');
+    cv.width = 200; cv.height = 120;
+    var ctx = cv.getContext('2d');
+    ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    ctx.textBaseline = 'top'; ctx.fillStyle = '#fff';
+    ctx.fillText('\uFF5B', 20, 20);
+    var d = ctx.getImageData(0, 0, 200, 120).data;
+    for (var x = 0; x < 200; x++) for (var y = 0; y < 120; y++) {
+      if (d[(y * 200 + x) * 4 + 3] > 40) return x - 20;
+    }
+    return 0;
+  }
+  var lgr = lg.getBoundingClientRect();
+  var lcs = getComputedStyle(lg);
+  var logoInk = lgr.left + (parseFloat(lcs.textIndent) || 0) + inkLeft(lg);
+  var tag = document.querySelector('.bc-sf__tagline-text').getBoundingClientRect();
+  var copy = document.querySelector('.bc-sf__copyright').getBoundingClientRect();
+  var sns = document.querySelector('.bc-sf__sns-link').getBoundingClientRect();
+  var bt = document.querySelector('.bc-sf__backtop').getBoundingClientRect();
+  return {
+    logoInk: +logoInk.toFixed(2),
+    tagLeft: +tag.left.toFixed(2),
+    copyLeft: +copy.left.toFixed(2),
+    txtLeftVar: (getComputedStyle(f).getPropertyValue('--bc-sf-txt-left') || '').trim(),
+    snsW: Math.round(sns.width), snsH: Math.round(sns.height),
+    btW: Math.round(bt.width), btH: Math.round(bt.height),
+    vw: window.innerWidth, scrollW: document.documentElement.scrollWidth
+  };
+})()
+"""
+
+
+def _aligned(r):
+    """標語與版權左緣都貼齊 logo 墨跡（容忍 1px 反鋸齒／捨入）。"""
+    return (abs(r["tagLeft"] - r["logoInk"]) <= 1.0
+            and abs(r["copyLeft"] - r["logoInk"]) <= 1.0)
 
 
 class Report:
@@ -220,6 +270,12 @@ async def main():
         REPORT.check("A5 捲到底 3 支 video 在播",
                      all((not v["paused"]) and v["rs"] >= 2 and v["t"] > 0 and v["w"] > 0 for v in vids), vids)
         REPORT.check("A6 0 console error／例外／4xx", not errors and not bad, (errors[:3], bad[:3]))
+        aa = await ev(JS_ALIGN)
+        print("A-align:", json.dumps(aa, ensure_ascii=False))
+        REPORT.check("A7 1440：標語／版權左緣＝logo 墨跡 68px",
+                     aa["txtLeftVar"] == "68px" and _aligned(aa), aa)
+        REPORT.check("A8 1440：右下鈕放大（社群 ≥40、回頂端 ≥40 高）",
+                     aa["snsW"] >= 40 and aa["btW"] >= 40 and aa["btH"] >= 40, aa)
 
         # ---------- B：捲回頁頂 → 應暫停 ----------
         await ev("window.scrollTo({top: 0, behavior: 'instant'})")
@@ -254,6 +310,12 @@ async def main():
         REPORT.check("C2 3 支 video 在播",
                      len(c["vids"]) == 3 and all((not v["paused"]) and v["rs"] >= 2 for v in c["vids"]),
                      c["vids"])
+        cc = await ev(JS_ALIGN)
+        print("C-align:", json.dumps(cc, ensure_ascii=False))
+        REPORT.check("C3 390：標語／版權左緣＝logo 墨跡 16px",
+                     cc["txtLeftVar"] == "16px" and _aligned(cc), cc)
+        REPORT.check("C4 390：右下鈕放大（社群 ≥34、回頂端 ≥34 高）",
+                     cc["snsW"] >= 34 and cc["btW"] >= 34 and cc["btH"] >= 34, cc)
         await shot("shop_footer_media_390.png")
 
         # ---------- D：/about/ 回歸 ----------

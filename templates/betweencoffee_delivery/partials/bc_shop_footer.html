@@ -34,8 +34,12 @@
   2026-12-22 第二輪（使用者指示「修改 .bc-sf 內捲動背景圖片，並將部分圖片改為
    影片容器」）：`.bc-sf__bg`（大）與 `.bc-sf__photos`（小）不再共用 who_01~03.jpg，
    各用 footer_lg_*／footer_sm_* 素材，其中 3 格是 <video>（詳見下方區塊註解）。
-  樣式：static/css/bc-shop-footer.css（?v=20261222b）
-  腳本：static/js/bc-shop-footer.js（?v=20261222b）
+  2026-12-22 第三輪（使用者指示）：左上標語段落與底列版權文字右移，左緣對齊
+   左上品牌字 .bc-navbar-brand-fixed 的墨跡（CSS --bc-sf-txt-left：≤991.98 16px／
+   ≥992 68px）；右下 3 顆社群鈕＋回頂端鈕放大（社群 1.9→2.5rem、≥768 2.06→2.75rem）。
+   兩項都只動 CSS，本 partial 的 markup／class 未變。
+  樣式：static/css/bc-shop-footer.css（?v=20261222c）
+  腳本：static/js/bc-shop-footer.js（?v=20261222c）
 {% endcomment %}
 <footer class="bc-sf" data-bc-sf>
     <!-- 被 sticky 釘住的一屏（原 .footer__container） -->

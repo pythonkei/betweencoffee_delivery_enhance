@@ -11,7 +11,7 @@
 | `docs/uiux-full-reference.md` | UI/UX 完整參考（做新 UI 元件時讀） | 34K |
 | `betweencoffee_memory_bank/04_SYSTEM_STATE.md` | 系統現況、DB、部署版本 | 5.4K |
 | `betweencoffee_memory_bank/05_PRIORITY_TASKS.md` | 未完成事項與優先序 | 10.2K |
-| `task_progress.md` | 當前任務進度（只留現況） | 11.5K |
+| `task_progress.md` | 當前任務進度（只留現況） | 9.4K |
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸、地雷、格位） | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation） | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（3s） | 4K |

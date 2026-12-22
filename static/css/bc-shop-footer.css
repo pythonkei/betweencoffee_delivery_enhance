@@ -47,6 +47,13 @@
                 相同的版面規則（下方選擇器一律 img, video 成對）；播放時機由
                 bc-shop-footer.js 控制（footer 進到視窗才 play、捲離 pause、
                 prefers-reduced-motion 不播）。素材清單只寫在 partial，CSS 不認檔名
+     · 對齊   → 2026-12-22 第三輪（使用者指示「標語與版權右移，和 Logo 對齊同一條
+                垂直線」）：兩者左緣改吃 --bc-sf-txt-left＝左上品牌字
+                .bc-navbar-brand-fixed 的**墨跡**左緣（≤991.98：left 16px＋
+                text-indent -0.71em ⇒ 16px；≥992：left 37px＋全角「｛」左留白 31px
+                ⇒ 68px；皆為實測像素，見 bc-components.css:129-184）
+     · 按鈕   → 同輪：右下 3 顆社群＋回頂端放大
+                （社群 1.9→2.5rem／≥768 2.06→2.75rem；回頂端同高、寬 +0.2rem）
    class 對照：.bc-sf＝.footer｜__stage＝__container｜__bg／__bg-frame＝
    __bg／__bg__frame｜__photos／__photos-frame＝__img／__img__frame｜
    __tagline／__info（__main＋__bottom）＝__tagline／__main＋__small＋
@@ -56,6 +63,9 @@
 .bc-sf {
     --bc-sf-p: 0;                       /* 捲動進度 0~1（JS 寫入） */
     --bc-sf-pad: 1rem;                  /* 四角留白（desktop 1.875rem） */
+    --bc-sf-txt-left: 16px;             /* 標語／版權左緣＝品牌字墨跡左緣
+                                           2026-12-22 第三輪：≤991.98 為 16px、
+                                           ≥992 為 68px（見檔頭「對齊」） */
     --bc-sf-ease: cubic-bezier(.19, 1, .22, 1);
     position: relative;
     z-index: 1;
@@ -195,7 +205,7 @@
 .bc-sf__tagline {
     position: absolute;
     z-index: 1;
-    left: var(--bc-sf-pad);
+    left: var(--bc-sf-txt-left);        /* 2026-12-22 第三輪：與左上品牌字墨跡對齊 */
     /* 站上左上角有固定的品牌字（.bc-navbar-brand-fixed，手機 top 27px／字 28px）
        ⇒ 標語往下讓開，不做重疊（原站 header 進頁尾會收起，本站品牌鈕常駐） */
     top: calc(var(--bc-sf-pad) + 3.2rem);
@@ -225,7 +235,7 @@
     right: 0;
     bottom: 0;
     z-index: 2;
-    padding: 0 var(--bc-sf-pad) var(--bc-sf-pad);
+    padding: 0 var(--bc-sf-pad) var(--bc-sf-pad) var(--bc-sf-txt-left);
 }
 
 .bc-sf__main {
@@ -385,12 +395,12 @@
 .bc-sf__sns-link {
     display: grid;
     place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 2.5rem;                      /* 2026-12-22 第三輪：1.9 → 2.5rem（放大） */
+    height: 2.5rem;
     border-radius: 50%;
     background: rgba(255, 255, 255, .88);
     color: #0e0e0e;
-    font-size: .85rem;
+    font-size: 1.05rem;
     text-decoration: none;
     transition: background .25s var(--bc-sf-ease), transform .25s var(--bc-sf-ease);
 }
@@ -404,12 +414,12 @@
 .bc-sf__backtop {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 1.9rem;
+    width: 2.7rem;                      /* 2026-12-22 第三輪：2／1.9 → 2.7／2.5rem */
+    height: 2.5rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, .88);
     color: #0e0e0e;
-    font-size: .68rem;
+    font-size: .9rem;
     text-decoration: none;
     transition: background .25s var(--bc-sf-ease);
 }
@@ -516,15 +526,22 @@
     }
 
     .bc-sf__sns-link {
-        width: 2.06rem;
-        height: 2.06rem;
-        font-size: .95rem;
+        width: 2.75rem;                 /* 2026-12-22 第三輪：2.06 → 2.75rem（放大） */
+        height: 2.75rem;
+        font-size: 1.15rem;
     }
 
     .bc-sf__backtop {
-        width: 2.2rem;
-        height: 2.06rem;
-        font-size: .7rem;
+        width: 3rem;                    /* 2026-12-22 第三輪：2.2／2.06 → 3／2.75rem */
+        height: 2.75rem;
+        font-size: .95rem;
+    }
+}
+
+/* ---------- ≥992px：文字左緣改成對齊桌機品牌字（left 37＋31px 墨跡留白） ---------- */
+@media (min-width: 992px) {
+    .bc-sf {
+        --bc-sf-txt-left: 68px;
     }
 }
 

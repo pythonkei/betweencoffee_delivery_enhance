@@ -110,12 +110,12 @@
      整組移入本頁，位置＝partials/bc_blob_reveal.html 之後、.bc-fujiya-photo 之前
      （1440 實測 ≈ 全頁 53% 處；實測方法見 task_progress 該筆紀錄）。
      · markup：partials/bc_shop_footer.html（在 content block 內 include，見下方註解）
-     · 樣式：本行；腳本：extra_scripts 的 bc-shop-footer.js（版號同步 20261222b）
+     · 樣式：本行；腳本：extra_scripts 的 bc-shop-footer.js（版號同步 20261222c）
      · 模組與「頁尾」無綁定：JS 只量自己的 rect 寫 --bc-sf-p，pin 交給 CSS
        position:sticky（.bc-sf__stage），掛在中段照樣運作。
      · 首頁 index.html 已於 2026-12-09 移除 link／script／include；該頁頁尾自
        2026-12-12 起改掛「窗口拼貼」模組（partials/bc_mask_hero.html）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222b">
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222c">
 <!-- 2026-11-30（使用者指示）：「隱藏 .bc-sf__main，目前不使用」——首頁當時的取捨，
      模組搬來本頁後原樣沿用（只留 .bc-sf__bottom：版權／社群／回頂端），維持與首頁
      相同的畫面；要恢復膠囊鈕＋子選單只刪這一條規則（不必升 static 版號）。 -->
@@ -1339,7 +1339,7 @@
 
 <!-- 2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」——
      捲動式頁尾模組掛在這裡（bc_blob_reveal 之後、.bc-fujiya-photo 之前）。
-     樣式／腳本見 extra_css／extra_scripts 的同批註解（css/js 版號 20261222b）。
+     樣式／腳本見 extra_css／extra_scripts 的同批註解（css/js 版號 20261222c）。
      注意：本檔是全頁第一個 <footer>，但 about 頁沒載入 bc-yama-header.js
      （那支用 document.querySelector('footer') 做「footer 交會」收起 header-bot，
      只有 index.html 載入）⇒ 放在中段不會影響任何 header 行為。
@@ -1716,7 +1716,7 @@
      原生 JS、無 GSAP；位置無關，只量 [data-bc-sf] 的 rect 寫 --bc-sf-p。
      找不到節點或 prefers-reduced-motion:reduce 都直接跳過（版面停在第一組照片）。
      不需 defer：與本頁其他移植模組一致，放最後確保 DOM 已就位。 -->
-<script src="{% static 'js/bc-shop-footer.js' %}?v=20261222b"></script>
+<script src="{% static 'js/bc-shop-footer.js' %}?v=20261222c"></script>
 {% endblock %}
 
 {% block bcc_footer %}
