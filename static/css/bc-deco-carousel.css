@@ -36,7 +36,12 @@
    腳本　：static/js/bc-deco-carousel.js
            （3s 輪播；每次切換呼叫 bc-brand-stage.js 開放的 window.BC_MEDIA_REVEAL，
              與品牌舞台「Follow Your Rhythm」文字／環形第一張照片同一組 goo 濾鏡時間軸）
-   掛載　：index.html 頁尾 partials/bc_mask_hero.html 的 .bc-mh__meta 內（唯一掛載點）
+   掛載　：2026-12-22（使用者指示「把 bc-deco-carousel-section 調整回原本的位置」）起
+           回 index.html 的 `#bc-deco-who` 正下方 → `<section class="bc-deco-carousel-section
+           bc-deco-carousel-section--block" id="bc-deco-carousel">`（唯一掛載點）。
+           （2026-12-16 ~ 12-22 曾掛在頁尾 partials/bc_mask_hero.html 的 .bc-mh__meta 內，
+            對應下面 `.bc-deco-carousel-section` 這組 absolute 規則——已休眠、不再輸出；
+            `.bc-mh` 頁尾 12-21 起卸載。`--block` 版把版面改回靜態流，見下方修飾子。）
    ------------------------------------------------------------
    ◎ 為什麼「反相」在外層、goo 濾鏡在內層：
      這 10 支 SVG 沒有任何 fill／stroke 屬性 ⇒ 預設填色是黑（#000），
@@ -63,7 +68,9 @@
      上下 padding 取 0.275×舞台（320 ⇒ 88px），括號才不會被視窗上緣裁掉。
    ============================================================ */
 
-/* ---------- 區塊：頁尾 .bc-mh__meta 內、填滿 sticky 那層並置中 ---------- */
+/* ---------- 區塊（頁尾版）：.bc-mh__meta 內、填滿 sticky 那層並置中 ----------
+   ⚠ 2026-12-22 起首頁改用下面的 `--block` 版；這組 absolute／--bmh-e 規則留給
+     `.bc-mh` 頁尾（12-21 起休眠）萬一回復時使用，目前頁面不會輸出。 ------------------ */
 .bc-deco-carousel-section {
     /* 舞台邊長：桌面 320（2026-12-16 縮 20%：400 → 320）；
        窄螢幕讓「舞台＋括號」整組塞進可視寬度（左右各 20px 留白） */
@@ -84,6 +91,24 @@
        JS 沒跑時預設 1 ⇒ 停在置中位置，靜態呈現不受影響。 */
     transform: translate3d(0, calc((1 - var(--bmh-e, 1)) * 24vh), 0);
     will-change: transform;
+}
+
+/* ---------- 區塊（--block）：#bc-deco-who 正下方、靜態流、內容置中 ----------
+   2026-12-22（使用者指示「把 bc-deco-carousel-section 調整回原本的位置」）⇒ 把上面那組
+   頁尾版 absolute／inset:0／--bmh-e 位移全部抵銷，回到 2026-12-10 初版的靜態區塊版面
+   （上緣 padding 0.275×舞台＝括號溢出舞台的量＋墨跡中心修正；下緣 clamp(72px,10vw,144px)
+   當與下一個區塊之間的留白）。舞台尺寸沿用 12-16 縮 20% 後的 320（括號 608）。 ------- */
+.bc-deco-carousel-section--block {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--dc-stage) * 0.275) 20px clamp(72px, 10vw, 144px);
+    max-width: 1920px;
+    margin: 0 auto;
+    transform: none;
+    will-change: auto;
 }
 
 /* ---------- 方形舞台 ---------- */

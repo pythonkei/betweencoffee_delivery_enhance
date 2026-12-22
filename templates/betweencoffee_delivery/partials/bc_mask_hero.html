@@ -62,10 +62,10 @@
             <span class="bc-mh__tag"><span>Moment</span></span>
         </h2>
 
-        {# ---- 2026-12-16：裝飾線稿輪播搬進這裡（tanukie .pDark__image 的 sticky 捲動效果） ---- #}
-        <div class="bc-deco-carousel-section" id="bc-deco-carousel">
-            {% include 'betweencoffee_delivery/partials/bc_deco_carousel.html' %}
-        </div>
+        {# ---- 2026-12-22（使用者指示「把 bc-deco-carousel-section 調整回原本的位置」）：
+               裝飾線稿輪播搬回 index.html 的 #bc-deco-who 正下方（.bc-deco-carousel-section--block）
+               ⇒ 本處不再輸出（2026-12-16 ~ 12-22 曾掛這裡做 tanukie .pDark__image 的 sticky
+               捲動效果；本頁尾 .bc-mh 12-21 起休眠）。 ---- #}
 
         <button type="button" class="bc-btn bc-btn-secondary bc-mh__scroll"
                 data-bmh-scroll aria-label="{% if bc_mh_footer %}回到頁面頂端{% else %}繼續往下瀏覽{% endif %}">

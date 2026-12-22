@@ -48,34 +48,34 @@
 | `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差：黑蒙版 75%、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
-| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）＋其下 `#bc-deco-carousel`（deco 10 張、3s、goo）；`.bc-sticker` 撕紙 ×3（位置見 `docs/home-sticker.md`）；`bc_who_content` 吃 `wwa_sfx` |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）；`#bc-deco-carousel`（deco 10 張、3s、goo）在首頁 `#bc-deco-who` 正下方（`--block` 靜態區塊，12-22 搬回）；`.bc-sticker` 撕紙 ×3（`docs/home-sticker.md`）；`bc_who_content` 吃 `wwa_sfx` |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
-| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章；`/coffee/<id>/` 於 12-14 移除） |
+| `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 首頁頁尾「窗口拼貼」（12-12 源自 about）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」；12-14 高度 ×0.7 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | about 中段捲動式頁尾（seiwaceramics）：300svh＋sticky、`--bc-sf-p` 驅動換位、資訊列最後一屏才捲入 |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（12-12 源自 about；**12-22 起休眠**，首頁頁尾改回 `.bc-sf`，link/script/include 皆已註解）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」 |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁頁尾（12-22 起；inline `.bc-sf__main{display:none}`）＋ about 中段**；300svh＋sticky、`--bc-sf-p` 換位；素材 `footer_{lg,sm}_*`、3 格 `<video>` |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
-| bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣；≥1200 對準 bc-yama 球心／<1200 左下；捲 100px 淡出；連 #bc-lineup |
+| bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
 ## 4. 開發規範
 
 - Python：flake8 + black + isort（`pyproject.toml`）；JS：ES6 class；CSS：`bc-` 前綴、BEM-ish。
 - **字型**：中文一律 `Noto Sans TC`（Serif TC／JP 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
 - Commit：`feat|fix|docs|style|refactor|test|chore`；分支 `main`（生產）/ `develop` / `feature/*` / `bugfix/*`。
-- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`，換 `hero_*.webm` 直接覆蓋同名檔。
+- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`（換 `hero_*.webm` 覆蓋同名檔）。
 - 前端改動完成定義：`manage.py check` 0 issue + 實際載入頁面無 console error + 目標尺寸/狀態實測。
 
 ## 5. 常見任務速查
 
-- **新增商品選項顯示**（如濃度／烘焙／茶種）：① `eshop/serializers.py` 的 `serialize_order()` items mapping → ② `base-order-renderer-v2.js` 的 `_renderItemOptions()` → ③ 子渲染器若硬編碼選項 HTML 也要改 → ④ `common-utils.js` 的 `renderOrderItems()`。
-- **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）+ `.option-item`（nowrap）+ `.ov`（白字）。
+- **新增商品選項顯示**（如濃度／烘焙／茶種）：① `serializers.serialize_order()` → ② `base-order-renderer-v2._renderItemOptions()` → ③ 子渲染器硬編碼 → ④ `common-utils.renderOrderItems()`。
+- **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）＋`.option-item`＋`.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
-- **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `<section class="hero bc-brand-stage-hero">`（自帶深底）。
-- **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（`--overlay` 距底 60px＋上下 1px 白線、z3）。
+- **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `.bc-brand-stage-hero`（自帶深底）。
+- **首頁 reviews**：`.bc-reviews-section` 搬進 `.feed--video` 尾端當 overlay（距底 60px＋上下 1px 白線、z3）。
 - **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 

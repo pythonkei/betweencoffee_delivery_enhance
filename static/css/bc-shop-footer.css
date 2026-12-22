@@ -40,8 +40,13 @@
      · 配色   → 原站是淺米 #f6f1eb＋黑字；本站依品牌規範改深色
                 （#0e0e0e 底＋白字＋金），滿版照片加 50% 純色黑遮罩維持
                 可讀性（無漸層），中央方框保持原亮度當視覺重點
-     · 素材   → 沿用 static/images/who_01~03.jpg；背景與中央用同一組
-                （中央＝同張照片的另一個裁切，像「放大鏡視窗」）
+     · 素材   → 2026-12-22（使用者指示）起不再共用 who_01~03.jpg：
+                大（滿版背景 .bc-sf__bg）＝ footer_lg_01.jpg／footer_lg_02.webm／
+                footer_lg_03.jpg；小（中央方框 .bc-sf__photos）＝ footer_sm_01.webm／
+                footer_sm_02.jpg／footer_lg_03.webm。3 格 <video> 與 <img> 吃完全
+                相同的版面規則（下方選擇器一律 img, video 成對）；播放時機由
+                bc-shop-footer.js 控制（footer 進到視窗才 play、捲離 pause、
+                prefers-reduced-motion 不播）。素材清單只寫在 partial，CSS 不認檔名
    class 對照：.bc-sf＝.footer｜__stage＝__container｜__bg／__bg-frame＝
    __bg／__bg__frame｜__photos／__photos-frame＝__img／__img__frame｜
    __tagline／__info（__main＋__bottom）＝__tagline／__main＋__small＋
@@ -102,7 +107,8 @@
     transform: translateY(calc(-200% * var(--bc-sf-p)));
 }
 
-.bc-sf__bg-frame > img {
+.bc-sf__bg-frame > img,
+.bc-sf__bg-frame > video {
     display: block;
     width: 100%;
     height: 100%;
@@ -113,15 +119,18 @@
     -webkit-user-drag: none;
 }
 
-.bc-sf__bg-frame:nth-child(1) > img {
+.bc-sf__bg-frame:nth-child(1) > img,
+.bc-sf__bg-frame:nth-child(1) > video {
     transform: translateY(calc(40% * var(--bc-sf-p) * 2));
 }
 
-.bc-sf__bg-frame:nth-child(2) > img {
+.bc-sf__bg-frame:nth-child(2) > img,
+.bc-sf__bg-frame:nth-child(2) > video {
     transform: translateY(calc(40% * (var(--bc-sf-p) * 2 - 1)));
 }
 
-.bc-sf__bg-frame:nth-child(3) > img {
+.bc-sf__bg-frame:nth-child(3) > img,
+.bc-sf__bg-frame:nth-child(3) > video {
     transform: translateY(calc(40% * (var(--bc-sf-p) * 2 - 2)));
 }
 
@@ -151,7 +160,8 @@
     margin-top: .5rem;
 }
 
-.bc-sf__photos-frame > img {
+.bc-sf__photos-frame > img,
+.bc-sf__photos-frame > video {
     display: block;
     width: 100%;
     height: 100%;
@@ -159,15 +169,18 @@
     -webkit-user-drag: none;
 }
 
-.bc-sf__photos-frame:nth-child(3) > img {
+.bc-sf__photos-frame:nth-child(3) > img,
+.bc-sf__photos-frame:nth-child(3) > video {
     transform: translateY(calc(-40% * var(--bc-sf-p) * 2));
 }
 
-.bc-sf__photos-frame:nth-child(2) > img {
+.bc-sf__photos-frame:nth-child(2) > img,
+.bc-sf__photos-frame:nth-child(2) > video {
     transform: translateY(calc(-40% * (var(--bc-sf-p) * 2 - 1)));
 }
 
-.bc-sf__photos-frame:nth-child(1) > img {
+.bc-sf__photos-frame:nth-child(1) > img,
+.bc-sf__photos-frame:nth-child(1) > video {
     transform: translateY(calc(-40% * (var(--bc-sf-p) * 2 - 2)));
 }
 
@@ -529,7 +542,9 @@
     .bc-sf__bg-frame,
     .bc-sf__photos-frame,
     .bc-sf__bg-frame > img,
-    .bc-sf__photos-frame > img {
+    .bc-sf__bg-frame > video,
+    .bc-sf__photos-frame > img,
+    .bc-sf__photos-frame > video {
         transform: none;
     }
 

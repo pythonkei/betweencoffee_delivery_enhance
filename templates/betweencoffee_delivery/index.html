@@ -500,9 +500,16 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                 置於 svg 中央，看起來像 { svg }」
      2026-12-16（使用者指示）：「套用 https://tanukie.jp/ 的 .pDark__image 向下捲動效果，
                 整合到 .bc-mh-footer 內，使用現有的 .bc-deco-carousel-section 當捲動效果元素」
-                ＋「bc-deco-carousel-section 縮小 20%」⇒ **本頁不再輸出**（掛載點已移到
-                頁尾 partials/bc_mask_hero.html 的 .bc-mh__meta 內；舞台 400 → 320）。
+                ＋「bc-deco-carousel-section 縮小 20%」⇒ 當時本頁不再輸出（掛載點移到頁尾
+                partials/bc_mask_hero.html 的 .bc-mh__meta 內；舞台 400 → 320）。
+     2026-12-22（使用者指示）：「把 bc-deco-carousel-section 調整回原本的位置」⇒ 搬回本段
+                （#bc-deco-who 正下方），改用 --block 靜態區塊版（非頁尾 sticky 版）
+                ⇒ 舞台維持 320、括號 608；.bc-mh__meta 內那份同步移除
+                （partials/bc_mask_hero.html，該頁尾 12-21 起休眠）。
      細節見 docs/home-deco-carousel.md。 -->
+<section class="bc-deco-carousel-section bc-deco-carousel-section--block" id="bc-deco-carousel">
+    {% include 'betweencoffee_delivery/partials/bc_deco_carousel.html' %}
+</section>
 
 
 <!-- 2026-10-30（使用者指示）：首頁新增「咖啡豆製程」捲動模組，移植 union-tec.jp 首頁
@@ -1254,8 +1261,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      .bc-deco-carousel，與其他模組不共用選擇器。
      2026-12-16（使用者指示）：模組整組搬進頁尾 .bc-mh__meta（partials/bc_mask_hero.html），
      舞台 400 → 320（縮 20%）；新增 --bmh-e 進場位移（tanukie .pDark__image）。
-     版號 20261210d → 20261216b。 -->
-<link rel="stylesheet" href="{% static 'css/bc-deco-carousel.css' %}?v=20261216b">
+     版號 20261210d → 20261216b。
+     2026-12-22（使用者指示）：「把 bc-deco-carousel-section 調整回原本的位置」⇒ 搬回
+     #bc-deco-who 正下方（markup 見上方 2026-12-10 那段），新增 --block 靜態區塊版；
+     版號 20261216b → 20261222a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-deco-carousel.css' %}?v=20261222a">
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源。
      版號 20260825b → 20261027a：模組整體放大＋頁面置中。
@@ -1362,7 +1372,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-12-09（使用者指示）：「將 bc-sf 移動到 about.html 中間位置」——
      捲動式頁尾模組（css/bc-shop-footer.css ＋ js/bc-shop-footer.js ＋
      partials/bc_shop_footer.html）已整組移出本檔，改掛 about.html 中段
-     （bc_blob_reveal 之後、bc-fujiya-photo 之前；css/js 版號 20261209a）。
+     （bc_blob_reveal 之後、bc-fujiya-photo 之前；css/js 版號 20261222b）。
      本頁不再載入該 css／js，原本只在首頁生效的 `.bc-sf__main{display:none}`
      也一併移過去，維持同一畫面。 -->
 <!-- 2026-11-30（使用者回報）：「行動版上 .bc-stage-weather 位移上方」——
@@ -1411,8 +1421,23 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      · 2026-12-16 晚（使用者指示）：「2 張圖片上疊黑色 80%」⇒ 疊層改成
        `.bc-mh__slide-1::after, .bc-mh__slide-2::after`、opacity .8
        ⇒ 版號 20261216b → 20261216c
-     · about.html 已同步移除 link／script／include（2026-11-23 起的掛載點不再使用） -->
-<link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261216c">
+     · about.html 已同步移除 link／script／include（2026-11-23 起的掛載點不再使用）
+     · 2026-12-22（使用者指示）：「footer 恢復上一版本」＝ .bc-pf 之前的 12-21 捲動式頁尾
+       `.bc-sf`（見下方 bcc_footer）；`.bc-mh` 三檔保留休眠，故本行與 extra_scripts 的
+       bc-mask-hero.js 一併註解。 -->
+<!-- <link rel="stylesheet" href="{% static 'css/bc-mask-hero.css' %}?v=20261216c"> -->
+<!-- 2026-12-22（使用者指示）：首頁頁尾恢復「上一版本」＝捲動式頁尾 .bc-sf（12-21 第二輪、
+     被 .bc-pf 取代前的那版；partials/bc_shop_footer.html，與 about 中段同一支模組）。
+     · 樣式：本行；腳本：extra_scripts 的 bc-shop-footer.js（兩支版號 20261222b（12-22 改素材＋影片容器後同步升），
+       檔案未改、不必升版）。
+     · inline `.bc-sf__main{display:none}` 與 about.html 同一條（2026-11-30 使用者指示
+       「隱藏 .bc-sf__main，目前不使用」、只留 .bc-sf__bottom）⇒ 版面與 about 中段那份一致。
+     · 副作用（與 12-21 第二輪相同）：首頁 DOM 重新有 <footer class="bc-sf"> ⇒
+       bc-yama-header.js 的「footer 交會收起 header」觀察重新有目標。 -->
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222b">
+<style>
+  .bc-sf__main { display: none; }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1548,8 +1573,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        （真的取不到就只做 CSS 的淡入）。
        2026-12-16（使用者指示）：換圖改 舊圖 .25s 快收淡出＋新圖 .is-active 1.2s 淡入。
        （原試 tanukie 的 .is-prev 墊底寫法，線稿透明底會兩張疊一起 ⇒ 已於同日移除。）
-       版號 20261210a → 20261216b。 -->
-<script defer src="{% static 'js/bc-deco-carousel.js' %}?v=20261216b"></script>
+       版號 20261210a → 20261216b。
+       2026-12-22（使用者指示）：模組搬回 #bc-deco-who 正下方（--block 版），只改檔頭註解；
+       版號 20261216b → 20261222a。 -->
+<script defer src="{% static 'js/bc-deco-carousel.js' %}?v=20261222a"></script>
 <!-- 2026-11-07（使用者指示）：品牌舞台 hero 的背景照片視差（移植 hicard.studio 的
      .fv__photoarea／Sticky1）。依賴 base.html 全域 defer 的 gsap + ScrollTrigger，
      故同樣用 defer（排在它們之後執行）；找不到 .bc-photoarea、或 GSAP 未載入、
@@ -1571,24 +1598,39 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      末段可確保 [data-bc-mh] 已解析（腳本內仍做 readyState 檢查）。
      版號 20261123b → 20261212a：頁尾模式（data-bmh-target="top"）按鈕改回頁面頂端。
      2026-12-16：追加 --bmh-e（頁尾進場進度 0~1，給 .bc-deco-carousel-section 的
-     進場位移用）；版號 20261212a → 20261216a。 -->
-<script src="{% static 'js/bc-mask-hero.js' %}?v=20261216a"></script>
+     進場位移用）；版號 20261212a → 20261216a。
+     2026-12-22（使用者指示）：「footer 恢復上一版本」＝ 12-21 的 `.bc-sf` ⇒ 本檔休眠、註解。 -->
+<!-- <script src="{% static 'js/bc-mask-hero.js' %}?v=20261216a"></script> -->
+<!-- 2026-12-22（使用者指示）：首頁頁尾 .bc-sf 的腳本（見 extra_css 同批註解）。
+     與 about.html 載入同一支、版號同為 20261222b。原生 JS、無 GSAP；只量 [data-bc-sf] 的
+     rect 寫 --bc-sf-p，位置無關 ⇒ 當頁尾照樣運作。不需 defer（放末段確保 DOM 已就位），
+     且 .bc-sf__main 被 inline 樣式隱藏後仍會跑（.bc-sf__bottom 的換位靠它）。 -->
+<script src="{% static 'js/bc-shop-footer.js' %}?v=20261222b"></script>
 {% endblock %}
 
 {% block bcc_footer %}
 {% comment %}
-2026-12-12（使用者指示）：「將 about.html .bc-mh section 移至 index.html 改成頁尾 footer」⇒
-  本頁頁尾＝seiwaceramics.com/ja .index__hero 的「窗口拼貼」模組（.bc-mh）。它是全頁
-  最後一段（.bc-page-content 之後、body 直屬子節點），高度 PC clamp(100svh,112.5vw,1800px)
-  ／手機 100svh；sticky 生效前提（祖先不得有 overflow/transform）與在 about 頁時相同。
-  · 另外包一層 <footer>：①語意（本頁視覺終點＝品牌頁尾）；②讓 bc-yama-header.js 的
-    footer 交會觀察（document.querySelector('footer')）重新有目標 ⇒ 捲到本段時
-    header-bot／tax-nav 自動收起（2026-12-11 以前本 block 為空，該觀察是 no-op）。
-  · 依賴：css/bc-mask-hero.css（extra_css 最後一支）、js/bc-mask-hero.js（extra_scripts 末段）。
-2026-12-09（歷史）：原本的捲動式頁尾（partials/bc_shop_footer.html / .bc-sf，
-  2026-11-23 自 seiwaceramics .shopify-section-footer 移植）已整組移到 about.html 中段。
+2026-12-22（使用者指示，現況）：「footer 恢復上一版本」＋「把 bc-deco-carousel-section
+  調整回原本的位置」⇒ 首頁頁尾＝捲動式頁尾 .bc-sf（partials/bc_shop_footer.html），
+  即 12-21 第二輪、被 .bc-pf 取代前的那版；輪播則搬回 #bc-deco-who 正下方
+  （見本檔上方 2026-12-10 那段 markup，--block 靜態區塊版）。
+  · .bc-sf 是 partial 內的 <footer class="bc-sf">（300svh＋sticky、--bc-sf-p 換位；
+    模組說明見 docs/INDEX.md → bc-shop-footer／.clinerules/project-core.md）。
+  · 依賴：css/bc-shop-footer.css（extra_css 末段）、js/bc-shop-footer.js（extra_scripts 末段），
+    另加 inline `.bc-sf__main{display:none}`（與 about.html 同一條）。
+  · 副作用（與 12-21 第二輪相同）：首頁 DOM 重新有 <footer> ⇒ bc-yama-header.js 的
+    「footer 交會收起 header」觀察重新有目標（12-11 以前本 block 為空時是 no-op）。
+  · `.bc-mh`（窗口拼貼）三檔保留休眠：extra_css／extra_scripts 的 link／script 已註解，
+    要回頭用＝取消註解兩行＋把下方 include 換回
+    `{% include 'betweencoffee_delivery/partials/bc_mask_hero.html' with bc_mh_footer=True %}`
+    並包一層 `<footer class="bc-mh-footer">`。
+歷史：
+  · 2026-11-23 ~ 12-12：`.bc-sf` 當首頁頁尾（自 seiwaceramics .shopify-section-footer 移植）。
+  · 2026-12-09：`.bc-sf` 先搬到 about.html 中段（本頁 bcc_footer 一度為空）。
+  · 2026-12-12 ~ 12-19：頁尾＝`.bc-mh`「窗口拼貼」。
+  · 2026-12-19：`.bc-lf`「落字物理」（partials/bc_logo_footer.html，三檔仍在 static/）。
+  · 2026-12-21（一～三輪）：`.bc-savor`（已刪）→ 回 `.bc-sf` → `.bc-pf`（peaceput 移植，
+    partial／css／js／docs／verify 腳本已全刪）。
 {% endcomment %}
-<footer class="bc-mh-footer">
-    {% include 'betweencoffee_delivery/partials/bc_mask_hero.html' with bc_mh_footer=True %}
-</footer>
+{% include 'betweencoffee_delivery/partials/bc_shop_footer.html' %}
 {% endblock %}

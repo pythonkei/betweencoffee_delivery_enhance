@@ -5,7 +5,15 @@
 > ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果」。
 > 2026-12-10 第二輪（同日追加）：「① 尺寸 640 → **400** ② 用現成的 `bc-bracket-frame noise-img`
 > 括號動畫置於 svg 中央，看起來像 `{ svg }`」。
-> **2026-12-16（使用者指示，現況）**：「套用 https://tanukie.jp/ 的 `.pDark__image` 向下捲動效果，
+> **2026-12-22（使用者指示，現況）**：「把 bc-deco-carousel-section 調整回原本的位置」⇒ 模組搬回
+> `index.html` 的 `#bc-deco-who` **正下方**：`<section class="bc-deco-carousel-section
+> bc-deco-carousel-section--block" id="bc-deco-carousel">`；舞台維持 **320**／括號 **608**
+> （`--block` 修飾子把頁尾版的 `position:absolute`／`inset:0`／`--bmh-e` 位移抵銷成靜態流，
+> padding 回到 2026-12-10 初版）。`.bc-mh__meta` 內那份同步移除（`.bc-mh` 頁尾 12-21 起休眠；
+> 12-22 起首頁頁尾改回 `.bc-sf`）。版號 `bc-deco-carousel.css/js?v=20261222a`。
+> 實測 1440：section 緊貼 `#bc-deco-who`（gap 0）、`position:relative`／`transform:none`、
+> 舞台 320×320、括號 608、10 張、`#bc-deco-carousel` ×1、3s 自動換圖；390：舞台 184／括號 350、無橫向溢出。
+> **2026-12-16（歷史）**：「套用 https://tanukie.jp/ 的 `.pDark__image` 向下捲動效果，
 > 整合到 `.bc-mh-footer` 內，使用現有的 `.bc-deco-carousel-section` 當捲動效果元素」
 > ＋「縮小 20%」＋「移除 `.bc-mh__mark`／`.bc-mh__eyebrow`」⇒
 > 模組**整組搬進頁尾** `partials/bc_mask_hero.html` 的 `.bc-mh__meta`（＝`position:sticky;top:0`

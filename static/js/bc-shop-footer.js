@@ -24,6 +24,12 @@
      3) 回頂端   → [data-bc-sf-top] 點擊後平滑捲回頁面最上方
      4) 效能     → IntersectionObserver：footer 不在視窗內就不跑 rAF；
                    分頁隱藏（visibilitychange）同樣停掉
+     5) 影片     → 2026-12-22（使用者指示「部分圖片改為影片容器」）：partial 內
+                    3 格 <video>（preload="none"、無 autoplay）由本檔控制時機——
+                    同一個 IntersectionObserver：footer 進到視窗才 play()、
+                    捲離就 pause()；prefers-reduced-motion 一律不播（停在深色底）；
+                    document 隱藏時 pause、回來且仍在視窗內才續播。
+                    play() 被瀏覽器擋（省電模式等）時吞掉 rejection，不影響其他功能
    失敗處理：整段包 try/catch，只 console.warn；CSS 的 --bc-sf-p 預設 0
              ⇒ JS 掛掉時固定停在第一組照片（版面完整、不空白）。
    ============================================================ */
@@ -71,6 +77,24 @@
             rafId = window.requestAnimationFrame(frame);
         }
 
+        /* ---- 影片（2026-12-22 起部分格位是 <video>）；進到視窗才播 ---- */
+        var videos = root.querySelectorAll("video");
+
+        function playVideos(play) {
+            if (reduceMotion) play = false;
+            for (var i = 0; i < videos.length; i++) {
+                var v = videos[i];
+                if (play) {
+                    if (v.paused) {
+                        var pr = v.play();
+                        if (pr && pr.catch) pr.catch(function () {});
+                    }
+                } else if (!v.paused) {
+                    v.pause();
+                }
+            }
+        }
+
         function onScroll() {
             if (!inView) return;
             requestFrame();
@@ -82,7 +106,12 @@
         }
 
         function onVisibilityChange() {
-            if (!document.hidden) requestFrame();
+            if (document.hidden) {
+                playVideos(false);
+            } else {
+                requestFrame();
+                if (inView) playVideos(true);
+            }
         }
 
         /* ---- 回頂端 ---- */
@@ -112,6 +141,7 @@
                     var entry = entries[0];
                     if (!entry) return;
                     inView = entry.isIntersecting;
+                    playVideos(inView);
                     if (inView) requestFrame();
                 },
                 { root: null, rootMargin: "0px", threshold: 0 }
@@ -120,6 +150,7 @@
         } else {
             inView = true;
             requestFrame();
+            playVideos(true);
         }
     }
 

@@ -30,34 +30,54 @@
    整組自 index.html 的 bcc_footer 移到 about.html 的 content block，插在
    partials/bc_blob_reveal.html 之後、section.bc-fujiya-photo 之前
    （1440 實測 ≈ 全頁 53% 處）。本 partial 未改任何 markup／class，只更新註解。
-  樣式：static/css/bc-shop-footer.css（?v=20261209a）
-  腳本：static/js/bc-shop-footer.js（?v=20261209a）
+  2026-12-22（使用者指示）：首頁頁尾改回本模組（bcc_footer include，見 index.html）。
+  2026-12-22 第二輪（使用者指示「修改 .bc-sf 內捲動背景圖片，並將部分圖片改為
+   影片容器」）：`.bc-sf__bg`（大）與 `.bc-sf__photos`（小）不再共用 who_01~03.jpg，
+   各用 footer_lg_*／footer_sm_* 素材，其中 3 格是 <video>（詳見下方區塊註解）。
+  樣式：static/css/bc-shop-footer.css（?v=20261222b）
+  腳本：static/js/bc-shop-footer.js（?v=20261222b）
 {% endcomment %}
 <footer class="bc-sf" data-bc-sf>
     <!-- 被 sticky 釘住的一屏（原 .footer__container） -->
     <div class="bc-sf__stage">
+        <!-- 2026-12-22（使用者指示）：背景／方框改用自己的 footer 素材，且「部分圖片
+             改為影片容器」——原先是 2 組共用 static/images/who_01~03.jpg。
+             大（滿版背景 .bc-sf__bg，DOM 1→2→3 對應 p=0→1）：
+               ① footer_lg_01.jpg　② footer_lg_02.webm（影片）　③ footer_lg_03.jpg
+             小（中央方框 .bc-sf__photos，DOM 3→2→1 ⇒ p=0 顯示 ①）：
+               ① footer_sm_01.webm（影片）　② footer_sm_02.jpg　③ footer_lg_03.webm（影片）
+             <video> 沿用站內慣例（bc_brand_stage_hero.html）：muted／loop／playsinline／
+             preload="none"、無 poster、無 autoplay —— 由 bc-shop-footer.js 判斷
+             「footer 進到視窗才 play、捲離就 pause、prefers-reduced-motion 不播」
+             （沒播時該格是空的、露出深色底，不破圖、不多一支 404）。 -->
         <div class="bc-sf__bg" aria-hidden="true">
             <div class="bc-sf__bg-frame">
-                <img src="{% static 'images/who_01.jpg' %}" width="1280" height="1920" alt="" loading="lazy" decoding="async" />
+                <img src="{% static 'images/footer_lg_01.jpg' %}" width="2400" height="3603" alt="" loading="lazy" decoding="async" />
             </div>
             <div class="bc-sf__bg-frame">
-                <img src="{% static 'images/who_02.jpg' %}" width="1920" height="2880" alt="" loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" tabindex="-1">
+                    <source src="{% static 'images/footer_lg_02.webm' %}" type="video/webm">
+                </video>
             </div>
             <div class="bc-sf__bg-frame">
-                <img src="{% static 'images/who_03.jpg' %}" width="1080" height="1080" alt="" loading="lazy" decoding="async" />
+                <img src="{% static 'images/footer_lg_03.jpg' %}" width="1200" height="747" alt="" loading="lazy" decoding="async" />
             </div>
         </div>
 
-        <!-- 中央方框照片：DOM 順序 03→02→01 ⇒ p=0 顯示 who_01、p=1 顯示 who_03 -->
+        <!-- 中央方框：DOM 順序 ③→②→① ⇒ p=0 顯示 ①（footer_sm_01.webm）、p=1 顯示 ③ -->
         <div class="bc-sf__photos" aria-hidden="true">
             <div class="bc-sf__photos-frame">
-                <img src="{% static 'images/who_03.jpg' %}" width="1080" height="1080" alt="" loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" tabindex="-1">
+                    <source src="{% static 'images/footer_lg_03.webm' %}" type="video/webm">
+                </video>
             </div>
             <div class="bc-sf__photos-frame">
-                <img src="{% static 'images/who_02.jpg' %}" width="1920" height="2880" alt="" loading="lazy" decoding="async" />
+                <img src="{% static 'images/footer_sm_02.jpg' %}" width="3456" height="5184" alt="" loading="lazy" decoding="async" />
             </div>
             <div class="bc-sf__photos-frame">
-                <img src="{% static 'images/who_01.jpg' %}" width="1280" height="1920" alt="" loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" tabindex="-1">
+                    <source src="{% static 'images/footer_sm_01.webm' %}" type="video/webm">
+                </video>
             </div>
         </div>
 

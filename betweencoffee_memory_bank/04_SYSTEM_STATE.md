@@ -18,7 +18,7 @@
 | About 首屏影片 | ✅ 多層輪播 | `/about/` 的 `.mv-video` 層數＝min(片單, `views.MV_MAX`=7)、片單 `views.MV_VIDEOS`＝`hero_00`~`hero_06` **依序不洗牌**、剩 0.75s 下一層交叉淡入 0.6s；首屏輪播品項另受 `MV_EXCLUDE_IDS`（現 `{7}` → 5 張）控制（2026-11-07 定案） |
 | 測試 | ⚠️ 不足 | 覆蓋率低（以 `docs/verify/` CDP 腳本補前端驗證） |
 | 監控 | ⚠️ 基礎 | 無告警系統 |
-| 首頁頁尾 `.bc-mh` | ✅ 已上線 `7d2bbff2` | 2026-12-12「窗口拼貼」自 `/about/` 搬進首頁 `bcc_footer`（`footer.bc-mh-footer`，`.bc-page-content` 之後）；按鈕「Top ↑」。**2026-12-14 高度縮減 30%**：手機 `.bc-mh` 100svh→70svh（`.bc-mh__meta` 改 `height:100%`）、≥768 `clamp(100svh,78.75vw,1260px)`；`bc-mask-hero.css?v=20261214b`（JS 未改，仍 `20261212a`） |
+| 首頁頁尾 `.bc-sf` | ✅ 現役（12-22 換回；12-12~12-21 曾用 `.bc-mh`／`.bc-lf`／`.bc-savor`／`.bc-pf`） | 2026-12-22 使用者「footer 恢復上一版本」⇒ 回 `.bc-sf`（`partials/bc_shop_footer.html`，與 about 中段同一支）：`index.html` `bcc_footer` include＋`bc-shop-footer.css/js?v=20261209a`＋inline `.bc-sf__main{display:none}`；300svh＋sticky、`--bc-sf-p` 換位（1440 高 2700、捲到底 1.0000）。同日 `#bc-deco-carousel` 搬回 `#bc-deco-who` 正下方（`--block`；舞台 320／括號 608；`bc-deco-carousel.css/js?v=20261222a`）。`.bc-mh` 三檔休眠 |
 | 部署（Render） | ✅ 正常 | `live`＝`632e010d`（12-14：首頁 `.bc-sticker` ×3（杯右上／文字左下／文字下方；原站逐字移植＋原站圖）、`?v=20261214c`）。autoDeploy 已開。線上複驗：主要頁面＋新 css/js/圖皆 200、`/about/` 無 sticker、0 console error |
 | 版本控制 | ✅ 已推齊 | `origin/main`＝本機 `main`＝`5b0eb731`（2026-12-10，程式碼；後續 docs commit 不影響畫面）；工作區僅有未追蹤素材（勿代為 commit）：`_shot/`、`tmp_gt/`、`static/images/photoarea/pa-3__.webp`、`static/media/hero_06_.webm` |
 
@@ -34,10 +34,11 @@
 
 > ℹ️ 生產 DB：2026-10-23 曾 `ENOTFOUND` 部署失敗，10-24 手動部署（`a732cc28`）成功 ⇒ 已恢復。生產 migration 進度以該次部署後的 `eshop/migrations` 為準（本機 MCP PostgreSQL 是同一顆本地庫，非生產現況）。
 
-## 近期變更（最近 13 筆，一行式；更早見 docs/archive/system_state_history_202611_rows.md）
+## 近期變更（最近 11 筆，一行式；更早見 docs/archive/system_state_history_202611_rows.md）
 
 | 日期 | 內容 |
 |---|---|
+| 2026-12-21 | **首頁頁尾回到 `.bc-sf`；`.bc-savor` 完全移除**：使用者「新的頁尾不理想，請完全移除，恢復原本版本」⇒ 刪 `partials/bc_savor_footer.html`／`bc-savor-footer.css/js`／`docs/home-savor-footer.md`／`docs/verify/cdp_verify_savor_footer.py`；`index.html` 補回 `bc-shop-footer.css/js`（`?v=20261209a`，沿用 about 版號）＋inline `.bc-sf__main{display:none}`＋`bcc_footer` include `bc_shop_footer.html`。副作用＝首頁 DOM 重新有 `<footer class="bc-sf">` ⇒ `bc-yama-header.js` footer 交會收起 header 復活。`/about/` 中段那份 `.bc-sf` 不動。同日第三輪（使用者「頁尾不太理想，請完全移除，恢復成原本的版本」，選 `.bc-mh`）：`.bc-pf`（peaceput 移植，兩輪）否決 ⇒ 刪 `bc_put_footer.html`／`bc-put-footer.css/js`／`docs/home-put-footer.md`／`docs/verify/cdp_verify_put_footer.py`；`index.html`、`bc-deco-carousel.css`、`bc_deco_carousel.html` 回 HEAD ⇒ 首頁頁尾＝`.bc-mh`（`footer.bc-mh-footer`、Top ↑）、`#bc-deco-carousel` 回 `.bc-mh__meta`；`.bc-lf` 三檔保留（休眠）。 |
 | 2026-12-11 | **字帶 LINE UP 改「Follow Your Rhythm 大標同支字型」空心字**：`bc-lineup.css` `.__word` 改 `var(--bc-font-akzidenz)` 500 ＋ `color:transparent` ＋ `-webkit-text-stroke:max(1px,.012em)`（包 `@supports`，不支援時退回實心白字）、光學置中改 `top:var(--bc-word-lift,-.02em)`（7 斷點殘差 ≤0.72px、字寬 354.4px）；**reviews overlay 上下加 1px 白線＋間距**（`--rv-gap` 18／14 ×1.15 ⇒ 24／19px，只套 overlay）；版號 `bc-lineup.css?v=20261211c`／`bc-reviews.css?v=20261211a`（index＋about） |
 | 2026-12-10 | **首頁 bc-reviews 改 overlay 疊在 `.feed--video` 上層**：`.bc-reviews-section` 整段搬進該 section 尾端＋`--overlay`（absolute、`bottom:60px`、z3、`pointer-events:none`、其 `.bc-reviews{padding:0}`）；版號 `20261210a`；副作用＝影片區上移約 146px（1440）、about 不受影響 |
 | 2026-12-09 | **bc-sf（捲動式頁尾模組）自首頁搬到 `/about/` 中段**：位置＝`bc-blob-reveal` 之後、`.bc-fujiya-photo` 之前（實測 ≈ 全頁 53%）。`about.html` 補三處（extra_css `bc-shop-footer.css?v=20261209a`＋沿用首頁的 `.bc-sf__main{display:none}`、extra_scripts `bc-shop-footer.js?v=20261209a`、content block include）；`index.html` 移除三處（CSS／JS／bcc_footer include，空 block 保留），副作用＝首頁已無 `<footer>`、`bc-yama-header.js` 的 footer 交會變 no-op。實測 1440：top 22507／高 2700／下一段 gap 0、p=0.5 時 stage sticky top 0；390：高 2532、無水平捲軸、0 console error（`16eb0f24` 已上線） |
@@ -48,6 +49,3 @@
 | 2026-11-06 | `/about/` **重新載入 `bc-popeye50` 字輪並改置於 `#bc-sticky-mv` 正下方**（11-03 起停用的模組回歸）：只改 `about.html` 三處（extra_css 連結／section markup 插在 sticky-mv 收尾之後／`defer` JS 緊接 `bc-sticky-mv.js`）；CSS／JS 檔未改 ⇒ 沿用 `?v=20261102f`／`?v=20261102c`。實測 DOM 順序 sticky-mv→popeye50→series、gap 0；1440／390 無水平溢出、字輪自動旋轉＋中心連結導頁正常、sticky 影片不受影響 |
 | 2026-11-04 | `/about/` 首屏 `bc-sticky-mv` 三段（`.mv-stage`）改回品牌舞台 **7 欄 grid 明確格位**（原 flex 堆疊位置與 about 頁不同；fresh `1/3/2/6`、roasted `2/4/3/7`＋8px、marquee `2/3/3/5` 同列靠左；≤991px 6 欄覆寫），字級改原站流體公式（h1 `90vw/14.4`、p1 `14vw/14.4`）；`bc-sticky-mv.css?v=20261104c`（`0bd7172d`） |
 | 2026-11-04 | 補齊 10-28 起累積未提交前端（`e9bdefdb`）：首頁「咖啡豆製程」模組（`bc-home-service.{css,js}`＋partial＋`make_hs_images.py`＋`images/home-service/*`）、`/about/` 字體輪播 `bc-catch.css` **入庫**（此檔先前只在 about.html 被引用、未 commit ⇒ 正式站 404）、品牌舞台 `.footer-time` 8→10 欄（天氣移到 `{` 左側，欄10 鏡像留白）＋天氣 `z-index:3`、capabilities `--cap-scale` 等比放大＋置中、環形照片列左右拖曳（`bc-hand-ring.js bindDrag()`）、`/bean/<id>/` `.bc-staff` 字級 17／16／16、`.gitignore` 排除 `hero_bg.mp4`（81MB 未引用）等暫存大檔 |
-| 2026-11-03 | `/about/` 首屏改 **sticky 影片＋產品照弧形輪播**（移植 yurumaru.life `.page-top__mv__wrap`；`bc-sticky-mv.{css,js}`、`static/media/hk_topshot-720p.mp4` 4.4MB＋poster），取代 11-02 的 popeye50 字輪（舊檔保留、不再載入）：`--mv-len:200vh`、`--mv-text-h:64vh`、原生 JS 重寫 Splide（per 3/1、autoplay 4s、前後各一組複本無縫循環）；同日修 loop 歸位抖動（`jump()` 加 `.is-jumping` 同關過渡）與滑鼠拖曳被原生 `dragstart` 中斷（`e.preventDefault()`），並在產品列下方加品牌舞台三段（`e2a5d747`／`ef98d37e`） |
-| 2026-11-03 | 首頁品牌舞台環形咖啡照列 hover 互動（移植 hub.ballaholic.jp `.embla`）：`static/js/bc-hand-hover.js`（跟隨游標圓形徽章 108px、`mouseleave` 延遲 200ms、觸控不啟動）＋ `bc-hand-ring.css` 照片 hover 放大（current 1.08／其餘 0.56，僅 `(hover:hover) and (pointer:fine)`）；`bc-hand-ring.css?v=20261103c`（`c3f7509c`；現行 live 已推進至 `226f2785`） |
-| 2026-11-02 | 首屏字輪微調（已由 11-03 sticky mv 取代）：直徑係數 `0.92→0.86`、中心品名 13.5／13.2px、手機 `.cw-wheel` 徑向遮罩、中心圖文＋SERIES 項目連結咖啡詳情頁（`87d66040`）；另 `bc-popeye50` 移除黑底改鋪 `bg_4` 材質（`33a4c06a`） |

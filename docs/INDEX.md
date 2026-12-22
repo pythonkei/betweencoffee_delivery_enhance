@@ -15,7 +15,7 @@
 | `docs/about-sticky-mv.md` | `/about/` 首屏 sticky MV（尺寸、地雷、格位） | 3K |
 | `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation） | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（3s） | 4K |
-| `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙 ×3（杯右上／文字左下／下方） | 10K |
+| `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙 ×3 | 10K |
 | `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（空心字） | 9K |
 | `docs/menu-order-btn.md` | 兩頁落單按鈕 `.bc-order-btn` hover | 5K |
 | `docs/{coffee,bean}-scroll.md` | 詳情頁尾推薦列 | 6K |
@@ -36,14 +36,14 @@
 
 ## 二、驗證腳本（`docs/verify/`，改前端後挑一支跑）
 
-命名慣例：`cdp_verify_<主題>.py`（斷言式 PASS/FAIL）、`cdp_measure_*`／`cdp_diag_*`、`cdp_shot_*`。
+命名慣例：`cdp_verify_<主題>.py`（PASS/FAIL）、`cdp_measure_*`／`cdp_diag_*`、`cdp_shot_*`。
 
-- 首頁：`cdp_verify_feed_animation.py`、`cdp_verify_hero_coffee_photos.py`、`cdp_verify_hero_weather.py`、`cdp_verify_clock_braces.py`、`cdp_verify_clock_clash.py`、`cdp_verify_bg_footer.py`、`cdp_verify_footer_scroller.py`、`cdp_verify_top_art.py`
+- 首頁：`cdp_verify_feed_animation.py`、`cdp_verify_hero_coffee_photos.py`、`cdp_verify_hero_weather.py`、`cdp_verify_clock_braces.py`、`cdp_verify_clock_clash.py`、`cdp_verify_bg_footer.py`、`cdp_verify_footer_scroller.py`、`cdp_verify_top_art.py`、`cdp_verify_shop_footer_media.py`
 - 商品/選項：`cdp_verify_roast_active.py`、`cdp_verify_oz_label.py`、`verify_coffee_roast_option.py`、`verify_coffee_tea_type_option.py`、`verify_cup_strength_option.py`、`verify_bean_group_order.py`
 - 購物車/結帳：`cdp_verify_floating_cart.py`、`cdp_verify_payment_item_style.py`
-- 其他：`cdp_verify_welcome_mobile.py`、`cdp_verify_leader.py`、`cdp_verify_login_deco.py`
+- 其他：`cdp_verify_welcome_mobile.py`、`cdp_verify_leader.py`、`cdp_verify_login_deco.py`、`cdp_verify_coffee_title.py`
 
-> 執行方式與前置（dev server＋chromium 9222）見 `docs/verify/CDP_SETUP.md`。
+> 執行方式與前置（8081＋chromium 9222）見 `docs/verify/CDP_SETUP.md`。
 
 ## 三、`[ARCHIVE]` 歸檔區（不要主動讀）
 
@@ -68,7 +68,7 @@
 | `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo`、黑縫成因、量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
 | `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸點 | 回歸或追舊值 |
 | `docs/archive/task_progress_20261130_batch.md` | 11-30 四則：首頁天氣貼齊時鐘列／兩頁首屏隱藏插畫＋置中／首頁頁尾隱藏 `.bc-sf__main` | 追舊值 |
-| `docs/archive/task_progress_2026121{4_{reviews_overlay,mh_h30_carousel,who_mh_lineup,deco_who_gap_scale},5_misc,7_sticker}.md` | 12-10~17：reviews overlay／`.bc-mh` −30%＋carousel／`#who`＋lineup-band／`bc-coffee-scroll`／`.bc-order-btn`／`.bc-sticker` | 比對舊值 |
+| `docs/archive/task_progress_2026121{4_*,5_misc,7_sticker,8_bean_scroll_mobile}.md` | 12-10~18：reviews overlay／`.bc-mh`／`#who`＋lineup-band／`.bc-sticker`／手機 bean-scroll | 比對舊值 |
 | `docs/archive/task_progress_20261105_{weather_navbar,baker_ring_badge}.md` | navbar 天氣位移舊值／氣泡頭像 `baker_01–04.svg`＋環形照片列改名／hover 徽章 | 再動 `bc-weather`／`bc-coffee-comment`／`bc-hand-ring` 時比對 |
 | `docs/reports/**`（47 份） | 2026 年完成／遷移／優化方案 | 只 `grep` |
 | `docs/*.md`（頂層 20+ 份一次性報告、MCP／MB 紀錄） | 已完成任務 | 只 `grep` |

@@ -7,8 +7,9 @@
      ③ 每 3 秒切換一次
      ④ 每個 svg 切換時，使用現有的 Follow Your Rhythm 的效果
 
-   掛載：2026-12-16 起改掛 index.html 頁尾 .bc-mh 的 .bc-mh__meta 內
-         （partials/bc_mask_hero.html；原本在 #bc-deco-who 正下方）
+   掛載：2026-12-22 起搬回 index.html 的 #bc-deco-who 正下方
+         （`<section class="bc-deco-carousel-section bc-deco-carousel-section--block">`；
+          2026-12-16 ~ 12-22 曾掛在頁尾 partials/bc_mask_hero.html 的 .bc-mh__meta 內）
          樣式：static/css/bc-deco-carousel.css
          素材：static/images/deco_template-01.svg ～ deco_template-10.svg（10 張）
    ⚠ 2026-12-16 兩點改動（使用者指示：套 tanukie.jp 的 .pDark__image 捲動效果）：
