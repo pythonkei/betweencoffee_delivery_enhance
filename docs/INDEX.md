@@ -17,7 +17,7 @@
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（3s） | 4K |
 | `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙 ×3 | 10K |
 | `docs/home-lineup-band.md` | 首頁字帶 `.bc-lineup-band`（空心字） | 9K |
-| `docs/home-noise-footer.md` | 首頁頁尾 `.bc-nf` 雜訊動態 | 4.5K |
+| `docs/noise-bg.md` | 首頁全頁雜訊層 `.bc-nbg` | 4K |
 | `docs/menu-order-btn.md` | 兩頁落單按鈕 `.bc-order-btn` hover | 5K |
 | `docs/{coffee,bean}-scroll.md` | 詳情頁尾推薦列 | 6K |
 | `docs/top-blur.md` | 全站頂部模糊帶 `.bc-top-blur`（singlefin） | 6.2K |

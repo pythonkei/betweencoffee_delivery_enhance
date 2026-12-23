@@ -1,0 +1,35 @@
+{% comment %}
+============================================================
+partials/bc_noise_bg.html — 全頁雜訊覆蓋層（.bc-nbg）
+2026-12-23 第二版（使用者指示：「雜訊 noise 背景動態效果不是只加在頁尾，而是整個
+  頁面都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」）。
+  · 前一版（.bc-nf 頁尾模組，bc-noise-footer.css/js／bc_noise_footer.html）已刪除。
+  · 原理不變：SVG feTurbulence（fractalNoise）→ feColorMatrix 只留最亮的像素
+    （白色 + 由亮度決定的透明度）；本版 baseFrequency 調高（細 1.2／柔 0.85）
+    ⇒ 顆粒更小更細。
+  · 掛載：index.html 的 bcc_footer 區塊（.bc-sf 之前）；fixed 全視窗、不吃點擊。
+  · 樣式 static/css/bc-noise-bg.css、腳本 static/js/bc-noise-bg.js（?v=20261223b）。
+  · 結構：<div class="bc-nbg" data-bc-nbg> →
+      __defs      兩張 feTurbulence 濾鏡（#bc-nbg-grain-fine／#bc-nbg-grain-soft）
+      __grain ×2  雜訊層（細／柔；分頁隱藏時 paused，見 JS）
+  · 無圖檔、無 <video>、無額外請求。
+============================================================
+{% endcomment %}
+<div class="bc-nbg" data-bc-nbg aria-hidden="true">
+    <svg class="bc-nbg__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="bc-nbg-grain-fine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" stitchTiles="stitch"></feTurbulence>
+                <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4.4 0 0 0 -2.45"></feColorMatrix>
+            </filter>
+            <filter id="bc-nbg-grain-soft" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="17" stitchTiles="stitch"></feTurbulence>
+                <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.6 0 0 0 -2.05"></feColorMatrix>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- 雜訊層：自己被 transform 位移，::before 才掛 filter ⇒ 濾鏡點陣圖算一次就被快取。 -->
+    <div class="bc-nbg__grain bc-nbg__grain--fine"></div>
+    <div class="bc-nbg__grain bc-nbg__grain--soft"></div>
+</div>

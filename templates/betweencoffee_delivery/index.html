@@ -1434,16 +1434,21 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        「隱藏 .bc-sf__main，目前不使用」、只留 .bc-sf__bottom）⇒ 版面與 about 中段那份一致。
      · 副作用（與 12-21 第二輪相同）：首頁 DOM 重新有 <footer class="bc-sf"> ⇒
        bc-yama-header.js 的「footer 交會收起 header」觀察重新有目標。 -->
-<!-- 2026-12-23（使用者指示）：「使用 soles-gaufrette.com 內雜訊 noise 背景動態效果，
-     加入到 index.html 內，換成新的頁尾」⇒ 首頁頁尾改掛雜訊動態頁尾 .bc-nf
-     （partials/bc_noise_footer.html；見下方 bcc_footer）。
-     · 樣式：本行；腳本：extra_scripts 的 bc-noise-footer.js（兩支版號 20261223a）。
-     · 純 SVG feTurbulence 雜訊疊層＋CSS 階梯位移，無圖檔／無 <video>／無 GSAP。
-     · `.bc-sf` 這三檔（bc-shop-footer.css／js／bc_shop_footer.html）保留給
-       about.html 中段使用 ⇒ 本頁的 link／script／include 改為註解休眠；
-       原 inline `.bc-sf__main{display:none}` 只為首頁那份 .bc-sf 而寫，一併移除。 -->
-<link rel="stylesheet" href="{% static 'css/bc-noise-footer.css' %}?v=20261223a">
-<!-- <link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222c"> -->
+<!-- 2026-12-23（使用者指示）：「雜訊 noise 背景動態效果不是只加在頁尾，而是整個頁面
+     都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」⇒
+     ① 首頁頁尾還原 .bc-sf（下一行與 inline 樣式＝12-22 版原樣回來，見 bcc_footer）；
+     ② 雜訊改成「全頁」覆蓋層 .bc-nbg（partials/bc_noise_bg.html）：fixed 全視窗、
+        pointer-events:none、z-index 9980（高於頁面內容／.bc-top-blur 90／navbar 100，
+        低於品牌字 9990、購物車 9998/9999、#bc-fullmenu 99995、浮動購物車 100000）。
+     · 樣式：緊接的下兩行（bc-noise-bg.css ＋ bc-shop-footer.css）；腳本：extra_scripts
+       末段的 bc-noise-bg.js ＋ bc-shop-footer.js。
+     · 前一天的 .bc-nf 頁尾模組（bc-noise-footer.css／js／partial、docs/home-noise-footer.md）
+       已依指示刪除，改為 docs/noise-bg.md。 -->
+<link rel="stylesheet" href="{% static 'css/bc-noise-bg.css' %}?v=20261223b">
+<link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222c">
+<style>
+  .bc-sf__main { display: none; }
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1611,12 +1616,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      與 about.html 載入同一支、版號同為 20261222c。原生 JS、無 GSAP；只量 [data-bc-sf] 的
      rect 寫 --bc-sf-p，位置無關 ⇒ 當頁尾照樣運作。不需 defer（放末段確保 DOM 已就位），
      且 .bc-sf__main 被 inline 樣式隱藏後仍會跑（.bc-sf__bottom 的換位靠它）。 -->
-<!-- 2026-12-23（使用者指示）：首頁頁尾 .bc-nf（雜訊動態頁尾）的腳本，版號 20261223a。
-     沒有 GSAP，只做兩件事：① IntersectionObserver → 頁尾進視窗才加 .is-live
-     （CSS 的雜訊流動預設 paused）＋分頁隱藏停掉；② [data-bc-nf-top] 回頂端。
-     不需 defer：放 extra_scripts 末段確保 DOM 已就位（腳本內仍做 null 檢查）。 -->
-<script src="{% static 'js/bc-noise-footer.js' %}?v=20261223a"></script>
-<!-- <script src="{% static 'js/bc-shop-footer.js' %}?v=20261222c"></script> -->
+<!-- 2026-12-23（使用者指示）：全頁雜訊覆蓋層 .bc-nbg 的腳本，版號 20261223b。
+     沒有 GSAP／rAF；只做一件事：閒置後加 .is-live（CSS 的雜訊流動預設 paused），
+     分頁隱藏就移除、回來再加。不需 defer（放末段確保 DOM 已就位）。 -->
+<script src="{% static 'js/bc-noise-bg.js' %}?v=20261223b"></script>
+<!-- 2026-12-23（使用者指示「還原 .bc-sf 頁尾」）：首頁頁尾 .bc-sf 的腳本恢復載入
+     （與 about.html 同一支、版號 20261222c；檔案未改，不必升版）。 -->
+<script src="{% static 'js/bc-shop-footer.js' %}?v=20261222c"></script>
 {% endblock %}
 
 {% block bcc_footer %}
@@ -1644,17 +1650,16 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
     partial／css／js／docs／verify 腳本已全刪）。
 {% endcomment %}
 {% comment %}
-2026-12-23（使用者指示，現況）：「使用 soles-gaufrette.com 內雜訊 noise 背景動態效果，
-  加入到 index.html 內，換成新的頁尾」⇒ 首頁頁尾＝雜訊動態頁尾 .bc-nf
-  （partials/bc_noise_footer.html）：純 SVG feTurbulence 雜訊疊層＋CSS 階梯位移，
-  無圖檔、無 <video>、100svh。原站當時連不上（521/522）⇒ 依使用者當場選定的
-  「SVG feTurbulence 動態雜訊疊層」做法自製，模組說明見 docs/home-noise-footer.md。
-  · 依賴：css/bc-noise-footer.css（extra_css 末段）、js/bc-noise-footer.js（extra_scripts 末段）。
-  · `.bc-sf` 三檔（partial／css／js）保留休眠：about.html 中段仍用它，本頁的
-    link／script／include 已註解；要回頭用＝取消註解兩行＋把下方 include 換回
-    bc_shop_footer.html（並補回 inline `.bc-sf__main{display:none}`）。
-  · 副作用：首頁 DOM 仍有 <footer> ⇒ bc-yama-header.js 的「footer 交會收起 header」
-    觀察照常運作（selector 是 `footer`，不分 class）。
+2026-12-23 第二版（使用者指示，現況）：「雜訊 noise 背景動態效果不是只加在頁尾，而是整個
+  頁面都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」⇒
+  · 頁尾＝捲動式頁尾 .bc-sf（partials/bc_shop_footer.html，回到上面 12-22 那段現況；
+    inline `.bc-sf__main{display:none}` 也已補回 extra_css）。
+  · 雜訊＝全頁覆蓋層 .bc-nbg（partials/bc_noise_bg.html）：fixed 全視窗、不吃點擊，
+    與頁尾無關（所以掛在 .bc-sf 之前）。模組說明見 docs/noise-bg.md。
+  · 依賴：css/bc-noise-bg.css ＋ js/bc-noise-bg.js（皆 ?v=20261223b）。
+  · 前一版的 .bc-nf 頁尾模組（bc-noise-footer.css／js／partial／docs/home-noise-footer.md）
+    已依指示刪除，不再有 link／script／include 殘留。
 {% endcomment %}
-{% include 'betweencoffee_delivery/partials/bc_noise_footer.html' %}
+{% include 'betweencoffee_delivery/partials/bc_noise_bg.html' %}
+{% include 'betweencoffee_delivery/partials/bc_shop_footer.html' %}
 {% endblock %}

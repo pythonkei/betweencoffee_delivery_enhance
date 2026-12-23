@@ -1,0 +1,131 @@
+/* ============================================================
+   bc-noise-bg.css — 全頁雜訊覆蓋層（.bc-nbg；2026-12-23 第二版）
+   使用者指示：「雜訊 noise 背景動態效果不是只加在頁尾，而是整個頁面都要調整，
+   雜訊調小顆粒」＋「還原 .bc-sf 頁尾」。
+   - 第一版是頁尾模組 .bc-nf（bc-noise-footer.css／js／bc_noise_footer.html）→ 已刪。
+   - 本版：一個 fixed 全視窗的疊層（pointer-events:none），首頁從頁首到頁尾都吃顆粒。
+   - 掛載：partials/bc_noise_bg.html（index.html 的 bcc_footer；.bc-sf 之前）
+   - 腳本：static/js/bc-noise-bg.js（只做「分頁隱藏才暫停」，全頁無 IntersectionObserver）
+   ------------------------------------------------------------
+   為什麼這樣最省（沿用第一版驗證過的做法）：
+     ① 顆粒＝SVG filter feTurbulence(fractalNoise) + feColorMatrix
+        （alpha＝4.4×R−2.45 ⇒ 只有最亮的像素透出；深底＝稀疏白點，不是灰霧）。
+     ② 真的掛 filter 的是 .bc-nbg__grain::before（不透明底）；grain 自己只被
+        transform 位移 ⇒ 濾鏡點陣圖算一次就快取，動畫由合成器搬圖層。
+     ③ 流動＝step-end keyframes 階梯位移（細 0.6s／柔 1.1s，位移 ≤4%；
+        inset:-12% 超尺寸 ⇒ 四邊永不放空）。
+     ④ 省電：CSS 預設 paused，JS 載完閒置才加 .is-live；分頁隱藏→移除 class。
+        prefers-reduced-motion:reduce ⇒ 不動；≤767px 不畫柔焦層（少一層全螢幕濾鏡）。
+   顆粒大小（2026-12-23 第二版依指示「調小」）：
+     細 grain baseFrequency 0.9 → 1.2、柔焦層 0.55 → 0.85、octaves 3 → 2
+     （frequency 越高＝每像素內起伏越多＝顆粒越小；octaves 少＝少結塊）。
+   層級（z-index:9980）：
+     高於：頁面內容（≤5000 如 .bc-sake-mv）、.bc-top-blur(90)、navbar(100)、
+           .tax-nav(200)、#bc-deco-carousel；
+     低於：.bc-navbar-brand-fixed(9990)（品牌字保持乾淨）、購物車遮罩 9998／
+           抽屜 9999、toast 10000、#bc-fullmenu 99995、.bc-attract-buy 99999、
+           #bc-floating-cart 100000 ⇒ 開抽屜／全頁選單／浮動購物車時不被顆粒干擾。
+   ============================================================ */
+
+.bc-nbg {
+    position: fixed;
+    inset: 0;
+    z-index: 9980;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;                    /* 版面／繪製都限縮在此層，重排不外溢 */
+}
+
+/* ---------- 濾鏡定義容器（只放 <defs>，不佔位、不可見） ---------- */
+.bc-nbg__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ---------- 雜訊層（細 grain／柔焦層） ---------- */
+.bc-nbg__grain {
+    position: absolute;
+    inset: -12%;                        /* 超尺寸：位移 ≤4% 也永不露邊 */
+    pointer-events: none;
+    will-change: transform;
+}
+
+.bc-nbg__grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;                   /* feTurbulence 整張覆寫，底色只是可濾的實心面 */
+}
+
+.bc-nbg__grain--fine::before {
+    filter: url("#bc-nbg-grain-fine");
+    -webkit-filter: url("#bc-nbg-grain-fine");
+    opacity: .12;                       /* 全頁覆蓋：比第一版頁尾(.22)淡一階（CDP 量測：mean +2.9／黑底） */
+}
+
+.bc-nbg__grain--soft::before {
+    filter: url("#bc-nbg-grain-soft");
+    -webkit-filter: url("#bc-nbg-grain-soft");
+    opacity: .075;                      /* 柔焦層（≥768 才有） */
+}
+
+.bc-nbg__grain--fine {
+    animation: bc-nbg-flow-fine .6s step-end infinite;
+}
+
+.bc-nbg__grain--soft {
+    animation: bc-nbg-flow-soft 1.1s step-end infinite;
+}
+
+/* JS 閒置後才加 .is-live；沒 JS ＝ 靜態雜訊（不吃 CPU） */
+.bc-nbg:not(.is-live) .bc-nbg__grain {
+    animation-play-state: paused;
+}
+
+/* 階梯位移（step-end ⇒ 每格撐到下一格才跳） */
+@keyframes bc-nbg-flow-fine {
+    0% { transform: translate3d(0, 0, 0); }
+    10% { transform: translate3d(-1.8%, 1.4%, 0); }
+    20% { transform: translate3d(1.2%, -1.7%, 0); }
+    30% { transform: translate3d(-.9%, -1.1%, 0); }
+    40% { transform: translate3d(2%, 1.8%, 0); }
+    50% { transform: translate3d(-2.3%, .5%, 0); }
+    60% { transform: translate3d(.7%, 2.1%, 0); }
+    70% { transform: translate3d(1.7%, -.8%, 0); }
+    80% { transform: translate3d(-1.4%, 1.5%, 0); }
+    90% { transform: translate3d(2.3%, -2%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bc-nbg-flow-soft {
+    0% { transform: translate3d(0, 0, 0); }
+    14% { transform: translate3d(2.8%, -2.2%, 0); }
+    28% { transform: translate3d(-2.4%, 2.6%, 0); }
+    42% { transform: translate3d(1.2%, 3.2%, 0); }
+    56% { transform: translate3d(-3.2%, -1.4%, 0); }
+    70% { transform: translate3d(2.2%, 1%, 0); }
+    84% { transform: translate3d(-1%, -2.8%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- ≤767px：柔焦層不畫（省一層全視窗濾鏡） ---------- */
+@media (max-width: 767.98px) {
+    .bc-nbg__grain--soft {
+        display: none;
+    }
+
+    .bc-nbg__grain--fine::before {
+        opacity: .145;                  /* 手機只一層 ⇒ 稍微補回顆粒度 */
+    }
+}
+
+/* ---------- 減少動態：雜訊不流動（仍看得到靜態顆粒） ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .bc-nbg__grain {
+        animation: none;
+        will-change: auto;
+    }
+}
