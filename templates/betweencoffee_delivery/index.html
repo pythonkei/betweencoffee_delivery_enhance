@@ -305,7 +305,9 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
             </div>
             <!-- 2026-12-17（使用者指示）：字型改與 /bean_menu/ 的 .bc-coffee-title__stage 相同
                  （trade-gothic → bc-lineup.css 的 .bc-lineup-page__title；HTML 文字不變）
-                 同日稍後「放大文字尺寸」：26 → 32 spacing（pc 52 → 64 spacing）-->
+                 同日稍後「放大文字尺寸」：26 → 32 spacing（pc 52 → 64 spacing）
+                 2026-12-23（使用者指示）「.bc-lineup-page__title-text 'Coffee' and 'Bean'
+                 放大文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px）-->
 
             <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Coffee</span></p>
             <div class="bc-lineup-page__clip">
@@ -944,8 +946,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      另一項「『擁抱餘韻悠長的咖啡』and『用五感烘焙…』文字尺寸及 font-weight
      稍微加大」⇒ 底部標籤 font-size 16 → 18 spacing（@1440 13.6 → 15.3px）、
      未 hover 卡片 14 → 15、font-weight 300 → 500。
-     `<64rem` 直向堆疊不動。版號 20261124b → 20261207a → 20261207b → 20261207c。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261217b">
+     `<64rem` 直向堆疊不動。版號 20261124b → 20261207a → 20261207b → 20261207c。
+     2026-12-17（使用者指示）：標題「Coffee」／「Beans」字型改 trade-gothic 窄體＋
+     「放大文字尺寸」26 → 32／52 → 64 spacing（版號 → 20261217b）。
+     2026-12-23（使用者指示）「.bc-lineup-page__title-text 'Coffee' and 'Bean' 放大
+     文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px；版號 → 20261223a）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261223a">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
      版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。

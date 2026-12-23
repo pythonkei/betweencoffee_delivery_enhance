@@ -123,6 +123,10 @@
        ＋23.1%（@1440 52 → 64px；回到換字型前的 2026-10-24 原始字級）。
        只動字級：卡片尺寸、clip、--bg-cup-*、底部標籤皆未動；
        見下方 `.bc-lineup-page__title` 的 2026-12-17 註解。
+     · 2026-12-23（使用者指示「.bc-lineup-page__title-text 'Coffee' and 'Bean'
+       放大文字尺寸」）：再 ×1.25 —— 32 → **40** spacing（base）、64 → **80** spacing
+       （≥64rem）；@390 31.2 → 39px、@1440 54.4 → 68px。仍只動字級，
+       卡片／clip／--bg-cup-*／底部標籤不動。
 
      · 標題結尾原本另加裝飾 APNG（2026-10-24 使用者指示，非常駐原站元素）：
        來源 static/images/ani_{coffee,bean}_apng.png，離線縮成 176×176 的
@@ -335,8 +339,11 @@
   margin: 0;
   font-family: "Helvetica Neue", "Noto Sans TC", Helvetica, Arial, sans-serif;
   /* 2026-12-17（使用者指示「放大文字尺寸」）：26 → 32 spacing（pc 52 → 64，見下方
-     @media 64rem）；＝換成 trade-gothic 窄體前的 2026-10-24 原始字級，+23.1%。 */
-  font-size: calc(var(--spacing) * 32);
+     @media 64rem）；＝換成 trade-gothic 窄體前的 2026-10-24 原始字級，+23.1%。
+     2026-12-23 使用者再指示「.bc-lineup-page__title-text 'Coffee' and 'Bean'
+     放大文字尺寸」：32 → **40** spacing（pc 64 → **80**，×1.25）；
+     @390 31.2 → 39px、@1440 54.4 → 68px。 */
+  font-size: calc(var(--spacing) * 40);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
@@ -557,8 +564,9 @@
   }
 
   .bc-lineup-page__title {
-    /* 2026-12-17（使用者指示「放大文字尺寸」）：52 → 64 spacing（base 26 → 32 同步） */
-    font-size: calc(var(--spacing) * 64);
+    /* 2026-12-17（使用者指示「放大文字尺寸」）：52 → 64 spacing（base 26 → 32 同步）
+       2026-12-23 再放大 25%：64 → 80 spacing（base 32 → 40 同步） */
+    font-size: calc(var(--spacing) * 80);
     white-space: nowrap;
     transform-origin: 0 0;
     transition: transform 0.6s var(--lineup-ease-1), color 0.5s var(--lineup-ease-2);
