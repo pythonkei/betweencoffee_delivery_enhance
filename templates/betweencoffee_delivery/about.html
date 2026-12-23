@@ -54,6 +54,11 @@
 <!-- 2026-08-28: special.hakujuji-g.co.jp/waffle/ .reviews 水平跑馬燈整合（黑底適配）
      2026-12-03（使用者指示）：reviewsBox__text 字重 600 → 500 ⇒ 版號 20261124b → 20261124c -->
 <link rel="stylesheet" href="{% static 'css/bc-reviews.css' %}?v=20261211a" />
+<!-- 2026-12-23（使用者指示）：`.feed--video`（烘焙影片蒙版）自 index.html 整組移入本頁
+     → 位置＝`.bc-reviews-section` 正下方（markup 見該處註解）。
+     - 樣式：css/landing.css（.feed 蒙版幾何／feedScroll 跑馬燈／.feed--video 影片版規則）
+       檔案未改動，沿用 index 的版號 20260916b。 -->
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=20260916b">
 <!-- 2026-10-31（使用者指示）：eightdesign.co.jp 首頁 Concept 區 .PZL1xq_catch 的
      「同一句話 × 4 種字體輪播」動畫（純 CSS keyframes、無 JS）→ 加在 .bc-reviews-section 正下方 -->
 <link rel="stylesheet" href="{% static 'css/bc-catch.css' %}?v=20261124b" />
@@ -996,6 +1001,289 @@
 </div>
 </section>
 
+<!-- 2026-12-23（使用者指示）：「將 index.html .feed feed--video section 移到 about.html」
+     本區塊（烘焙影片蒙版 .feed--video ＋尾端 reviews overlay）自 index.html 整組移入，
+     位置＝上方 `.bc-reviews-section` 正下方。
+     · markup 未改：蒙版幾何、feedScroll 跑馬燈、reviews overlay（--lg 1.15 倍／絕對定位
+       距底 60px／上下 1px 白線）全部沿用自 index 的版本。
+     · 依賴：css/landing.css（本頁 extra_css 新增）、js/bc-feed-video.js（extra_scripts 新增）、
+       css/bc-reviews.css ＋ js/bc-reviews.js（本頁原本即已載入）。
+     · id 不重複：#feedMaskVideo 只此一處（另一組 #mask 仍在 index 的隱藏 .feed）。
+     · 首頁 index.html 該位置已移除，改留註解（不再輸出）。 -->
+<section class="feed feed--video overflow-hidden">
+    <div class="feed__video">
+        <video class="video" muted playsinline loop preload="none" aria-hidden="true"
+               data-feed-video>
+            <source src="{% static 'roasting.webm' %}" type="video/webm">
+            <source src="{% static 'media/roasting.mp4' %}" type="video/mp4">
+        </video>
+    </div>
+    <div class="feed__layer">
+        <div class="feed__layer-parts feed__layer-parts--01"></div>
+        <div class="feed__layer-parts feed__layer-parts--02"></div>
+    </div>
+    <div class="feed__mask_middle">
+        <svg id="_レイヤー_1_feedVideo" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 2430 570" fill="none">
+            <clipPath id="feedMaskVideo" clipPathUnits="objectBoundingBox" style="transform: scale(calc(1/2430), calc(1/570));">
+            <path d="m714.68,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-5.2c-1.98,0-3.6,1.37-4.83,4.08-1.24,2.73-1.86,5.82-1.86,9.28v344.44h5.2c1.97,0,3.58-1.36,4.83-4.08Z"/>
+            <path d="m2245.72,342.16V106.1h-11.88v246.46h5.2c4.45,0,6.68-3.46,6.68-10.39Z"/>
+            <path d="m1479.27,459.82c1.23-2.71,1.86-5.81,1.86-9.28V106.1h-11.88v357.81h5.2c1.97,0,3.58-1.36,4.82-4.08Z"/>
+            <path d="m0,0v570h2430V0H0Zm504.23,564.12H14.29V5.88h157.38v458.02h11.88V5.88h150.69v458.02h11.88V5.88h158.12v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V115.01c0-33.15,9.77-59.63,29.32-79.43,19.54-19.79,46.64-29.69,81.29-29.69h241.26v449.11Zm382.3,109.12h-169.99V106.1h-11.88v458.02h-170V5.88h351.87v558.24Zm382.3-109.12c0,33.16-9.78,59.64-29.32,79.43-19.56,19.8-46.65,29.69-81.29,29.69h-241.26V5.88h351.87v449.11Zm382.29-118.03h-170V106.1h-11.88v242.74h181.87v100.22h-181.87v11.88h181.87v103.18h-351.87V5.88h351.87v331.08Zm382.3-23.01c0,30.19-10.15,55.43-30.44,75.72-1.28,1.28-2.58,2.51-3.9,3.71h34.34v170.74h-169.25v-111.35h-12.62v111.35h-170V5.88h351.87v308.07Z"/>
+        </clipPath>
+        </svg>
+    </div>
+    <!-- 2026-12-10（使用者指示）：bc-reviews 跑馬燈 overlay 在影片區塊「上層」，
+         膠囊底緣距本區塊下緣 60px（第一輪 30px、第二輪再上移 30px）。
+         絕對定位（.bc-reviews-section--overlay）⇒ 不佔
+         高度、不影響 .feed__layer-parts（576/406/246px）與 .feed__video 的高度對齊；
+         z-index:3 高於上下 1.2% 深色帶（z-index:2）與影片層（z-index:-1）。 -->
+<section class="bc-reviews-section bc-reviews-section--lg bc-reviews-section--overlay" data-bc-reviews-reverse>
+    <div class="bc-reviews">
+        <div class="reviews">
+        <div class="reviewsInner">
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">唉同事？</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">你杯啡貢香嘅 ~</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">手沖尾韻</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">。 </p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">熱啡無限!</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">用五感烘焙出</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">具立體感</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">靚豆!</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">堅持</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">精煉</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">信任</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">隨心</p></div>
+        <div class="reviewsBox reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">不硬銷</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">返公司</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">慢慢嘆</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">匿埋喺葵涌嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">自己友</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">一口</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">就放空</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">餐後</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">喺</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">需要幸福感</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">沖煮</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">靈魂</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">層次</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">自製</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">高質Me Time ~</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">喚醒我的</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">不是鬧鐘</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">是咖啡</p></div>
+        <div class="reviewsMark__box">
+        <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">幫你頂住</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">每個Deadline!</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">磨豆聲</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">就</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">是</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">開店的信號</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">熱!熱!熱!</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">先鎖得住最純粹</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">最佳狀態</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">是犒賞自己</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">能量追加!</p></div>
+        <div class="reviewsBox reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">叉電</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">。</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">日常</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">行過</p></div>
+        <div class="reviewsBox reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">路過</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">叫番杯</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">延續至你嘅靈魂~</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">選豆</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">烘焙</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">到手沖</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBoxR--bgColor"><p class="notoSerif-jp reviewsBox__text">每一道</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">皆是</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">純粹</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">做個識嘆</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">同事!</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">每杯</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">裡</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">相遇</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">你的節奏</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">由我哋承包~</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">我哋奉行公平貿易</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">單一產地豆</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">堅持符合道德規範</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">驅動</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">溫暖</p></div>
+        <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">和</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">留白</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">烘焙出嚟</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">嘅</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">豆香~</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">係為咗</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">你</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">喚醒我的</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">不是鬧鐘</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">是</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">咖啡</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">因為執著</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">所以地道</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">滿口</p></div>
+        <div class="reviewsBox reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">共鳴</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">先對得住今日!</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">配方單品</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">燻出</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">風土</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+    <div class="reviewsTarget">
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--bgColor"><p class="notoSerif-jp reviewsBox__text">萃取</p></div>
+                <div class="reviewsBox reviewsBox--maru reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">。</p></div>
+        <div class="reviewsBox reviewsBox--borderR reviewsBox--line"><p class="notoSerif-jp reviewsBox__text">平衡</p></div>
+        <div class="reviewsMark__box">
+            <div class="reviewsMark"><div class="mask reviewsMark__inner"></div></div>
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+
 <!-- 2026-10-31（使用者指示）：eightdesign.co.jp 首頁 Concept 區「.PZL1xq_catch」字體輪播
      動畫移植（位置＝.bc-reviews-section 正下方、.bc-flor-menu 之前）。
      · 機制：3 行 × 每行 4 個「同一句話、不同字體處理」的 span，絕對定位疊在同一格；
@@ -1662,6 +1950,9 @@
 <script src="{% static 'js/bc-bean-product.js' %}?v=20260904c"></script>
 <!-- 2026-08-28: hakujuji waffle .reviews 水平跑馬燈動畫（GSAP x:0→-半寬、repeat:-1、線性 ~80px/s） -->
 <script src="{% static 'js/bc-reviews.js' %}?v=20261124b"></script>
+<!-- 2026-12-23（使用者指示）：bc-feed-video.js 隨 `.feed--video` 自 index.html 移入本頁
+     （IntersectionObserver 控制底層影片 preload/play；檔案未改動，沿用版號 20260916a）。 -->
+<script src="{% static 'js/bc-feed-video.js' %}?v=20260916a"></script>
 <!-- 2026-08-31: sake-shirakiku.jp products/vibran product-mv staff-comment 輪播動畫 -->
 <script src="{% static 'js/bc-sake-mv.js' %}?v=20260831a"></script>
 <!-- 2026-09-01: fujiya-peko.co.jp/cakebrand #photo_area 鎖定頁面動畫（Waypoint copy 切換 + GSAP ScrollTrigger mask scrub） -->
