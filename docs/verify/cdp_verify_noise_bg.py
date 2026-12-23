@@ -4,13 +4,14 @@
 背景（2026-12-23，使用者指示「雜訊 noise 背景動態效果不是只加在頁尾，而是整個頁面
 都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」）
   · 模板 partials/bc_noise_bg.html（index.html 的 bcc_footer）；CSS static/css/bc-noise-bg.css、
-    JS static/js/bc-noise-bg.js（?v=20261223b）。
+    JS static/js/bc-noise-bg.js（?v=20261223c）。
   · 第一版的 `.bc-nf` 頁尾模組已刪除 ⇒ 首頁不該再有 `.bc-nf`。
   · `.bc-sf` 三檔（partial／css／js）恢復載入於首頁。
 
 檢查項目
   A（1440×900 首頁，頁頂）
-    A1 .bc-nbg 1 個：position fixed、z-index 9980、pointer-events none、rect = 視窗
+    A1 .bc-nbg 1 個：position fixed、z-index -1（在內容之下、body 背景之上）、
+       pointer-events none、rect = 視窗
     A2 首頁：0 個 .bc-nf、1 個 .bc-sf 且 <footer> 就是 .bc-sf（頁尾已還原）
     A3 2 層 grain（fine／soft）＋2 張 feTurbulence（fractalNoise）；顆粒已調小
        （fine baseFrequency ≥ 1.0、soft ≥ 0.8；numOctaves = 2）
@@ -23,7 +24,7 @@
     B1 仍是 fixed 覆蓋視窗（rect 不變）、仍 .is-live、running
   C（390×844 首頁）
     C1 無水平溢出；soft 層 display:none；fine running
-    C2 rect 覆蓋視窗、z-index 9980、pointer-events none
+    C2 rect 覆蓋視窗、z-index -1、pointer-events none
     C3 0 console error／4xx
   D（回歸 /about/）
     D1 .bc-sf 仍 1 個、0 個 .bc-nbg、沒載入 bc-noise-bg.css
@@ -215,8 +216,8 @@ async def main():
         print("   filters:", json.dumps(a["filters"], ensure_ascii=False))
         print("   grains:", json.dumps(a["grains"], ensure_ascii=False))
 
-        REPORT.check("A1 .bc-nbg：position fixed、z 9980、pointer-events none、rect = 視窗(不含捲軸)",
-                     a["nBg"] == 1 and a["pos"] == "fixed" and a["z"] == "9980"
+        REPORT.check("A1 .bc-nbg：position fixed、z -1（內容之下）、pointer-events none、rect = 視窗(不含捲軸)",
+                     a["nBg"] == 1 and a["pos"] == "fixed" and a["z"] == "-1"
                      and a["pe"] == "none"
                      and a["rect"] == [0, 0, a["cw"], a["ch"]],
                      (a["nBg"], a["pos"], a["z"], a["pe"], a["rect"], a["cw"], a["ch"]))
@@ -287,8 +288,8 @@ async def main():
                      c["scrollW"] <= c["vw"] and bool(cs_) and cs_[0]["display"] == "none"
                      and bool(cf) and cf[0]["play"] == "running",
                      (c["scrollW"], c["vw"], cs_, cf))
-        REPORT.check("C2 390：rect = 視窗、z 9980、pointer-events none",
-                     c["rect"] == [0, 0, c["cw"], c["ch"]] and c["z"] == "9980"
+        REPORT.check("C2 390：rect = 視窗、z -1、pointer-events none",
+                     c["rect"] == [0, 0, c["cw"], c["ch"]] and c["z"] == "-1"
                      and c["pe"] == "none",
                      (c["rect"], c["cw"], c["ch"], c["z"], c["pe"]))
         REPORT.check("C3 390：0 console error／4xx", not errors and not bad, (errors[:3], bad[:3]))

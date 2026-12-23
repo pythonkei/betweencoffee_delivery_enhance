@@ -12,25 +12,26 @@
         （alpha＝4.4×R−2.45 ⇒ 只有最亮的像素透出；深底＝稀疏白點，不是灰霧）。
      ② 真的掛 filter 的是 .bc-nbg__grain::before（不透明底）；grain 自己只被
         transform 位移 ⇒ 濾鏡點陣圖算一次就快取，動畫由合成器搬圖層。
-     ③ 流動＝step-end keyframes 階梯位移（細 0.6s／柔 1.1s，位移 ≤4%；
-        inset:-12% 超尺寸 ⇒ 四邊永不放空）。
+     ③ 流動＝step-end keyframes 階梯位移（細 1.2s／柔 2.2s ⇒ 每格 120／314ms，
+        位移 ≤4%；inset:-12% 超尺寸 ⇒ 四邊永不放空）。
+        12-23 依使用者指示「雜訊閃爍動態調慢一點」：原 0.6s／1.1s（每格 60／157ms）。
      ④ 省電：CSS 預設 paused，JS 載完閒置才加 .is-live；分頁隱藏→移除 class。
         prefers-reduced-motion:reduce ⇒ 不動；≤767px 不畫柔焦層（少一層全螢幕濾鏡）。
    顆粒大小（2026-12-23 第二版依指示「調小」）：
      細 grain baseFrequency 0.9 → 1.2、柔焦層 0.55 → 0.85、octaves 3 → 2
      （frequency 越高＝每像素內起伏越多＝顆粒越小；octaves 少＝少結塊）。
-   層級（z-index:9980）：
-     高於：頁面內容（≤5000 如 .bc-sake-mv）、.bc-top-blur(90)、navbar(100)、
-           .tax-nav(200)、#bc-deco-carousel；
-     低於：.bc-navbar-brand-fixed(9990)（品牌字保持乾淨）、購物車遮罩 9998／
-           抽屜 9999、toast 10000、#bc-fullmenu 99995、.bc-attract-buy 99999、
-           #bc-floating-cart 100000 ⇒ 開抽屜／全頁選單／浮動購物車時不被顆粒干擾。
+   層級（z-index:-1；2026-12-23 依使用者指示「雜訊閃爍動態影響閱讀頁面內容」調整）：
+     原本 9980＝蓋在內容之上，閃動時文字／照片都被顆粒掃到（影響閱讀）。改成 -1 ⇒
+     負層：body 背景圖（bg_4.jpg，畫在最底）之上、所有頁面內容之下（含 navbar 100、
+     .bc-page-content、.bc-top-blur 90、抽屜 9998/9999、toast 10000、#bc-fullmenu 99995、
+     #bc-floating-cart 100000、footer.bc-sf z1）⇒ 透明／深底區仍看得到顆粒
+     （12-23 實測：與關掉雜訊層相比 24% 像素有變化），文字、照片、卡片完全不吃顆粒。
    ============================================================ */
 
 .bc-nbg {
     position: fixed;
     inset: 0;
-    z-index: 9980;
+    z-index: -1;                          /* 在頁面內容之下、body 背景圖之上 ⇒ 不影響閱讀 */
     overflow: hidden;
     pointer-events: none;
     contain: strict;                    /* 版面／繪製都限縮在此層，重排不外溢 */
@@ -72,12 +73,14 @@
     opacity: .075;                      /* 柔焦層（≥768 才有） */
 }
 
+/* 12-23 依使用者指示「雜訊閃爍動態調慢一點」：.6s／1.1s → 1.2s／2.2s
+   （每格 60／157ms → 120／314ms；step-end 一格一跳，位移表不變）。 */
 .bc-nbg__grain--fine {
-    animation: bc-nbg-flow-fine .6s step-end infinite;
+    animation: bc-nbg-flow-fine 1.2s step-end infinite;
 }
 
 .bc-nbg__grain--soft {
-    animation: bc-nbg-flow-soft 1.1s step-end infinite;
+    animation: bc-nbg-flow-soft 2.2s step-end infinite;
 }
 
 /* JS 閒置後才加 .is-live；沒 JS ＝ 靜態雜訊（不吃 CPU） */

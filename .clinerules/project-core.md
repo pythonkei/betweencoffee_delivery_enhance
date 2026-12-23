@@ -58,7 +58,7 @@
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky 取代 GSAP pin、`--bmh-p` 視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁＋about 中段**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |
-| `bc-noise-bg.css/js`、`partials/bc_noise_bg.html` | **首頁全頁雜訊層 `.bc-nbg`（12-23 起）**：fixed z 9980、feTurbulence 細顆粒×2＋階梯位移（`docs/noise-bg.md`） |
+| `bc-noise-bg.*`、`bc_noise_bg.html` | **首頁全頁雜訊層 `.bc-nbg`**：fixed z **-1**（內容之下）、feTurbulence 細顆粒×2＋階梯 1.2s／2.2s（`docs/noise-bg.md`） |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
