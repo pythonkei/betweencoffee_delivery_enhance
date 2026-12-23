@@ -50,7 +50,7 @@
           rotate 不佔版面 ⇒ wrapper 用 padding-block 補回「轉 45° 後多出來的 ~0.2×寬」，
           才不會壓到上面的文字塊與下面的 #bc-deco-carousel。
    ◎ 濾鏡 id 逐實例唯一（duo／text／boy）：partial 在根元素 inline style 寫
-     --bc-sticker-f-light/-flip/-shadow/-fill = url(#bc-sticker-*-<key>)，
+     --bc-sticker-f-shadow/-fill = url(#bc-sticker-*-<key>)（12-23 起 -light／-flip 已移除），
      下方 CSS 的 filter: var(--bc-sticker-f-*) 取用 ⇒ 同頁三張各吃自己的 fePointLight。
 
    ◎ 幾何：貼紙要「貼在杯子右上角」，而杯子的位置是 canvas 高＝格高 84%、
@@ -152,14 +152,14 @@
     transform: rotate(calc(-1 * var(--peel-direction)));
 }
 
-/* 亮面：點光源濾鏡（JS 只改 fePointLight 的 x／y）
-   ⚠ 濾鏡 id 逐實例不同（--bc-sticker-f-* 由 partial 的 inline style 帶入） */
-.bc-sticker__lighting {
-    filter: var(--bc-sticker-f-light);
-}
-
+/* 亮面：原站 .sticker-lighting{filter:url(#pointLight)}。
+   ⚠ 2026-12-23 使用者指示「正常狀態無需打光」：游標打光移除後，固定座標
+     (100,100) 的 feSpecularLighting 會在貼紙上留下一塊固定的白亮面 ⇒ 與原照片
+     看起來不一樣。這裡改成不套任何亮面濾鏡 ⇒ 貼紙＝原圖本身，只留
+     .bc-sticker__main 的落影（--bc-sticker-f-shadow）與紙背填灰（--bc-sticker-f-fill）。 */
+.bc-sticker__lighting,
 .bc-sticker__lighting--flip {
-    filter: var(--bc-sticker-f-flip);
+    filter: none;
 }
 
 .bc-sticker__image {

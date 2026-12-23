@@ -6,8 +6,8 @@
   2026-12-14 第二版（使用者指示）：「我要 100% 一模一樣，也要使用他們的圖片」
   - markup **逐行對照原站**（Next.js bundle 的 PeelSticker）：
       wrapper（本檔 .bc-sticker）              → 原站 .absolute.w-[15vw]
-        ├─ <svg> 4 個濾鏡                      → 原站同一個 <svg>（pointLight／pointLightFlipped／
-        │                                         dropShadow／expandAndFill）
+        ├─ <svg> 濾鏡                          → 原站同一個 <svg>（dropShadow／expandAndFill；
+        │                                         12-23 起 pointLight／pointLightFlipped 已移除）
         └─ .bc-sticker__container              → .sticker-container（--peel-amount 掛這裡）
              ├─ .bc-sticker__main              → .sticker-main（clip-path：撕紙線以下＝正面）
              │    └─ .bc-sticker__lighting     → .sticker-lighting（filter:pointLight）
@@ -23,7 +23,7 @@
        sticker_end='50'
     三個實例共用本 partial／bc-sticker.css／bc-sticker.js，只靠 include 參數區分：
       sticker_key    濾鏡 id 後綴（duo／text／boy）。同頁多份時 id 必須唯一，否則
-                     <fePointLight> 會全部指到第一份（同 bc_who_content 的 wwa_sfx 教訓）。
+                     <filter> 會全部指到第一份（同 bc_who_content 的 wwa_sfx 教訓）。
       sticker_img    貼紙圖 static 路徑；sticker_img_v＝圖檔版號（WhiteNoise 快取 1 年）。
       sticker_class  根元素樣式類（bc-sticker--duo／--text／--boy，定位在各 CSS 規則）。
       sticker_start／sticker_end  ScrollTrigger 的 start／end 百分比（數字字串、不帶 %；
@@ -40,30 +40,13 @@
     --bc-sticker-f-*（下方 inline style，帶各實例自己的 id）取用，見 bc-sticker.css。
 {% endcomment %}
 <div class="bc-sticker {{ sticker_class }}" data-bc-sticker aria-hidden="true"{% if sticker_start %} data-bc-sticker-start="{{ sticker_start }}"{% endif %}{% if sticker_end %} data-bc-sticker-end="{{ sticker_end }}"{% endif %}
-     style="--bc-sticker-f-light: url(#bc-sticker-light-{{ sticker_key }}); --bc-sticker-f-flip: url(#bc-sticker-light-flip-{{ sticker_key }}); --bc-sticker-f-shadow: url(#bc-sticker-shadow-{{ sticker_key }}); --bc-sticker-f-fill: url(#bc-sticker-fill-{{ sticker_key }});">
+     style="--bc-sticker-f-shadow: url(#bc-sticker-shadow-{{ sticker_key }}); --bc-sticker-f-fill: url(#bc-sticker-fill-{{ sticker_key }});">
     <svg class="bc-sticker__defs" width="0" height="0" focusable="false">
         <defs>
-            <!-- 正面亮面：點光源（2026-12-23 起固定座標；原本由 JS 跟著游標改 x／y） -->
-            <filter id="bc-sticker-light-{{ sticker_key }}">
-                <feGaussianBlur stdDeviation="1" result="blur" />
-                <feSpecularLighting result="spec" in="blur" specularExponent="100"
-                                    specularConstant="0.1" lighting-color="#ffffff">
-                    <fePointLight data-bc-sticker-light x="100" y="100" z="300" />
-                </feSpecularLighting>
-                <feComposite in="spec" in2="SourceGraphic" result="lit" />
-                <feComposite in="lit" in2="SourceAlpha" operator="in" />
-            </filter>
-            <!-- 背面亮面：原站 specularConstant = 7 × lighting-constant（散得開、亮得多），
-                 光源 y 取鏡射（flap 為 scaleY(-1)） -->
-            <filter id="bc-sticker-light-flip-{{ sticker_key }}">
-                <feGaussianBlur stdDeviation="10" result="blur" />
-                <feSpecularLighting result="spec" in="blur" specularExponent="100"
-                                    specularConstant="0.7" lighting-color="#ffffff">
-                    <fePointLight data-bc-sticker-light-flip x="100" y="100" z="300" />
-                </feSpecularLighting>
-                <feComposite in="spec" in2="SourceGraphic" result="lit" />
-                <feComposite in="lit" in2="SourceAlpha" operator="in" />
-            </filter>
+            <!-- 2026-12-23 使用者指示「正常狀態無需打光」：原站的兩個 feSpecularLighting 亮面濾鏡
+                 （pointLight／pointLightFlipped，id=bc-sticker-light{,-flip}-<key>）已移除，
+                 bc-sticker.css 的 .bc-sticker__lighting／--flip 也改成 filter:none
+                 ⇒ 貼紙＝原照片本身，不再有白亮面。 -->
             <!-- 貼紙落影：原站 dx2 / dy4 / stdDeviation 3×0.6 / opacity 0.6 -->
             <filter id="bc-sticker-shadow-{{ sticker_key }}">
                 <feDropShadow dx="2" dy="4" stdDeviation="1.8"

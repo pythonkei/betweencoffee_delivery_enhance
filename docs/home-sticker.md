@@ -3,6 +3,7 @@
 > 移植來源：<https://www.cravburgers.shop/> 的 `.sticker-container`
 > （Next.js chunk 內的 PeelSticker 元件）——**markup／CSS／濾鏡／JS 全部逐字照抄**，
 > 貼紙圖也是原站的圖（使用者指示「100% 一模一樣、也要用他們的圖」）。
+> **唯一例外**：12-23 起亮面濾鏡（游標打光）整組移除 ⇒ 貼紙＝原圖本身（見 §2-2）。
 > 首頁 `#bc-deco-who` 內共 **3 張**（第三版 12-14 同日加第 2、3 張）：
 
 | key | class | 原站圖 | 我們的位置 | triggers |
@@ -14,7 +15,7 @@
 | 項目 | 值 |
 |---|---|
 | markup | `templates/betweencoffee_delivery/partials/bc_sticker.html`（可參數化：sticker_key／sticker_img／sticker_img_v／sticker_class／sticker_start／sticker_end） |
-| 樣式 | `static/css/bc-sticker.css`（index.html `?v=20261223a`） |
+| 樣式 | `static/css/bc-sticker.css`（index.html `?v=20261223b`） |
 | 腳本 | `static/js/bc-sticker.js`（同上） |
 | 素材 | `deco_sticker.png`（原站 `burgerselfie.png`：600×900、palette 72KB）、`deco_sticker_burger.webp`（原站 `burger.webp` 原檔 376×293、34KB）、`deco_sticker_boy.png`（原站 `burger-boy.png`：600×619、palette 94KB） |
 | include | 杯子那張：`bc_deco_duo.html` 內 `{% if deco_sticker %}`（首頁 `with deco_sticker=1` ⇒ **about 頁不會出現**）；另兩張直接寫在 `index.html` 的 `#bc-deco-who` |
@@ -24,21 +25,22 @@
 ```
 .bc-sticker__artboard          ← 只有 duo 那張有：我們的定位層（複製 canvas 盒子，artboard 座標系）
 └ .bc-sticker[data-bc-sticker] ← 原站 .absolute.w-[15vw]；ScrollTrigger 的 trigger
-  ├ svg.bc-sticker__defs        ← 4 個濾鏡：bc-sticker-{light,light-flip,shadow,fill}-<key>
+  ├ svg.bc-sticker__defs        ← 2 個濾鏡：bc-sticker-{shadow,fill}-<key>
+  │                               （原站 4 個；12-23 起 light／light-flip 亮面已移除）
   └ .bc-sticker__container[data-bc-sticker-peel]  ← --peel-amount 寫在這
     ├ .bc-sticker__main          ← clip-path：撕紙線「以下」＝正面
-    │ └ .bc-sticker__lighting    ← filter:var(--bc-sticker-f-light)
+    │ └ .bc-sticker__lighting    ← filter:none（原站 pointLight；12-23 起不打光）
     │   └ img.bc-sticker__image
     └ .bc-sticker__flap          ← top:-100%+2*peel-y、scaleY(-1)（紙背往上翻）
-      └ .bc-sticker__lighting--flip ← filter:var(--bc-sticker-f-flip)
+      └ .bc-sticker__lighting--flip ← filter:none（同上）
         └ img.bc-sticker__image--back ← filter:var(--bc-sticker-f-fill) ⇒ 剪影填 #b3b3b3
 ```
 
-**濾鏡 id 逐實例唯一**：同頁 3 份 `<fePointLight>` 必須各自一組 id，否則全部指到第一份。
-partial 在根元素 inline style 寫 `--bc-sticker-f-{light,flip,shadow,fill}: url(#bc-sticker-*-<key>)`，
+**濾鏡 id 逐實例唯一**：同頁 3 份 `<filter>` 必須各自一組 id，否則全部指到第一份。
+partial 在根元素 inline style 寫 `--bc-sticker-f-{shadow,fill}: url(#bc-sticker-*-<key>)`，
 CSS 用 `filter: var(--bc-sticker-f-*)` 取用（`.bc-sticker--flat` 的 `!important` 仍可覆蓋）。
 
-濾鏡參數（原站值）：pointLight blur 1／specularConstant **0.1**；pointLightFlipped
+濾鏡參數（原站值，12-23 起兩個 pointLight 已移除、僅列存查）：pointLight blur 1／specularConstant **0.1**；pointLightFlipped
 blur 10／specularConstant **0.7**（＝7×0.1）；dropShadow dx2 dy4 stdDeviation 1.8
 opacity .6；expandAndFill flood `rgb(179,179,179)`。
 CSS 變數：`--sticker-p:20%`、`--sticker-rotate:30deg`、`--peel-direction:0deg`。
@@ -48,12 +50,13 @@ CSS 變數：`--sticker-p:20%`、`--sticker-rotate:30deg`、`--peel-direction:0d
 1. **撕紙（scroll scrub）**：`--peel-amount` 1 → 0。peel=1 整張看不見（正面與 flap
    都在盒外）；peel 下降＝撕紙線往上掃，**正面（線以下）從下方長出來、紙背（線以上）
    由 flap 鏡射呈現**——就是原站「由下往上貼上去」的效果。
-2. ~~**游標打光**~~（**2026-12-23 依使用者指示移除**：「index.html 移除 3 個
-   `.bc-sticker__main` 滑鼠懸停效果」）：原本 `mousemove` 改 `<fePointLight>` x/y
-   （flip 那組 `y = 高 − y`）；現在不綁 mousemove，光源固定在 markup 座標 `(100,100)`
-   ⇒ 外觀＝原本游標不在貼紙上時的靜態模樣；`.bc-sticker` 也改 `pointer-events:none`。
+2. ~~**游標打光**~~ **整組移除（2026-12-23 使用者指示）**：先依「index.html 移除 3 個
+   `.bc-sticker__main` 滑鼠懸停效果」拿掉 `mousemove`，再依「**正常狀態無需打光**」把亮面
+   濾鏡整組拿掉（partial 的兩個 `feSpecularLighting` ＋ CSS `.bc-sticker__lighting`／`--flip`
+   改 `filter:none`）——因為固定座標 `(100,100)` 的光源會在貼紙上留一塊白亮面、與原照片
+   不同。現在貼紙＝原圖本身，只留落影＋紙背灰；`.bc-sticker` 為 `pointer-events:none`。
 3. **降級**：`(pointer:coarse)` 或 Safari ⇒ 根元素加 `.bc-sticker--flat`（＝原站
-   `simple-effects`：關掉 3 組 SVG 濾鏡、背面改成鏡射的正面圖、只留 CSS drop-shadow）。
+   `simple-effects`：關掉 SVG 濾鏡、背面改成鏡射的正面圖、只留 CSS drop-shadow）。
    `prefers-reduced-motion: reduce` ⇒ peel 固定 0。
 
 ## 3. 觸發公式（原站 ScrollTrigger `start:'-120% 50%'`、`end:'30% 50%'`、`scrub:1`）

@@ -976,8 +976,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        貼紙留在 0（＝貼紙在杯子後面）。
      2026-12-23（使用者指示）「index.html 移除 3 個 .bc-sticker__main 滑鼠懸停效果」：
      游標打光（.bc-sticker 的 pointer-events:auto → none；bc-sticker.js 不再綁 mousemove）
-     ⇒ 版號 20261214c → 20261223a。撕紙（scroll）行為不變。 -->
-<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261223a">
+     ⇒ 版號 20261214c → 20261223a。撕紙（scroll）行為不變。
+     同日再依「正常狀態無需打光」：亮面濾鏡整組拿掉（partial 的 feSpecularLighting 兩組
+     ＋ CSS .bc-sticker__lighting／--flip 改 filter:none）⇒ 貼紙＝原照片，只留落影＋紙背灰
+     ⇒ 版號 20261223a → **20261223b**。 -->
+<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261223b">
 <!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
      每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
      .bc-deco-carousel，與其他模組不共用選擇器。
