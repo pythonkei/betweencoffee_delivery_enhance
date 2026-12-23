@@ -14,7 +14,7 @@
 | 項目 | 值 |
 |---|---|
 | markup | `templates/betweencoffee_delivery/partials/bc_sticker.html`（可參數化：sticker_key／sticker_img／sticker_img_v／sticker_class／sticker_start／sticker_end） |
-| 樣式 | `static/css/bc-sticker.css`（index.html `?v=20261214c`） |
+| 樣式 | `static/css/bc-sticker.css`（index.html `?v=20261223a`） |
 | 腳本 | `static/js/bc-sticker.js`（同上） |
 | 素材 | `deco_sticker.png`（原站 `burgerselfie.png`：600×900、palette 72KB）、`deco_sticker_burger.webp`（原站 `burger.webp` 原檔 376×293、34KB）、`deco_sticker_boy.png`（原站 `burger-boy.png`：600×619、palette 94KB） |
 | include | 杯子那張：`bc_deco_duo.html` 內 `{% if deco_sticker %}`（首頁 `with deco_sticker=1` ⇒ **about 頁不會出現**）；另兩張直接寫在 `index.html` 的 `#bc-deco-who` |
@@ -48,11 +48,13 @@ CSS 變數：`--sticker-p:20%`、`--sticker-rotate:30deg`、`--peel-direction:0d
 1. **撕紙（scroll scrub）**：`--peel-amount` 1 → 0。peel=1 整張看不見（正面與 flap
    都在盒外）；peel 下降＝撕紙線往上掃，**正面（線以下）從下方長出來、紙背（線以上）
    由 flap 鏡射呈現**——就是原站「由下往上貼上去」的效果。
-2. **游標打光**：`mousemove` 改 `<fePointLight>` 的 x/y（flip 那組 `y = 高 − y`），
-   用 `feSpecularLighting` 做亮面。
+2. ~~**游標打光**~~（**2026-12-23 依使用者指示移除**：「index.html 移除 3 個
+   `.bc-sticker__main` 滑鼠懸停效果」）：原本 `mousemove` 改 `<fePointLight>` x/y
+   （flip 那組 `y = 高 − y`）；現在不綁 mousemove，光源固定在 markup 座標 `(100,100)`
+   ⇒ 外觀＝原本游標不在貼紙上時的靜態模樣；`.bc-sticker` 也改 `pointer-events:none`。
 3. **降級**：`(pointer:coarse)` 或 Safari ⇒ 根元素加 `.bc-sticker--flat`（＝原站
-   `simple-effects`：關掉 3 組 SVG 濾鏡、背面改成鏡射的正面圖、只留 CSS drop-shadow），
-   且不掛 mousemove。`prefers-reduced-motion: reduce` ⇒ peel 固定 0。
+   `simple-effects`：關掉 3 組 SVG 濾鏡、背面改成鏡射的正面圖、只留 CSS drop-shadow）。
+   `prefers-reduced-motion: reduce` ⇒ peel 固定 0。
 
 ## 3. 觸發公式（原站 ScrollTrigger `start:'-120% 50%'`、`end:'30% 50%'`、`scrub:1`）
 
@@ -118,8 +120,9 @@ JS 讀進來 ÷100）：只有 boy 那張原站另給 `['-0% 50%','50% 50%']` �
   `top:-100% + 2*peel-y` ＋ `scaleY(-1)` ＋ clip 線以上；在深底上看起來偏灰是正常的。
 - `.bc-sticker__defs` 必須 `display:block`（原站靠 Tailwind preflight 的 `svg{display:block}`；
   少了它 inline svg 會撐出 line box，外層高度多 ~25px ⇒ trigger h 也錯）。
-- **打光監聽掛在 `.bc-deco-duo__half`**：貼紙在 canvas（z1）下面，canvas 蓋住整個
-  artboard ⇒ `.sticker-container` 自己收不到 mousemove；座標仍換算成 container 盒子。
+- ~~**打光監聽掛在 `.bc-deco-duo__half`**~~：2026-12-23 起整段游標打光已移除（不再綁
+  mousemove、`.bc-sticker` 改 `pointer-events:none`）；當時是因為貼紙在 canvas（z1）下面、
+  canvas 蓋住整個 artboard ⇒ `.sticker-container` 自己收不到 mousemove。
 - z-index：`.bc-sticker__artboard` 0、`canvas`／`fallback img` 1（規則在 `bc-sticker.css` 最後）。
 - `.bc-deco-duo__half` 是 `overflow:hidden` ⇒ 貼紙往上推會被裁。
 - 改這三支檔（css/js/html）與圖檔要同步升 `?v=`（WhiteNoise 快取 1 年）。

@@ -43,7 +43,7 @@
      style="--bc-sticker-f-light: url(#bc-sticker-light-{{ sticker_key }}); --bc-sticker-f-flip: url(#bc-sticker-light-flip-{{ sticker_key }}); --bc-sticker-f-shadow: url(#bc-sticker-shadow-{{ sticker_key }}); --bc-sticker-f-fill: url(#bc-sticker-fill-{{ sticker_key }});">
     <svg class="bc-sticker__defs" width="0" height="0" focusable="false">
         <defs>
-            <!-- 正面亮面：點光源跟著游標（JS 只改 x／y） -->
+            <!-- 正面亮面：點光源（2026-12-23 起固定座標；原本由 JS 跟著游標改 x／y） -->
             <filter id="bc-sticker-light-{{ sticker_key }}">
                 <feGaussianBlur stdDeviation="1" result="blur" />
                 <feSpecularLighting result="spec" in="blur" specularExponent="100"

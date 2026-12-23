@@ -973,8 +973,11 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      第三版（同日）：同一個 partial 再掛兩張 —— .bc-deco-who__text 內（文字左下角、疊在文字上）
      ＋ .bc-deco-who__text 下方；三張靠 sticker_key（duo／text／boy）各有一組濾鏡 id。
      ⚠ 必須排在 bc-deco-who.css 之後：本檔最後兩條規則把 canvas／fallback 的 z-index 提到 1，
-       貼紙留在 0（＝貼紙在杯子後面）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261214c">
+       貼紙留在 0（＝貼紙在杯子後面）。
+     2026-12-23（使用者指示）「index.html 移除 3 個 .bc-sticker__main 滑鼠懸停效果」：
+     游標打光（.bc-sticker 的 pointer-events:auto → none；bc-sticker.js 不再綁 mousemove）
+     ⇒ 版號 20261214c → 20261223a。撕紙（scroll）行為不變。 -->
+<link rel="stylesheet" href="{% static 'css/bc-sticker.css' %}?v=20261223a">
 <!-- 2026-12-10（使用者指示）：新增「裝飾線稿輪播」（#bc-deco-who 正下方、640px 正方形、
      每 3 秒切換、切換走「Follow Your Rhythm」的 goo 揭示）。樣式 scoped 在
      .bc-deco-carousel，與其他模組不共用選擇器。
@@ -1252,10 +1255,12 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <script src="{% static 'js/bc-deco-rive.js' %}?v=20261209c"></script>
 <!-- 2026-12-14（使用者指示）：「可撕貼紙」互動（原生 scroll + rAF，不依賴 GSAP／ScrollTrigger）。
      行為：① 捲動時把貼紙逐步貼平（對譯原站 ScrollTrigger start '-120% 50%'／end '30% 50%'／scrub 1）
-           ② 游標移動時改 <fePointLight> 座標做亮面
-           ③ (pointer: coarse) 或 Safari → 只留 CSS 陰影；prefers-reduced-motion → 直接貼平
+           ② (pointer: coarse) 或 Safari → 只留 CSS 陰影；prefers-reduced-motion → 直接貼平
+           ③ 2026-12-23（使用者指示）「index.html 移除 3 個 .bc-sticker__main 滑鼠懸停效果」
+              ⇒ 原本的游標打光（② mousemove 改 fePointLight）已整段拿掉，光源固定 markup 座標
+                 ⇒ 版號 20261214c → 20261223a
      掛載：partials/bc_sticker.html（首頁 #bc-deco-who 的 .bc-deco-duo 內）。 -->
-<script src="{% static 'js/bc-sticker.js' %}?v=20261214c"></script>
+<script src="{% static 'js/bc-sticker.js' %}?v=20261223a"></script>
 <!-- 2026-10-27（使用者指示）：sukima capabilities-gallery 動畫隨模組自 about.html 移入本頁
      （原生 scroll + requestAnimationFrame，不依賴 GSAP／ScrollTrigger；about 已不再載入）。 -->
 <script src="{% static 'js/bc-capabilities.js' %}?v=20261206a"></script>

@@ -6,7 +6,7 @@
      同日第二版：「我要 100% 一模一樣，也要使用他們的圖片」）
 
    markup：partials/bc_sticker.html（bc_deco_duo.html 以 deco_sticker=1 條件式 include）
-   腳本：static/js/bc-sticker.js（滾動撕紙進度 + 游標打光）
+   腳本：static/js/bc-sticker.js（滾動撕紙進度；游標打光已於 2026-12-23 依使用者指示移除）
    素材：static/images/deco_sticker.png（＝原站 /img/burgerselfie.png）
 
    ------------------------------------------------------------
@@ -77,13 +77,16 @@
     aspect-ratio: 1 / 1;
     transform: translate(-50%, -50%) var(--bc-deco-xform);
     z-index: 0;
-    pointer-events: none;            /* 只有貼紙本身吃游標（打光需要） */
+    pointer-events: none;            /* 貼紙層不吃游標（2026-12-23 起整組貼紙都不吃） */
 }
 
 /* ---------- 貼紙本體（＝原站外層 .absolute.w-[15vw]，也是 ScrollTrigger 的 trigger） ---------- */
 .bc-sticker {
     position: absolute;
-    pointer-events: auto;
+    /* 2026-12-23 依使用者指示「index.html 移除 3 個 .bc-sticker__main 滑鼠懸停效果」：
+       原本是 pointer-events: auto（註解：只有貼紙本身吃游標，打光需要）；游標打光
+       已從 bc-sticker.js 拿掉 ⇒ 改 none，游標／點擊直接穿過裝飾層。 */
+    pointer-events: none;
 
     /* 原站 PeelSticker 的預設參數（值一字不差） */
     --sticker-rotate: 30deg;

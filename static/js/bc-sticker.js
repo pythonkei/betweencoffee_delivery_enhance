@@ -32,13 +32,18 @@
               scrub:1 的追趕感＝一階落後濾波（時間常數 0.45s，見 SCRUB_TAU），
               rAF 只在還沒收斂時排隊，靜止即停（不長駐迴圈）。
               trigger 是「貼紙自己的盒子」（原站 w-[15vw] 那層），不是 artboard。
-     ② 游標打光
+     ② 游標打光（**2026-12-23 依使用者指示「index.html 移除 3 個
+        .bc-sticker__main 滑鼠懸停效果」已移除**）
+        （以下兩行是原站／本檔原本的做法，保留作沿革；實作已拿掉）
         原站：.sticker-container 上監聽 mousemove，
               rect = container.getBoundingClientRect()
               pointLight        ← (clientX − rect.left, clientY − rect.top)
               pointLightFlipped ← 同上但 y = rect.height − y
               （peel-direction 恰為 180deg 時把 flipped 光源移到 −1000 關掉）
-        本檔：一模一樣（座標系＝ container 自身盒子）。
+        本檔：一模一樣（座標系＝ container 自身盒子）。**2026-12-23 已移除**：
+        不再監聽 mousemove ⇒ 兩顆 fePointLight 停在 markup 的固定座標
+        (x=100, y=100)，外觀＝原本「游標不在貼紙上」的靜態模樣，游標移過
+        不再有亮面跑動；撕紙（scroll）行為完全不變。
      ③ 降級
         原站：(pointer: coarse) 或 Safari（非 Chrome／Android 的 WebKit）
               ⇒ 外層加 `simple-effects`（CSS 關掉 3 組 SVG 濾鏡、只留一層 drop-shadow），
@@ -57,8 +62,8 @@
   function Sticker(root) {
     this.root = root;                                     // 外層 wrapper（trigger）
     this.container = root.querySelector('[data-bc-sticker-peel]');
-    this.light = root.querySelector('[data-bc-sticker-light]');
-    this.lightFlip = root.querySelector('[data-bc-sticker-light-flip]');
+    // this.light／this.lightFlip（fePointLight 的兩個節點）已於 2026-12-23 移除：
+    // 游標打光拿掉後沒有人再讀寫它們，光源固定在 markup 座標 (100, 100)。
     // 原站 triggers 可逐實例傳入（%）：data-bc-sticker-start／-end；缺省＝原站預設 -120%／30%
     var s = parseFloat(root.getAttribute('data-bc-sticker-start'));
     var e = parseFloat(root.getAttribute('data-bc-sticker-end'));
@@ -131,37 +136,11 @@
     this.raf = window.requestAnimationFrame(function (t) { self.tick(t); });
   };
 
-  /* 游標打光（原站：監聽 .sticker-container 的 mousemove）
-     ⚠ 本頁的貼紙在杯子（canvas，z-index 1）「下面」，canvas 蓋住了整個 artboard 正方形
-        ⇒ 游標在貼紙範圍上其實是打在 canvas 上，container 收不到 mousemove。
-        所以監聽改掛父層 .bc-deco-duo__half，座標仍換算成 container 自身盒子
-        （游標在盒子外時光源就跟著落在盒子外，貼紙上自然沒有亮面 ≈ 原站行為）。 */
-  Sticker.prototype.bindLight = function () {
-    var self = this;
-    var surface = this.root.closest('.bc-deco-duo__half') || this.root.parentElement || this.root;
-    surface.addEventListener('mousemove', function (e) {
-      var box = self.container.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      var x = e.clientX - box.left;
-      var y = e.clientY - box.top;
-      if (self.light) {
-        self.light.setAttribute('x', x.toFixed(1));
-        self.light.setAttribute('y', y.toFixed(1));
-      }
-      if (self.lightFlip) {
-        // 原站：peelDirection 為 180deg 時背面光源移出畫面（−1000）
-        var dir = Math.abs(parseFloat(getComputedStyle(self.container)
-          .getPropertyValue('--peel-direction')) % 360) || 0;
-        if (dir === 180) {
-          self.lightFlip.setAttribute('x', '-1000');
-          self.lightFlip.setAttribute('y', '-1000');
-        } else {
-          self.lightFlip.setAttribute('x', x.toFixed(1));
-          self.lightFlip.setAttribute('y', (box.height - y).toFixed(1));
-        }
-      }
-    }, { passive: true });
-  };
+  /* 游標打光（原站：監聽 .sticker-container 的 mousemove → 改寫 fePointLight x／y）
+     ⚠ 2026-12-23 依使用者指示「index.html 移除 3 個 .bc-sticker__main 滑鼠懸停效果」
+       ⇒ **整段移除、不再監聽 mousemove**（原本監聽掛在父層 .bc-deco-duo__half，
+       因為杯子 canvas 壓在貼紙上面會吃掉事件）。光源改為 markup 的固定座標
+       (x=100, y=100)，等於原本游標不在貼紙上時的靜態模樣。 */
 
   Sticker.prototype.init = function () {
     if (!this.container) {
@@ -172,7 +151,8 @@
 
     var flat = this.coarse || this.safari;
     if (flat) this.root.classList.add('bc-sticker--flat');
-    else this.bindLight();
+    // 2026-12-23：原本這裡是 else this.bindLight()（游標打光）；
+    // 依使用者指示移除滑鼠懸停效果 ⇒ 不再綁 mousemove（見上方 bindLight 區塊註解）。
 
     if (this.reduced) {                  // 停用撕紙：進去就是貼好的狀態
       this.apply(0);
