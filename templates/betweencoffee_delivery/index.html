@@ -1444,7 +1444,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        末段的 bc-noise-bg.js ＋ bc-shop-footer.js。
      · 前一天的 .bc-nf 頁尾模組（bc-noise-footer.css／js／partial、docs/home-noise-footer.md）
        已依指示刪除，改為 docs/noise-bg.md。 -->
-<link rel="stylesheet" href="{% static 'css/bc-noise-bg.css' %}?v=20261223d">
+<link rel="stylesheet" href="{% static 'css/bc-noise-bg.css' %}?v=20261223e">
 <link rel="stylesheet" href="{% static 'css/bc-shop-footer.css' %}?v=20261222c">
 <style>
   .bc-sf__main { display: none; }
@@ -1616,10 +1616,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      與 about.html 載入同一支、版號同為 20261222c。原生 JS、無 GSAP；只量 [data-bc-sf] 的
      rect 寫 --bc-sf-p，位置無關 ⇒ 當頁尾照樣運作。不需 defer（放末段確保 DOM 已就位），
      且 .bc-sf__main 被 inline 樣式隱藏後仍會跑（.bc-sf__bottom 的換位靠它）。 -->
-<!-- 2026-12-23（使用者指示）：全頁雜訊覆蓋層 .bc-nbg 的腳本，版號 20261223d。
+<!-- 2026-12-23（使用者指示）：全頁雜訊覆蓋層 .bc-nbg 的腳本，版號 20261223e。
      沒有 GSAP／rAF；只做一件事：閒置後加 .is-live（CSS 的雜訊流動預設 paused），
      分頁隱藏就移除、回來再加。不需 defer（放末段確保 DOM 已就位）。 -->
-<script src="{% static 'js/bc-noise-bg.js' %}?v=20261223d"></script>
+<script src="{% static 'js/bc-noise-bg.js' %}?v=20261223e"></script>
 <!-- 2026-12-23（使用者指示「還原 .bc-sf 頁尾」）：首頁頁尾 .bc-sf 的腳本恢復載入
      （與 about.html 同一支、版號 20261222c；檔案未改，不必升版）。 -->
 <script src="{% static 'js/bc-shop-footer.js' %}?v=20261222c"></script>
@@ -1656,7 +1656,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
     inline `.bc-sf__main{display:none}` 也已補回 extra_css）。
   · 雜訊＝全頁覆蓋層 .bc-nbg（partials/bc_noise_bg.html）：fixed 全視窗、不吃點擊，
     與頁尾無關（所以掛在 .bc-sf 之前）。模組說明見 docs/noise-bg.md。
-  · 依賴：css/bc-noise-bg.css ＋ js/bc-noise-bg.js（皆 ?v=20261223d）。
+  · 依賴：css/bc-noise-bg.css ＋ js/bc-noise-bg.js（皆 ?v=20261223e）。
   · 前一版的 .bc-nf 頁尾模組（bc-noise-footer.css／js／partial／docs/home-noise-footer.md）
     已依指示刪除，不再有 link／script／include 殘留。
 {% endcomment %}

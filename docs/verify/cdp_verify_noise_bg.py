@@ -4,17 +4,20 @@
 背景（2026-12-23，使用者指示「雜訊 noise 背景動態效果不是只加在頁尾，而是整個頁面
 都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」）
   · 模板 partials/bc_noise_bg.html（index.html 的 bcc_footer）；CSS static/css/bc-noise-bg.css、
-    JS static/js/bc-noise-bg.js（?v=20261223d）。
+    JS static/js/bc-noise-bg.js（?v=20261223e）。
   · 第一版的 `.bc-nf` 頁尾模組已刪除 ⇒ 首頁不該再有 `.bc-nf`。
   · `.bc-sf` 三檔（partial／css／js）恢復載入於首頁。
+  · 12-23 第三版「顆粒柔一點、細一點」後使用者回報「幾乎看不見」⇒ 第四版把點拉回可見
+    （alpha 3.5／3.0、blur .45／.65、opacity .16／.09、≤767 .19；閃爍維持 2s／3.6s）。
 
 檢查項目
   A（1440×900 首頁，頁頂）
     A1 .bc-nbg 1 個：position fixed、z-index -1（在內容之下、body 背景之上）、
        pointer-events none、rect = 視窗
     A2 首頁：0 個 .bc-nf、1 個 .bc-sf 且 <footer> 就是 .bc-sf（頁尾已還原）
-    A3 2 層 grain（fine／soft）＋2 張 feTurbulence（fractalNoise）；顆粒細又柔
-       （fine baseFrequency ≥ 1.5、soft ≥ 1.0；numOctaves = 1 無塊狀；含 feGaussianBlur）
+    A3 2 層 grain（fine／soft）＋2 張 feTurbulence（fractalNoise）；顆粒細又柔但不致於看不見
+       （fine baseFrequency ≥ 1.5、soft ≥ 1.0；numOctaves = 1 無塊狀；含 feGaussianBlur
+       stdDeviation ≥ .4；opacity fine ≥ .14／soft ≥ .08 ⇒ 第四版把「點」拉回可見）
     A4 grain ::before 有 filter:url(#bc-nbg-grain-*)；grain 有 bc-nbg-flow-* 動畫
        且已調慢（fine ≥ 1.5s、soft ≥ 2.5s）
     A5 閒置後 .is-live、animation-play-state = running
@@ -42,6 +45,7 @@ import base64
 import json
 import os
 import pathlib
+import time
 import urllib.request
 
 import websockets
@@ -206,6 +210,16 @@ async def main():
             (SHOT_DIR / name).write_bytes(base64.b64decode(data))
             print(f"  shot -> {SHOT_DIR / name}")
 
+        async def wait_live(timeout=5.0):
+            """.is-live 由 requestIdleCallback 加上（headless 偶爾 >4s 才輪到）⇒ 輪詢等它。"""
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                if await ev("document.querySelector('.bc-nbg')"
+                            "?.classList.contains('is-live') === true"):
+                    return True
+                await asyncio.sleep(0.25)
+            return False
+
         await send(msg("Page.enable"))
         await send(msg("Runtime.enable"))
         await send(msg("Log.enable"))
@@ -213,6 +227,7 @@ async def main():
 
         # ---------- A：1440 首頁，頁頂 ----------
         await go(URL_INDEX, 1440, 900, False, wait=4.0)
+        await wait_live()
         a = await ev(JS_BG)
         print("A:", json.dumps({k: a[k] for k in ("nBg", "nNf", "nSf", "footerIsSf", "pos", "z", "pe",
                                                   "rootClass", "rect", "vw", "vh", "cw", "ch", "scrollH")},
@@ -231,14 +246,17 @@ async def main():
         fines = [g for g in a["grains"] if "fine" in g["cls"]]
         softs = [g for g in a["grains"] if "soft" in g["cls"]]
         fby = {x["id"]: x for x in a["filters"]}
-        REPORT.check("A3 2 層 grain（fine／soft）＋2 張 feTurbulence；顆粒細又柔（bf ≥1.5／≥1.0、1 oct、有 blur）",
+        REPORT.check("A3 2 層 grain（fine／soft）＋2 張 feTurbulence；顆粒細又柔（bf ≥1.5／≥1.0、1 oct、有 blur）"
+                     "＋點看得見（opacity ≥ .14／.08）",
                      len(a["grains"]) == 2 and len(fines) == 1 and len(softs) == 1
                      and len(a["filters"]) == 2
                      and all(x["type"] == "fractalNoise" for x in a["filters"])
                      and float(fby["bc-nbg-grain-fine"]["bf"]) >= 1.5
                      and float(fby["bc-nbg-grain-soft"]["bf"]) >= 1.0
                      and all(x["oct"] == "1" for x in a["filters"])
-                     and all(float(x["blur"] or 0) >= 0.4 for x in a["filters"]),
+                     and all(float(x["blur"] or 0) >= 0.4 for x in a["filters"])
+                     and float(fines[0]["opacity"]) >= 0.14
+                     and float(softs[0]["opacity"]) >= 0.08,
                      (a["grains"], a["filters"]))
         REPORT.check("A4 grain ::before 掛 filter:url(#bc-nbg-grain-*)＋bc-nbg-flow-* 動畫（已調慢）",
                      all("bc-nbg-grain-" in g["filter"] for g in a["grains"])
@@ -285,6 +303,7 @@ async def main():
         errors.clear()
         bad.clear()
         await go(URL_INDEX, 390, 844, True, wait=4.0)
+        await wait_live()
         c = await ev(JS_BG)
         ckeys = ("nBg", "nSf", "nNf", "rect", "vw", "vh", "scrollW", "rootClass", "z", "pe")
         print("C:", json.dumps({k: c[k] for k in ckeys}, ensure_ascii=False))

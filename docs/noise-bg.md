@@ -11,12 +11,12 @@
 | 檔案 | 內容 |
 |---|---|
 | `templates/betweencoffee_delivery/partials/bc_noise_bg.html` | `<div class="bc-nbg">` ＋2 張濾鏡 `<defs>` ＋2 層雜訊 |
-| `static/css/bc-noise-bg.css` | 版面、濾鏡引用、階梯位移 keyframes（`?v=20261223d`） |
+| `static/css/bc-noise-bg.css` | 版面、濾鏡引用、階梯位移 keyframes（`?v=20261223e`） |
 | `static/js/bc-noise-bg.js` | 閒置後加 `.is-live`、`visibilitychange` 暫停 |
 | `docs/verify/cdp_verify_noise_bg.py` | 驗證腳本（1440／390／about 回歸） |
 
 掛載：`index.html` 的 `{% block bcc_footer %}`（`.bc-sf` 之前）；CSS 在 `extra_css` 末段、
-JS 在 `extra_scripts` 末段（皆 `?v=20261223d`）。
+JS 在 `extra_scripts` 末段（皆 `?v=20261223e`）。
 
 ## 結構
 
@@ -27,24 +27,27 @@ div.bc-nbg[data-bc-nbg]          position:fixed; inset:0; z-index:-1; pointer-ev
   div.bc-nbg__grain--soft        柔焦層（3.6s；≤767 不畫）
 ```
 
-## 濾鏡參數（12-23 第三版＝顆粒更細＋更柔）
+## 濾鏡參數（12-23 第四版＝更細更柔，但「點」拉回可見）
 
 | 層 | baseFrequency | numOctaves | seed | alpha 列 | feGaussianBlur | opacity |
 |---|---|---|---|---|---|---|
-| fine（二版 1.2／2） | **1.8** | **1** | 3 | `3.3 0 0 0 -1.8` | .5 | .115（≤767 .14） |
-| soft（二版 .85／2） | **1.2** | **1** | 17 | `2.8 0 0 0 -1.45` | .7 | .07 |
+| fine（二版 1.2／2） | **1.8** | **1** | 3 | `3.5 0 0 0 -1.9` | .45 | .16（≤767 .19） |
+| soft（二版 .85／2） | **1.2** | **1** | 17 | `3.0 0 0 0 -1.55` | .65 | .09 |
 
 - 其餘三列固定 `0 0 0 0 1`（RGB 全白）⇒ 只有 R 大於門檻的像素透出＝深底上的稀疏白點。
 - `baseFrequency` 越高＝顆粒越小；`numOctaves` 1 ⇒ **完全沒有塊狀**（2 仍看得到小團）。
-- alpha 斜率＝白點對比：4.4→3.3（細）／3.6→2.8（柔）⇒ 門檻更寬、點更暗（不再是刺眼白點）。
-- `feGaussianBlur` 接在 feColorMatrix 之後（0.5／0.7px）⇒ 把 1px 硬點糊成柔邊。
-- 12-23 黑底 #0e0e0e 200×200 量測（同一張圖比對 6 組候選）：
+- alpha 斜率＝白點對比：4.4→3.3→**3.5**（細）／3.6→2.8→**3.0**（柔）⇒ 門檻約 .54／.52，
+  點比第二版暗一階、但比第三版亮（第三版糊過頭，使用者回報「幾乎看不見」）。
+- `feGaussianBlur` 接在 feColorMatrix 之後（0.45／0.65px）⇒ 把 1px 硬點糊成柔邊。
+- 12-23 黑底 #0e0e0e 200×200 量測（同一張圖比對候選）：
   | | 亮度 mean | std | p99 | 最亮 | 亮點比(>40) |
   |---|---|---|---|---|---|
   | 第二版（1.2／4.4／2 oct） | 18.4 | 6.9 | 43 | 59 | 1.63% |
-  | **第三版本版**（1.8／3.3／1 oct／blur .5） | 17.6 | 5.0 | 34 | 48 | 0.08% |
-  整體亮度幾乎不變（18.4→17.6）但硬亮點幾乎消失＝「柔」；frequency 1.2→1.8＝「細」。
-- 反例（不要用）：blur .8／1.0 ⇒ std 掉到 1.3（幾乎看不見）；bf 2.0 + blur .5 ⇒ 亮度掉太多（mean 15.5）。
+  | 第三版（1.8／3.3／1 oct／blur .5） | 17.6 | 5.0 | 34 | 48 | 0.08% |
+  | **第四版本版**（1.8／3.5／1 oct／blur .45、op .16） | 19.4 | 7.4 | 44 | 62 | 2.1% |
+  第三版＝硬亮點幾乎消失（「柔」）但同時變太淡；第四版把「點」拉回比第二版略高，細度不變。
+- 反例（不要用）：blur .8／1.0 ⇒ std 掉到 1.3（幾乎看不見）；bf 2.0 + blur .5 ⇒ 亮度掉太多（mean 15.5）；
+  斜率 4.0 + op .16（同時加）⇒ 亮點比 5.4%、最亮 70（比第二版還刺）；斜率 4.2／blur .5 + op .18 ⇒ 8.2%／最亮 77。
 
 ## 做法（為什麼最省）
 
@@ -76,11 +79,13 @@ inline `.bc-sf__main{display:none}` 補回；`.bc-sf` 再次回到首頁頁尾�
 
 ## 調整速查
 
-- 顆粒濃淡：`bc-noise-bg.css` 的 `opacity`（fine `.115`／soft `.07`）。
+- 顆粒濃淡：`bc-noise-bg.css` 的 `opacity`（fine `.16`／soft `.09`；≤767 `.19`）—— **先動這個**，
+  一次 .02 就有感；動 alpha 斜率會同時改變點的對比（容易過頭）。
 - 閃爍速度：`bc-noise-bg.css` 的 `animation: bc-nbg-flow-* 2s／3.6s`（秒數越大越慢）。
 - 顆粒大小：`bc_noise_bg.html` 的 `baseFrequency`（越大越小；>2.0 會因取樣過密而變暗）。
-- 顆粒軟硬：`bc_noise_bg.html` 的 `<feGaussianBlur stdDeviation>`（.5／.7；>1.0 幾乎看不見）。
-- 亮度門檻（白點疏密）：`feColorMatrix` 的 alpha 列（`3.3x − 1.8`；門檻 ≈ 1.8/3.3 ≈ .545）。
+- 顆粒軟硬：`bc_noise_bg.html` 的 `<feGaussianBlur stdDeviation>`（.45／.65；>1.0 幾乎看不見）。
+- 亮度門檻（白點疏密）：`feColorMatrix` 的 alpha 列（`3.5x − 1.9`；門檻 ≈ 1.9/3.5 ≈ .543）——
+  斜率越大點越亮越刺，連同 opacity 一起加會過頭。
 - 改了任一檔 → 同步升 `?v=`（WhiteNoise 快取 1 年）。
 
 ## 驗證
