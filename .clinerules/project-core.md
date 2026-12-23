@@ -56,8 +56,9 @@
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
 | `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（12-12 源自 about；**12-22 起休眠**，首頁頁尾改回 `.bc-sf`，link/script/include 皆已註解）：sticky 取代 GSAP pin、`--bmh-p` 3 層視差、7s 換圖、「Top ↑」 |
-| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁頁尾（12-22 起；inline `.bc-sf__main{display:none}`）＋ about 中段**；300svh＋sticky、`--bc-sf-p` 換位；素材 `footer_{lg,sm}_*`、3 格 `<video>` |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky 取代 GSAP pin、`--bmh-p` 視差、7s 換圖 |
+| `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**about 中段（12-23 起首頁改 `.bc-nf`）**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |
+| `bc-noise-footer.css/js`、`partials/bc_noise_footer.html` | **首頁頁尾 `.bc-nf`（12-23 起）**：feTurbulence 雜訊×2＋階梯位移；無圖檔 |
 | `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
