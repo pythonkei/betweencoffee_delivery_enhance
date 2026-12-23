@@ -4,7 +4,7 @@
 背景（2026-12-23，使用者指示「雜訊 noise 背景動態效果不是只加在頁尾，而是整個頁面
 都要調整，雜訊調小顆粒」＋「還原 .bc-sf 頁尾」）
   · 模板 partials/bc_noise_bg.html（index.html 的 bcc_footer）；CSS static/css/bc-noise-bg.css、
-    JS static/js/bc-noise-bg.js（?v=20261223c）。
+    JS static/js/bc-noise-bg.js（?v=20261223d）。
   · 第一版的 `.bc-nf` 頁尾模組已刪除 ⇒ 首頁不該再有 `.bc-nf`。
   · `.bc-sf` 三檔（partial／css／js）恢復載入於首頁。
 
@@ -13,9 +13,10 @@
     A1 .bc-nbg 1 個：position fixed、z-index -1（在內容之下、body 背景之上）、
        pointer-events none、rect = 視窗
     A2 首頁：0 個 .bc-nf、1 個 .bc-sf 且 <footer> 就是 .bc-sf（頁尾已還原）
-    A3 2 層 grain（fine／soft）＋2 張 feTurbulence（fractalNoise）；顆粒已調小
-       （fine baseFrequency ≥ 1.0、soft ≥ 0.8；numOctaves = 2）
+    A3 2 層 grain（fine／soft）＋2 張 feTurbulence（fractalNoise）；顆粒細又柔
+       （fine baseFrequency ≥ 1.5、soft ≥ 1.0；numOctaves = 1 無塊狀；含 feGaussianBlur）
     A4 grain ::before 有 filter:url(#bc-nbg-grain-*)；grain 有 bc-nbg-flow-* 動畫
+       且已調慢（fine ≥ 1.5s、soft ≥ 2.5s）
     A5 閒置後 .is-live、animation-play-state = running
     A6 雜訊層 rect 覆蓋整個視窗（超尺寸，位移不留邊）
     A7 0 console error／例外／4xx、無水平溢出
@@ -67,6 +68,7 @@ JS_BG = r"""
       filter: bef.filter || bef.webkitFilter || '',
       opacity: bef.opacity,
       anim: cs(g).animationName,
+      dur: cs(g).animationDuration,
       play: cs(g).animationPlayState,
       display: cs(g).display,
       rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]
@@ -77,12 +79,14 @@ JS_BG = r"""
   for (var j = 0; j < filters.length; j++) {
     var t = filters[j].querySelector('feTurbulence');
     var cm = filters[j].querySelector('feColorMatrix');
+    var bl = filters[j].querySelector('feGaussianBlur');
     fd.push({
       id: filters[j].id,
       bf: t ? t.getAttribute('baseFrequency') : null,
       oct: t ? t.getAttribute('numOctaves') : null,
       type: t ? t.getAttribute('type') : null,
-      alpha: cm ? cm.getAttribute('values') : null
+      alpha: cm ? cm.getAttribute('values') : null,
+      blur: bl ? bl.getAttribute('stdDeviation') : null
     });
   }
   var rect = b.getBoundingClientRect();
@@ -227,20 +231,23 @@ async def main():
         fines = [g for g in a["grains"] if "fine" in g["cls"]]
         softs = [g for g in a["grains"] if "soft" in g["cls"]]
         fby = {x["id"]: x for x in a["filters"]}
-        REPORT.check("A3 2 層 grain（fine／soft）＋2 張 feTurbulence；顆粒已調小（bf ≥1.0／≥0.8、2 oct）",
+        REPORT.check("A3 2 層 grain（fine／soft）＋2 張 feTurbulence；顆粒細又柔（bf ≥1.5／≥1.0、1 oct、有 blur）",
                      len(a["grains"]) == 2 and len(fines) == 1 and len(softs) == 1
                      and len(a["filters"]) == 2
                      and all(x["type"] == "fractalNoise" for x in a["filters"])
-                     and float(fby["bc-nbg-grain-fine"]["bf"]) >= 1.0
-                     and float(fby["bc-nbg-grain-soft"]["bf"]) >= 0.8
-                     and all(x["oct"] == "2" for x in a["filters"]),
+                     and float(fby["bc-nbg-grain-fine"]["bf"]) >= 1.5
+                     and float(fby["bc-nbg-grain-soft"]["bf"]) >= 1.0
+                     and all(x["oct"] == "1" for x in a["filters"])
+                     and all(float(x["blur"] or 0) >= 0.4 for x in a["filters"]),
                      (a["grains"], a["filters"]))
-        REPORT.check("A4 grain ::before 掛 filter:url(#bc-nbg-grain-*)＋bc-nbg-flow-* 動畫",
+        REPORT.check("A4 grain ::before 掛 filter:url(#bc-nbg-grain-*)＋bc-nbg-flow-* 動畫（已調慢）",
                      all("bc-nbg-grain-" in g["filter"] for g in a["grains"])
                      and fines and softs
                      and fines[0]["anim"].startswith("bc-nbg-flow-fine")
-                     and softs[0]["anim"].startswith("bc-nbg-flow-soft"),
-                     [(g["filter"], g["anim"]) for g in a["grains"]])
+                     and softs[0]["anim"].startswith("bc-nbg-flow-soft")
+                     and float(fines[0]["dur"].rstrip("s")) >= 1.5
+                     and float(softs[0]["dur"].rstrip("s")) >= 2.5,
+                     [(g["filter"], g["anim"], g["dur"]) for g in a["grains"]])
         REPORT.check("A5 閒置後 .is-live、animation-play-state = running",
                      "is-live" in a["rootClass"]
                      and all(g["play"] == "running" for g in a["grains"]),

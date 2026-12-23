@@ -11,40 +11,48 @@
 | 檔案 | 內容 |
 |---|---|
 | `templates/betweencoffee_delivery/partials/bc_noise_bg.html` | `<div class="bc-nbg">` ＋2 張濾鏡 `<defs>` ＋2 層雜訊 |
-| `static/css/bc-noise-bg.css` | 版面、濾鏡引用、階梯位移 keyframes（`?v=20261223c`） |
+| `static/css/bc-noise-bg.css` | 版面、濾鏡引用、階梯位移 keyframes（`?v=20261223d`） |
 | `static/js/bc-noise-bg.js` | 閒置後加 `.is-live`、`visibilitychange` 暫停 |
 | `docs/verify/cdp_verify_noise_bg.py` | 驗證腳本（1440／390／about 回歸） |
 
 掛載：`index.html` 的 `{% block bcc_footer %}`（`.bc-sf` 之前）；CSS 在 `extra_css` 末段、
-JS 在 `extra_scripts` 末段（皆 `?v=20261223c`）。
+JS 在 `extra_scripts` 末段（皆 `?v=20261223d`）。
 
 ## 結構
 
 ```
 div.bc-nbg[data-bc-nbg]          position:fixed; inset:0; z-index:-1; pointer-events:none
   svg.bc-nbg__defs               0×0；#bc-nbg-grain-fine／#bc-nbg-grain-soft
-  div.bc-nbg__grain--fine        細顆粒（1.2s 階梯位移）
-  div.bc-nbg__grain--soft        柔焦層（2.2s；≤767 不畫）
+  div.bc-nbg__grain--fine        細顆粒（2s 階梯位移）
+  div.bc-nbg__grain--soft        柔焦層（3.6s；≤767 不畫）
 ```
 
-## 濾鏡參數（12-23 第二版＝顆粒調小）
+## 濾鏡參數（12-23 第三版＝顆粒更細＋更柔）
 
-| 層 | baseFrequency | numOctaves | seed | feColorMatrix alpha 列 | opacity |
-|---|---|---|---|---|---|
-| fine（第一版 `.9`／2） | **1.2** | 2 | 3 | `4.4 0 0 0 -2.45` | .12（≤767 .145） |
-| soft（第一版 `.55`／3） | **0.85** | 2 | 17 | `3.6 0 0 0 -2.05` | .075 |
+| 層 | baseFrequency | numOctaves | seed | alpha 列 | feGaussianBlur | opacity |
+|---|---|---|---|---|---|---|
+| fine（二版 1.2／2） | **1.8** | **1** | 3 | `3.3 0 0 0 -1.8` | .5 | .115（≤767 .14） |
+| soft（二版 .85／2） | **1.2** | **1** | 17 | `2.8 0 0 0 -1.45` | .7 | .07 |
 
 - 其餘三列固定 `0 0 0 0 1`（RGB 全白）⇒ 只有 R 大於門檻的像素透出＝深底上的稀疏白點。
-- `baseFrequency` 越高＝顆粒越小；`numOctaves` 少＝少結塊（第一版 3 octaves 會看到塊狀）。
-- 12-23 實測（1440×900、黑底 #0e0e0e 只留雜訊層）：亮度 mean 16.7／std 3.7／亮點比 15%
-  （第一版頁尾 .9/.55＋.22/.15 ⇒ mean 18.6／std 6.6／27%，顆粒較粗）。全頁覆蓋所以比第一版淡。
+- `baseFrequency` 越高＝顆粒越小；`numOctaves` 1 ⇒ **完全沒有塊狀**（2 仍看得到小團）。
+- alpha 斜率＝白點對比：4.4→3.3（細）／3.6→2.8（柔）⇒ 門檻更寬、點更暗（不再是刺眼白點）。
+- `feGaussianBlur` 接在 feColorMatrix 之後（0.5／0.7px）⇒ 把 1px 硬點糊成柔邊。
+- 12-23 黑底 #0e0e0e 200×200 量測（同一張圖比對 6 組候選）：
+  | | 亮度 mean | std | p99 | 最亮 | 亮點比(>40) |
+  |---|---|---|---|---|---|
+  | 第二版（1.2／4.4／2 oct） | 18.4 | 6.9 | 43 | 59 | 1.63% |
+  | **第三版本版**（1.8／3.3／1 oct／blur .5） | 17.6 | 5.0 | 34 | 48 | 0.08% |
+  整體亮度幾乎不變（18.4→17.6）但硬亮點幾乎消失＝「柔」；frequency 1.2→1.8＝「細」。
+- 反例（不要用）：blur .8／1.0 ⇒ std 掉到 1.3（幾乎看不見）；bf 2.0 + blur .5 ⇒ 亮度掉太多（mean 15.5）。
 
 ## 做法（為什麼最省）
 
 1. 掛 `filter:url(#bc-nbg-grain-*)` 的是 `.bc-nbg__grain::before`，`.bc-nbg__grain` 自己只被
    `transform` 位移 ⇒ 濾鏡點陣圖算一次就快取，動畫由合成器搬圖層，**不逐格重算 feTurbulence**。
-2. `step-end` keyframes，每格 120ms（細）／314ms（柔）、位移 ≤4%；`inset:-12%` 超尺寸保證四邊不漏。
-   （12-23 依指示「雜訊閃爍動態調慢一點」：細 0.6s→1.2s、柔 1.1s→2.2s。）
+2. `step-end` keyframes，每格 200ms（細）／514ms（柔）、位移 ≤4%；`inset:-12%` 超尺寸保證四邊不漏。
+   （12-23 依指示「雜訊閃爍動態調慢一點」細 0.6s→1.2s、柔 1.1s→2.2s；再依「再調慢一點」
+   → 細 2s／柔 3.6s。）
 3. 預設 `animation-play-state:paused`；JS 用 `requestIdleCallback`（不吃就 300ms 計時器）
    才加 `.is-live`；`visibilitychange` 隱藏時移除。`prefers-reduced-motion:reduce` ⇒ 不動。
 4. 無 JS ⇒ 靜態雜訊；無 SVG filter ⇒ 只有頁面本身，版面不受影響。
@@ -68,10 +76,11 @@ inline `.bc-sf__main{display:none}` 補回；`.bc-sf` 再次回到首頁頁尾�
 
 ## 調整速查
 
-- 顆粒濃淡：`bc-noise-bg.css` 的 `opacity`（fine `.12`／soft `.075`）。
-- 閃爍速度：`bc-noise-bg.css` 的 `animation: bc-nbg-flow-* 1.2s／2.2s`（秒數越大越慢）。
-- 顆粒大小：`bc_noise_bg.html` 的 `baseFrequency`（越大越小）。
-- 亮度門檻（白點疏密）：`feColorMatrix` 的 alpha 列（`4.4x − 2.45`；門檻 ≈ 2.45/4.4 ≈ .557）。
+- 顆粒濃淡：`bc-noise-bg.css` 的 `opacity`（fine `.115`／soft `.07`）。
+- 閃爍速度：`bc-noise-bg.css` 的 `animation: bc-nbg-flow-* 2s／3.6s`（秒數越大越慢）。
+- 顆粒大小：`bc_noise_bg.html` 的 `baseFrequency`（越大越小；>2.0 會因取樣過密而變暗）。
+- 顆粒軟硬：`bc_noise_bg.html` 的 `<feGaussianBlur stdDeviation>`（.5／.7；>1.0 幾乎看不見）。
+- 亮度門檻（白點疏密）：`feColorMatrix` 的 alpha 列（`3.3x − 1.8`；門檻 ≈ 1.8/3.3 ≈ .545）。
 - 改了任一檔 → 同步升 `?v=`（WhiteNoise 快取 1 年）。
 
 ## 驗證

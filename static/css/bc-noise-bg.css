@@ -9,17 +9,18 @@
    ------------------------------------------------------------
    為什麼這樣最省（沿用第一版驗證過的做法）：
      ① 顆粒＝SVG filter feTurbulence(fractalNoise) + feColorMatrix
-        （alpha＝4.4×R−2.45 ⇒ 只有最亮的像素透出；深底＝稀疏白點，不是灰霧）。
+        （alpha＝3.3×R−1.8 ⇒ 只有最亮的像素透出；深底＝稀疏白點，不是灰霧；
+        第三版再加 feGaussianBlur .5 把硬點糊成柔邊）。
      ② 真的掛 filter 的是 .bc-nbg__grain::before（不透明底）；grain 自己只被
         transform 位移 ⇒ 濾鏡點陣圖算一次就快取，動畫由合成器搬圖層。
-     ③ 流動＝step-end keyframes 階梯位移（細 1.2s／柔 2.2s ⇒ 每格 120／314ms，
+     ③ 流動＝step-end keyframes 階梯位移（細 2s／柔 3.6s ⇒ 每格 200／514ms，
         位移 ≤4%；inset:-12% 超尺寸 ⇒ 四邊永不放空）。
-        12-23 依使用者指示「雜訊閃爍動態調慢一點」：原 0.6s／1.1s（每格 60／157ms）。
+        12-23 依指示「雜訊閃爍動態調慢一點」0.6s／1.1s→1.2s／2.2s，再依「再調慢一點」→ 2s／3.6s。
      ④ 省電：CSS 預設 paused，JS 載完閒置才加 .is-live；分頁隱藏→移除 class。
         prefers-reduced-motion:reduce ⇒ 不動；≤767px 不畫柔焦層（少一層全螢幕濾鏡）。
-   顆粒大小（2026-12-23 第二版依指示「調小」）：
-     細 grain baseFrequency 0.9 → 1.2、柔焦層 0.55 → 0.85、octaves 3 → 2
-     （frequency 越高＝每像素內起伏越多＝顆粒越小；octaves 少＝少結塊）。
+   顆粒大小（12-23 第二版依指示「調小」；第三版依指示「柔一點、細一點」再縮）：
+     細 grain baseFrequency 0.9 → 1.2 → 1.8、柔焦層 0.55 → 0.85 → 1.2、octaves 3 → 2 → 1
+     （frequency 越高＝每像素內起伏越多＝顆粒越小；octaves 少＝少結塊，1＝完全無塊狀）。
    層級（z-index:-1；2026-12-23 依使用者指示「雜訊閃爍動態影響閱讀頁面內容」調整）：
      原本 9980＝蓋在內容之上，閃動時文字／照片都被顆粒掃到（影響閱讀）。改成 -1 ⇒
      負層：body 背景圖（bg_4.jpg，畫在最底）之上、所有頁面內容之下（含 navbar 100、
@@ -64,23 +65,23 @@
 .bc-nbg__grain--fine::before {
     filter: url("#bc-nbg-grain-fine");
     -webkit-filter: url("#bc-nbg-grain-fine");
-    opacity: .12;                       /* 全頁覆蓋：比第一版頁尾(.22)淡一階（CDP 量測：mean +2.9／黑底） */
+    opacity: .115;                      /* 全頁覆蓋：比第一版頁尾(.22)淡一階（CDP 量測：mean +2.9／黑底） */
 }
 
 .bc-nbg__grain--soft::before {
     filter: url("#bc-nbg-grain-soft");
     -webkit-filter: url("#bc-nbg-grain-soft");
-    opacity: .075;                      /* 柔焦層（≥768 才有） */
+    opacity: .07;                       /* 柔焦層（≥768 才有） */
 }
 
-/* 12-23 依使用者指示「雜訊閃爍動態調慢一點」：.6s／1.1s → 1.2s／2.2s
-   （每格 60／157ms → 120／314ms；step-end 一格一跳，位移表不變）。 */
+/* 12-23 依指示「雜訊閃爍動態調慢一點」.6s／1.1s → 1.2s／2.2s，再依「再調慢一點」
+   → 2s／3.6s（每格 60／157ms → 200／514ms；step-end 一格一跳，位移表不變）。 */
 .bc-nbg__grain--fine {
-    animation: bc-nbg-flow-fine 1.2s step-end infinite;
+    animation: bc-nbg-flow-fine 2s step-end infinite;
 }
 
 .bc-nbg__grain--soft {
-    animation: bc-nbg-flow-soft 2.2s step-end infinite;
+    animation: bc-nbg-flow-soft 3.6s step-end infinite;
 }
 
 /* JS 閒置後才加 .is-live；沒 JS ＝ 靜態雜訊（不吃 CPU） */
@@ -121,7 +122,7 @@
     }
 
     .bc-nbg__grain--fine::before {
-        opacity: .145;                  /* 手機只一層 ⇒ 稍微補回顆粒度 */
+        opacity: .14;                   /* 手機只一層 ⇒ 稍微補回顆粒度 */
     }
 }
 
