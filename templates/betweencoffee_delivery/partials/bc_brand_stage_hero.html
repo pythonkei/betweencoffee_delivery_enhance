@@ -307,16 +307,19 @@ hero，GUNTE hero 移到它下方。本檔與頁尾版（bc_brand_stage.html）�
           <br/>
           takeaway &amp; Relaxing
         </div>
-        <!-- 2026-10-08：原本的「Write directly to:」email CTA（.bc-stage-mail-inner）改為 index footer 的水平跑馬燈
-             （與 base.html footer 的 .scroller-box 逐字相同）。樣式來自 css/style-utilities.css；
-             捲動由 static/js/main.js 全域初始化 .scroller（設 data-animated + 複製 li 成 4 個達成無縫循環），
-             about 頁已載入以上兩檔，故此處不需新增任何 JS。 -->
-        <div class="scroller-box">
-          <div class="scroller">
-            <ul class="tag-list scroller__inner">
-              <li>BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN</li>
-              <li>BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN BETWEEN</li>
-            </ul>
+        <!-- 2026-12-24（使用者指示）「跑馬燈改為簡單的走馬燈動畫」：原本沿用 footer 的 .scroller-box
+             （.scroller > ul.tag-list.scroller__inner ＋ 2 個 1108px 寬的 li，每個塞 12 次文字，
+              再由 static/js/main.js 複製成 4 個 li、CSS `scroll` 60s 位移 -50%）。
+             改為 .bc-roll：只用 2 個相同字串的 span，接縫由純 CSS keyframes 位移 -50% 達成無縫，
+             不需要 JS、也不需要 ul>li 與 1108px 定寬。
+             · 位置／裁切視窗／外框高度／字體全部沿用舊值（數值與換算見 bc-brand-stage.css 的 .bc-roll 段）
+             · 文字 BETWEEN → COFFEE &amp; ROASTERY（`&nbsp;` 分隔：span 在 flex 內是 block 容器，
+               尾端空白會被吃掉 ⇒ 接縫少一個空格）
+             · aria-hidden：字串在畫面上重複 8 次，對讀屏器只是雜訊。 -->
+        <div class="bc-roll" aria-hidden="true">
+          <div class="bc-roll__track">
+            <span class="bc-roll__item">COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;</span>
+            <span class="bc-roll__item">COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;COFFEE &amp; ROASTERY&nbsp;</span>
           </div>
         </div>
       </div>

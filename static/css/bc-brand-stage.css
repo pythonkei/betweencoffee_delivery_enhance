@@ -1154,3 +1154,59 @@
     font-size: calc(14vw / var(--_special-units---global--scale-ratio));
   }
 }
+
+/* ============================================================
+   2026-12-24（使用者指示）「跑馬燈改為簡單的走馬燈動畫」：
+   首頁 hero 的 #bc-stage-marquee 不再借用 footer 的 .scroller-box
+   （.scroller > ul.tag-list.scroller__inner ＋ 2 個 1108px 的 li，各寫 12 次 BETWEEN，
+    再由 static/js/main.js 複製成 4 個 li、CSS `scroll` 60s 位移 -50%）。
+   改用 markup 只有「2 個相同字串的 span」的 .bc-roll：
+     · 無縫原理：track 內兩段內容完全相同 ⇒ 位移 -50%（＝一段寬）時畫面與起點一致
+     · 純 CSS keyframes，不需要 JS（main.js 的 .scroller 初始化在首頁已成 no-op）
+   [與舊版等價的數值 —— 全部沿用 *.scroller-box / .tag-list li 的計算結果，不是新設計]
+     · 裁切視窗：overflow:hidden ＋ width:100%（舊 .scroller 同）⇒ 版面仍是
+       #bc-stage-marquee 的欄寬（grid-area:5/3/6/5；@1440 = 336.25px）
+     · 字：Mogra 22px／line-height 1／letter-spacing -.5px／#fff
+     · 高度：.bc-roll padding-block 2rem ＋ item padding-block .1rem
+       ⇒ @1440 = 32＋1.6＋22＋1.6＋32 = 89.2px（舊 ＝ 89.19px，因 .tag-list li 同為 .1rem）
+     · ≤767.98px（鏡射舊 bc-components.css 的 footer 縮小值）：字 14px、
+       .bc-roll padding-block .75rem、item padding-block .05rem
+       ⇒ @390 = 11.0＋0.73＋14＋0.73＋11.0 = 37.44px（與舊相同）
+     · 速度：舊 60s 走 2217.5px（≈37px/s）；新一段＝4 個字串＝784.88px ⇒ 21s（≈37px/s）
+   [為什麼要 #bc-brand-stage 前綴] 本檔 L112 的 reset `#bc-brand-stage div,#bc-brand-stage span{…padding:0}`
+   （1,0,1）會蓋掉 .bc-roll / .bc-roll__item 的 padding（0,1,0），故比照舊 .scroller__inner 的作法加 ID 前綴。
+   [範圍] 只有首頁 hero（partials/bc_brand_stage_hero.html）有 .bc-roll；
+   about 頁真頁尾（partials/bc_brand_stage.html）與 base.html 的 ftco 頁尾仍是舊 .scroller-box，不受影響。
+   ============================================================ */
+#bc-brand-stage .bc-roll {
+  overflow: hidden;              /* 裁切視窗（原 .scroller 的 overflow:hidden） */
+  width: 100%;
+  min-width: 0;
+  padding-block: 2rem;
+  font-family: 'Mogra', 'Noto Sans TC';
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -.5px;
+  color: #fff;
+  white-space: nowrap;
+  user-select: none;
+}
+#bc-brand-stage .bc-roll__track {
+  display: flex;
+  width: max-content;
+  animation: bcRoll 21s linear infinite;
+}
+#bc-brand-stage .bc-roll__item {
+  padding-block: .1rem;          /* 舊 .tag-list li 的 .1rem（決定外框高度） */
+}
+@keyframes bcRoll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media screen and (max-width: 767.98px) {
+  #bc-brand-stage .bc-roll { padding-block: .75rem; font-size: 14px; }
+  #bc-brand-stage .bc-roll__item { padding-block: .05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bc-brand-stage .bc-roll__track { animation: none; }
+}

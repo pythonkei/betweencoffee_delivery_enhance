@@ -45,7 +45,7 @@
 | `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card`） |
 | `bc-lineup.css/js` | 首頁推薦雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（`docs/home-lineup-band.md`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段）：`/about/` `.bc-search` 下方 |
-| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area） |
+| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area）。首頁跑馬燈＝純 CSS `.bc-roll`（`docs/stage-roll.md`） |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差：黑蒙版 75%、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
 | `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）；`#bc-deco-carousel`（deco 10 張、3s、goo）在其正下方（`--block`）；`.bc-sticker` 撕紙 ×3（`docs/home-sticker.md`；12-23 不打光）；`bc_who_content` 吃 `wwa_sfx` |
@@ -68,11 +68,11 @@
 - **字型**：中文一律 `Noto Sans TC`（Serif TC／JP 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
 - Commit：`feat|fix|docs|style|refactor|test|chore`；分支 `main`（生產）/ `develop` / `feature/*` / `bugfix/*`。
 - **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`（換 `hero_*.webm` 覆蓋同名檔）。
-- 前端改動完成定義：`manage.py check` 0 issue + 實際載入頁面無 console error + 目標尺寸/狀態實測。
+- 前端完成定義：`manage.py check` 0 issue＋載入頁面無 console error＋實測。
 
 ## 5. 常見任務速查
 
-- **新增商品選項顯示**（如濃度／烘焙／茶種）：① `serializers.serialize_order()` → ② `base-order-renderer-v2._renderItemOptions()` → ③ 子渲染器硬編碼 → ④ `common-utils.renderOrderItems()`。
+- **新增商品選項顯示**：① `serializers.serialize_order()` → ② `base-order-renderer-v2._renderItemOptions()` → ③ 子渲染器硬編碼 → ④ `common-utils.renderOrderItems()`。
 - **選項行樣式**：`.bc-options-row`（flex/wrap/gap 8）＋`.option-item`＋`.ov`（白字）。
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `.bc-brand-stage-hero`（自帶深底）。

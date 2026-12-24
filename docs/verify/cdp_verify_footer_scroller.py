@@ -34,9 +34,15 @@
   G. 相鄰文字仍在：.bc-stage-marquee 內 .p1 仍含 "Available for" / "takeaway & Relaxing"
   H. base.html ftco 頁尾無回歸（/coffee_menu/）：.ftco-footer .scroller-box 仍 data-animated + 4 子節點
      + padding-block 32px + li 桌面值 1108px / 22px + 動畫 scroll / 60s / linear（H1–H7）
-  J. 首頁 / 的 #bc-brand-stage 跑馬燈保真（2026-10-09 新增，配合首頁頁尾置換）：與 H 的 base.html 基準
-     在同一 viewport 逐項一致（data-animated / 4 子節點 / padding-block / li 尺寸字級 / overflow /
-     animation），且 / 已無 .ftco-footer（置換未留殘骸）。
+  J. 首頁 / 的 #bc-stage-marquee 跑馬燈（2026-10-09 新增；**2026-12-24 使用者指示「改為簡單的
+     走馬燈動畫」** ⇒ 首頁不再借用 footer 的 .scroller-box，改用純 CSS 的 .bc-roll）：
+     J1 / 有 .bc-roll 且 #bc-brand-stage 內已無舊 .scroller-box；
+     J3 .bc-roll__track animation == bcRoll / 21s / linear；
+     J4 只有 2 個 .bc-roll__item 且 track 寬 == 2 × item 寬（位移 -50% 才無縫）；
+     J5–J9 外框與文字仍與 ftco 基準同值（padding-block 32px / overflow hidden /
+     item 字級 22px＋Mogra / item padding-block 1.6px / track flex-wrap nowrap）；
+     J10 文字＝COFFEE & ROASTERY（每段 4 次、已無 BETWEEN）；J2 / 已無 .ftco-footer。
+     （about 頁真頁尾仍是舊 .scroller-box → J19 不變。）
   J11–J15（2026-10-09 新增；2026-10-13 首頁順序反轉；2026-10-18 再次改回品牌舞台第一屏）：
      2026-10-18（使用者指示）：品牌舞台（原 bc-bg-footer，現名 .bc-brand-stage-hero）回到第一屏、
      GUNTE hero 暫時 hidden（markup 與 JS 保留）。
@@ -250,32 +256,43 @@ MEASURE_JS = r"""
       out.ftco_li_text_align = flcs.textAlign;
     }
   }
-  // J. 首頁 / 的 #bc-brand-stage 跑馬燈（2026-10-09：首頁頁尾改用共用 partial，保真度與 base.html 比對）
-  var bg = document.querySelector('#bc-brand-stage .bc-stage-marquee .scroller')
-        || document.querySelector('#bc-brand-stage .scroller');
+  // J. 首頁 / 的跑馬燈（2026-10-09 首頁改用共用 partial 的 .scroller-box；
+  //    2026-12-24 使用者指示「改為簡單的走馬燈動畫」→ 首頁改為純 CSS 的 .bc-roll：
+  //    2 個相同字串的 span（.bc-roll__item）＋ .bc-roll__track 位移 -50% 無縫循環，
+  //    不再有 data-animated／ul>li／1108px 定寬；about 頁真頁尾與 base.html ftco 頁尾
+  //    仍是舊 .scroller-box（H 項 /coffee_menu/、J19 /about/ 不受影響）。
+  var bg = document.querySelector('#bc-stage-marquee .bc-roll');
   out.bg_found = !!bg;
+  out.bg_legacy_count = document.querySelectorAll('#bc-brand-stage .scroller-box').length;
   out.index_ftco_count = document.querySelectorAll('.ftco-footer').length;
   if (bg) {
-    var bin = bg.querySelector('.scroller__inner');
-    out.bg_data_animated = bg.getAttribute('data-animated');
-    out.bg_child_count = bin ? bin.children.length : 0;
-    out.bg_overflow = getComputedStyle(bg).overflow;
+    var bin = bg.querySelector('.bc-roll__track');
+    var bgs = getComputedStyle(bg);
+    out.bg_data_animated = bin ? getComputedStyle(bin).animationName : null;
+    out.bg_child_count = bg.querySelectorAll('.bc-roll__item').length;
+    out.bg_overflow = bgs.overflow;
+    out.bg_inner_pad_top = bgs.paddingTop;
+    out.bg_inner_pad_bottom = bgs.paddingBottom;
     if (bin) {
       var bics = getComputedStyle(bin);
-      out.bg_inner_pad_top = bics.paddingTop;
-      out.bg_inner_pad_bottom = bics.paddingBottom;
       out.bg_inner_flex_wrap = bics.flexWrap;
       out.bg_anim_name = bics.animationName;
       out.bg_anim_duration = bics.animationDuration;
       out.bg_anim_timing_function = bics.animationTimingFunction;
+      out.bg_track_w = bin.getBoundingClientRect().width;
     }
-    var bli = bin ? bin.querySelector(':scope > li') : null;
+    var bli = bg.querySelector('.bc-roll__item');
     if (bli) {
       var blcs = getComputedStyle(bli);
-      out.bg_li_pad = blcs.padding;
+      out.bg_li_pad = blcs.paddingTop;
       out.bg_li_width_css = blcs.width;
       out.bg_li_font_size = blcs.fontSize;
       out.bg_li_text_align = blcs.textAlign;
+      out.bg_font_family = blcs.fontFamily;
+      out.bg_item_w = bli.getBoundingClientRect().width;
+      out.bg_text = bli.textContent.slice(0, 40);
+      out.bg_text_count = (bli.textContent.match(/COFFEE & ROASTERY/g) || []).length;
+      out.bg_has_between = /BETWEEN/.test(bli.textContent);
     }
   }
   return out;
@@ -821,44 +838,53 @@ async def main():
         print("   [hero] 載入時置中: " + json.dumps(hero_load, ensure_ascii=False))
         mj = await evaljs(MEASURE_JS) or {}
         print("\n=== / (#bc-brand-stage 保真) 1280x800 ===")
-        failures.append(check("J1 首頁 #bc-brand-stage .scroller 存在（已改用共用 partial）",
-                              mj.get("bg_found") is True))
+        failures.append(check("J1 首頁 #bc-stage-marquee .bc-roll 存在（2026-12-24 起改純 CSS 走馬燈）"
+                              " 且 #bc-brand-stage 內已無舊 .scroller-box",
+                              mj.get("bg_found") is True and mj.get("bg_legacy_count") == 0,
+                              f"found={mj.get('bg_found')} legacy={mj.get('bg_legacy_count')}"))
         failures.append(check("J2 首頁已無 .ftco-footer（頁尾只剩 #bc-brand-stage）",
                               mj.get("index_ftco_count") == 0, mj.get("index_ftco_count")))
-        failures.append(check("J3 data-animated=true", mj.get("bg_data_animated") == "true",
-                              mj.get("bg_data_animated")))
-        failures.append(check("J4 子節點數與 /coffee_menu/ ftco 一致（4）",
-                              mj.get("bg_child_count") == m2.get("ftco_child_count"),
-                              f"{mj.get('bg_child_count')} vs {m2.get('ftco_child_count')}"))
-        failures.append(check("J5 padding-block 與 /coffee_menu/ ftco 一致",
+        failures.append(check("J3 .bc-roll__track animation == bcRoll / 21s / linear",
+                              mj.get("bg_anim_name") == "bcRoll"
+                              and mj.get("bg_anim_duration") == "21s"
+                              and mj.get("bg_anim_timing_function") == "linear",
+                              f"{mj.get('bg_anim_name')}/{mj.get('bg_anim_duration')}/"
+                              f"{mj.get('bg_anim_timing_function')}"))
+        failures.append(check("J4 兩段相同字串（2 個 .bc-roll__item）且 track 寬 = 2 × item 寬"
+                              "（位移 -50% 才接得回原點）",
+                              mj.get("bg_child_count") == 2
+                              and abs((mj.get("bg_track_w") or 0)
+                                      - 2 * (mj.get("bg_item_w") or 0)) < 1.0,
+                              f"items={mj.get('bg_child_count')} "
+                              f"track={mj.get('bg_track_w')} item={mj.get('bg_item_w')}"))
+        failures.append(check("J5 .bc-roll padding-block 與舊 .scroller__inner 同值"
+                              "（與 /coffee_menu/ ftco 一致）",
                               mj.get("bg_inner_pad_top") == m2.get("ftco_inner_pad_top")
                               and mj.get("bg_inner_pad_bottom") == m2.get("ftco_inner_pad_bottom")
                               and mj.get("bg_inner_pad_top") not in (None, "0px"),
                               f"{mj.get('bg_inner_pad_top')}/{mj.get('bg_inner_pad_bottom')}"
                               f" vs {m2.get('ftco_inner_pad_top')}/{m2.get('ftco_inner_pad_bottom')}"))
-        failures.append(check("J6 overflow 與 /coffee_menu/ ftco 一致（皆 hidden）",
+        failures.append(check("J6 .bc-roll overflow == hidden（裁切視窗與舊 .scroller 相同）",
                               mj.get("bg_overflow") == m2.get("ftco_overflow")
                               and mj.get("bg_overflow") == "hidden",
                               f"{mj.get('bg_overflow')} vs {m2.get('ftco_overflow')}"))
-        failures.append(check("J7 li 尺寸/字級 與 /coffee_menu/ ftco 一致（1108px / 22px）",
-                              mj.get("bg_li_width_css") == m2.get("ftco_li_width_css")
-                              and mj.get("bg_li_font_size") == m2.get("ftco_li_font_size"),
-                              f"{mj.get('bg_li_width_css')}/{mj.get('bg_li_font_size')}"
-                              f" vs {m2.get('ftco_li_width_css')}/{m2.get('ftco_li_font_size')}"))
-        failures.append(check("J8 li padding-block 已補償（非 0px，與 ftco 一致）",
+        failures.append(check("J7 .bc-roll__item 字級 22px（與 ftco li 同）＋ 字體 Mogra",
+                              mj.get("bg_li_font_size") == m2.get("ftco_li_font_size")
+                              and "Mogra" in (mj.get("bg_font_family") or ""),
+                              f"{mj.get('bg_li_font_size')} / {mj.get('bg_font_family')}"))
+        failures.append(check("J8 .bc-roll__item padding-block 與 ftco li 同值（.1rem → 1.6px，"
+                              "外框高度才不變）",
                               mj.get("bg_li_pad") == m2.get("ftco_li_pad")
                               and mj.get("bg_li_pad") not in (None, "0px"),
                               f"{mj.get('bg_li_pad')} vs {m2.get('ftco_li_pad')}"))
-        failures.append(check("J9 .scroller__inner flex-wrap 與 ftco 一致（nowrap）",
+        failures.append(check("J9 .bc-roll__track flex-wrap == nowrap（與 ftco 一致）",
                               mj.get("bg_inner_flex_wrap") == m2.get("ftco_inner_flex_wrap"),
                               f"{mj.get('bg_inner_flex_wrap')} vs {m2.get('ftco_inner_flex_wrap')}"))
-        failures.append(check("J10 animation（name/duration/timing）與 ftco 一致",
-                              mj.get("bg_anim_name") == m2.get("ftco_anim_name")
-                              and mj.get("bg_anim_duration") == m2.get("ftco_anim_duration")
-                              and mj.get("bg_anim_timing_function") == m2.get("ftco_anim_timing_function"),
-                              f"{mj.get('bg_anim_name')}/{mj.get('bg_anim_duration')}/"
-                              f"{mj.get('bg_anim_timing_function')} vs {m2.get('ftco_anim_name')}/"
-                              f"{m2.get('ftco_anim_duration')}/{m2.get('ftco_anim_timing_function')}"))
+        failures.append(check("J10 文字已改為 COFFEE & ROASTERY（每段 4 次、不再有 BETWEEN）",
+                              mj.get("bg_text_count") == 4
+                              and mj.get("bg_has_between") is False,
+                              f"count={mj.get('bg_text_count')} "
+                              f"has_between={mj.get('bg_has_between')} text={mj.get('bg_text')!r}"))
         # ---- J11–J15：首頁 hero 順序（2026-10-13 反轉：GUNTE hero 第一屏、BC hero 下移） ----
         # 2026-10-13 稍後（K7 前置）：載入時置中的那張已在上方「navigate 後立刻輪詢」時記下
         # （window.__bcHeroLoadIndex，INDEX_HERO_JS 讀 *_at_load 欄位）→ 這裡只負責逼 frame：
