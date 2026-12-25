@@ -12,7 +12,8 @@
  5b. 數字（.bc-floating-cart-badge）：無底色／無圓角、白色字、水平對齊圖示中心（dx ≤ 1px）、
      垂直上移 6px（dy = −6 ± 1.5px，2026-11-11 使用者指示「向上移動 6px」）
  5c. 空車向下箭頭（.bc-fc-arrow，2026-12-25 使用者指示「在圖示中央加入向下箭頭，若購物車為空時」）：
-     mask＝onlineshop-cart-arrow.svg、盒＝圖示盒（dx/dy ≤ 1px、同寬高）、僅空車（.is-empty）顯示
+     mask＝onlineshop-cart-arrow.svg（細柄 stroke 1.6＋實心三角頭，2026-12-25「太粗，換一個」
+     改版）、盒＝圖示盒（dx/dy ≤ 1px、同寬高）、僅空車（.is-empty）顯示
  5d. 切換：_updateBadge(3) → 箭頭 none＋數字顯示（移除 is-empty）；
      _updateBadge(0) → 箭頭 block＋數字隱藏（補回 is-empty），量完還原
  6. 點擊命中：elementFromPoint(圖示中心) 命中浮動鈕（不被 Buy 按鈕熱區蓋住）

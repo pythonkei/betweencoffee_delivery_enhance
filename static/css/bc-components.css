@@ -2267,8 +2267,10 @@ body {
    空車（容器 .bc-floating-cart.is-empty）時，袋身中央顯示向下箭頭；有數量時照舊顯示白色數字
    （.bc-floating-cart-badge），兩者互斥、佔同一個「中央」位置。
    · 箭頭＝外部 SVG ＋ CSS mask，做法與 .bc-fc-icon 完全相同：
-     static/images/onlineshop-cart-arrow.svg（同 60×36 viewBox、stroke 4.25，
-     箭頭本身畫在袋身座標 (30, 15.5) 附近＝袋子內側中央）
+     static/images/onlineshop-cart-arrow.svg（同 60×36 viewBox；輪廓＝
+     細柄 stroke 1.6 ＋實心三角頭，畫在袋身座標 (30, 16) 附近＝袋子內側中央）。
+     2026-12-25 使用者指示「箭頭太粗，另外再換一個」：原 stroke 4.25 的
+     shaft＋V 頭 → 現在這版（細柄＋實心三角頭）。
    · 用「與圖示同尺寸的盒（1.225em × 0.735em）＋同 mask-size:contain」疊上去
      ⇒ 不管哪個斷點（37／34／31px）都自動落在袋中央，線條粗細也與袋身同一比例，
        不必再為各斷點寫數值。
@@ -2287,8 +2289,8 @@ body {
   height: 0.735em;
   pointer-events: none;
   background-color: currentColor;
-  -webkit-mask-image: url("/static/images/onlineshop-cart-arrow.svg?v=20261225a");
-  mask-image: url("/static/images/onlineshop-cart-arrow.svg?v=20261225a");
+  -webkit-mask-image: url("/static/images/onlineshop-cart-arrow.svg?v=20261225b");
+  mask-image: url("/static/images/onlineshop-cart-arrow.svg?v=20261225b");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
