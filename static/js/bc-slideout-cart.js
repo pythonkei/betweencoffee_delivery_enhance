@@ -671,6 +671,14 @@ class SlideoutCart {
     if (fcBadge) {
       fcBadge.style.display = numeric > 0 ? '' : 'none';
     }
+    // 2026-12-25（使用者指示「在圖示中央加入向下箭頭，若購物車為空時（沒有數量）」）：
+    //   空車 → 容器加 .is-empty（CSS 顯示 .bc-fc-arrow 向下箭頭）；
+    //   有數量 → 移除（改為顯示上面的白色數字，兩者互斥）。
+    //   與 fcBadge 的 display 同一個判斷（numeric > 0），初始值由 base.html 的
+    //   {% if not cart_count %} 先給，避免載入時閃一下。
+    if (this.floatingCart) {
+      this.floatingCart.classList.toggle('is-empty', numeric <= 0);
+    }
     // 同步浮動購物車按鈕顯示狀態
     // 2026-08-14：頁面載入期（constructor + rAF 兩次初始同步）靜默顯示（無動畫）；
     // 延遲切換標記，確保所有初始同步皆靜默、之後操作（加入購物車等）才有滑入動畫

@@ -67,8 +67,9 @@
           2026-11-28（第十四輪）：手機／平板推薦卡間距 28px → 36px（桌機直排維持 48px）→ 升版號
           2026-11-28（第十六輪）：推薦卡「重量／研磨」選項文字字重 400 → 300（比照購物車「杯量」）→ 升版號
           2026-11-28（第十七輪）：nav logo 桌機字級 48 → 44px（只影響 ≥992px）→ 升版號
-          2026-12-08：價格數字字型統一（新增 .bc-price 與價格類節點白名單，一律 Noto Sans TC，修掉 .h5／h5／h3 被 Josefin Sans 蓋掉）→ 升版號 -->
-    <link rel="stylesheet" href={% static "css/bc-components.css" %}?v=20261208a />
+          2026-12-08：價格數字字型統一（新增 .bc-price 與價格類節點白名單，一律 Noto Sans TC，修掉 .h5／h5／h3 被 Josefin Sans 蓋掉）→ 升版號
+          2026-12-25：浮動購物車空車時圖示中央顯示向下箭頭（.bc-fc-arrow ＋ .is-empty）→ 升版號 -->
+    <link rel="stylesheet" href={% static "css/bc-components.css" %}?v=20261225a />
 
     <!-- 2026-12-16（使用者指示）：頂部漸進式模糊帶（移植 https://singlefin.nc/ 的
          5 層 backdrop-filter + mask-image；全站、112/144px、z-index 90 < navbar 100）。
@@ -249,10 +250,19 @@
         尺寸＝高 0.735em × 寬 1.225em（60:36；2026-11-11 同日再依指示縮小 30%，原 1.05em×1.75em），
         margin-inline 讓按鈕佔位仍為 44×44（JS 定位以此計算）。
         回退方式＝把這個 span 換回 2026-11-09 的 <svg class="bc-fc-icon"> 內容
-        （bc-fc-line／bc-fc-solid 規則仍保留在 bc-components.css）。 -->
-<div id="bc-floating-cart" class="bc-floating-cart">
+        （bc-fc-line／bc-fc-solid 規則仍保留在 bc-components.css）。
+      2026-12-25（使用者指示「在圖示中央加入向下箭頭，若購物車為空時（沒有數量）」）：
+      ⑤ 空車時袋身中央顯示**向下箭頭**，有數量時才顯示白色數字（兩者互斥、同一位置）：
+         · 箭頭＝<span class="bc-fc-arrow">，樣式同圖示（外部 SVG ＋ CSS mask：
+           static/images/onlineshop-cart-arrow.svg，60×36、stroke 4.25，箭頭畫在袋身中央）
+         · 由容器 class 控制：空車 → `.bc-floating-cart.is-empty`（CSS 顯示箭頭、藏數字）
+           伺服器端先判斷（見下方 div 的 class 條件），之後由 bc-slideout-cart.js
+           的 _updateBadge() 同步（classList.toggle('is-empty', numeric <= 0)）。 -->
+<div id="bc-floating-cart" class="bc-floating-cart{% if not cart_count %} is-empty{% endif %}">
   <button id="bc-floating-cart-btn" class="bc-floating-cart-btn" aria-label="購物車">
     <span class="bc-fc-icon" aria-hidden="true"></span>
+    <!-- 2026-12-25：空車時的向下箭頭（有數量時 CSS 隱藏；見上方 ⑤ 說明） -->
+    <span class="bc-fc-arrow" aria-hidden="true"></span>
     <!-- 2026-09-21（使用者指示）：圖示常駐顯示——空車也看得到；數量為 0 時只隱藏數字
          （伺服器端先判斷，之後由 bc-slideout-cart.js 的 _updateBadge 同步）
          2026-11-11（使用者指示）：數量「移除圓圈、文字改白色、對齊 onlineshop-cart.svg 中心點」
@@ -420,8 +430,9 @@
     <script src={% static "js/bc-attract-place.js" %}?v=20261111a></script>
     <!-- 滑出購物車（2026-11-13：選項改可收合清單、關閉抽屜改靜默恢復浮動鈕 → 升版號）
          2026-11-27：新增推薦商品面板載入／快取（/cart/recommendations/）→ 升版號
-         2026-11-27（第二輪）：選項 chips（重量／研磨）＋確認鈕、× 不旋轉 → 升版號 -->
-    <script src={% static "js/bc-slideout-cart.js" %}?v=20261128a></script>
+         2026-11-27（第二輪）：選項 chips（重量／研磨）＋確認鈕、× 不旋轉 → 升版號
+         2026-12-25：_updateBadge() 同步浮動鈕 .is-empty（空車顯示向下箭頭）→ 升版號 -->
+    <script src={% static "js/bc-slideout-cart.js" %}?v=20261225a></script>
     <!-- 2026-11-24: 全頁 MENU 覆蓋層行為（開關、Esc、點擊關閉、焦點圈、滾動鎖、
          與購物車互斥）。必須在 bc-slideout-cart.js 之後 —— 會讀 window.bcCart.isOpen。 -->
     <script src={% static "js/bc-fullmenu.js" %}?v=20261128a></script>

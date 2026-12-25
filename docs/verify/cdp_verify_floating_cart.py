@@ -11,6 +11,10 @@
       （1.225em），盒寬不再等於字級但按鈕佔位仍為 44×44）
  5b. 數字（.bc-floating-cart-badge）：無底色／無圓角、白色字、水平對齊圖示中心（dx ≤ 1px）、
      垂直上移 6px（dy = −6 ± 1.5px，2026-11-11 使用者指示「向上移動 6px」）
+ 5c. 空車向下箭頭（.bc-fc-arrow，2026-12-25 使用者指示「在圖示中央加入向下箭頭，若購物車為空時」）：
+     mask＝onlineshop-cart-arrow.svg、盒＝圖示盒（dx/dy ≤ 1px、同寬高）、僅空車（.is-empty）顯示
+ 5d. 切換：_updateBadge(3) → 箭頭 none＋數字顯示（移除 is-empty）；
+     _updateBadge(0) → 箭頭 block＋數字隱藏（補回 is-empty），量完還原
  6. 點擊命中：elementFromPoint(圖示中心) 命中浮動鈕（不被 Buy 按鈕熱區蓋住）
  6b. 間距：浮動鈕↔Order 長條 == --bc-fc-gap（桌面/平板 18px、手機 10px）；
      長條↔個人圓鈕 == --bc-buy-profile-gap（14px，2026-11-11 使用者指示「加大間隔 6px」）
@@ -194,6 +198,48 @@ JS = r"""
     b.textContent = prevText;
     b.style.display = prevDisp;
     return o;
+  })();
+
+  /* 5c. 空車向下箭頭（2026-12-25 使用者指示「在圖示中央加入向下箭頭，若購物車為空時（沒有數量）」）
+     · 元素 .bc-fc-arrow：外部 SVG ＋ CSS mask（onlineshop-cart-arrow.svg，與圖示同 60×36 盒）
+     · 只在 .bc-floating-cart.is-empty（空車）時 display:block；有數量時 none（改顯示數字）
+     · 盒＝圖示盒（同寬高、同中心）⇒ 箭頭自動落在袋身中央 */
+  out.arrow = (function () {
+    var a = btn ? btn.querySelector('.bc-fc-arrow') : null;
+    if (!a) return { exists: false };
+    var as = getComputedStyle(a);
+    var o = { exists: true, display: as.display, bg: as.backgroundColor,
+              mask: (as.maskImage || as.webkitMaskImage || 'none'),
+              container_is_empty: !!(fc && fc.classList.contains('is-empty')) };
+    var ar = a.getBoundingClientRect(), ir3 = icon ? icon.getBoundingClientRect() : null;
+    o.w = +ar.width.toFixed(1);
+    o.h = +ar.height.toFixed(1);
+    if (ir3 && ir3.width > 0 && ar.width > 0) {
+      o.dx = +((ar.left + ar.width / 2) - (ir3.left + ir3.width / 2)).toFixed(1);
+      o.dy = +((ar.top + ar.height / 2) - (ir3.top + ir3.height / 2)).toFixed(1);
+      o.size_ok = Math.abs(ar.width - ir3.width) <= 0.6 && Math.abs(ar.height - ir3.height) <= 0.6;
+    }
+    return o;
+  })();
+
+  /* 5d. 狀態切換（_updateBadge 同步 .is-empty）：暫時改成「有數量」再改回空車，量完還原 */
+  out.arrow_toggle = (function () {
+    if (!fc || !window.bcCart || typeof window.bcCart._updateBadge !== 'function') return null;
+    var aEl = fc.querySelector('.bc-fc-arrow'), bEl = fc.querySelector('.bc-floating-cart-badge');
+    if (!aEl || !bEl) return null;
+    var prevText = bEl.textContent, prevDisp = bEl.style.display;
+    window.bcCart._updateBadge(3);
+    var has = { cls_empty: fc.classList.contains('is-empty'),
+                arrow: getComputedStyle(aEl).display,
+                badge: getComputedStyle(bEl).display };
+    window.bcCart._updateBadge(0);
+    var none = { cls_empty: fc.classList.contains('is-empty'),
+                 arrow: getComputedStyle(aEl).display,
+                 badge: getComputedStyle(bEl).display };
+    /* 還原（測試環境購物車為空車：text 0／display none／有 is-empty） */
+    bEl.textContent = prevText;
+    bEl.style.display = prevDisp;
+    return { has: has, none: none };
   })();
 
   var bar = document.querySelector('.bc-attract-buy__link');   /* 使用者實際看到的長條 */
@@ -416,6 +462,37 @@ async def main():
                         )
                 else:
                     fails.append(f"{tag}: 找不到浮動鈕數字 .bc-floating-cart-badge")
+                # 2026-12-25（使用者指示「在圖示中央加入向下箭頭，若購物車為空時」）：
+                #   空車 → .bc-fc-arrow 顯示（mask＝onlineshop-cart-arrow.svg、盒同圖示盒）；
+                #   _updateBadge(3) → 箭頭隱藏、數字顯示；_updateBadge(0) → 還原
+                aw = v.get("arrow") or {}
+                if not aw.get("exists"):
+                    fails.append(f"{tag}: 找不到空車箭頭 .bc-fc-arrow")
+                else:
+                    if "onlineshop-cart-arrow.svg" not in (aw.get("mask") or ""):
+                        fails.append(f"{tag}: 箭頭不是 onlineshop-cart-arrow.svg 的 mask（{aw.get('mask')}）")
+                    if aw.get("display") != "block":
+                        fails.append(f"{tag}: 空車時箭頭未顯示（display={aw.get('display')}）")
+                    if aw.get("dx") is None or abs(aw.get("dx")) > 1:
+                        fails.append(f"{tag}: 箭頭未水平置中於圖示（dx={aw.get('dx')}px）")
+                    if aw.get("dy") is None or abs(aw.get("dy")) > 1:
+                        fails.append(f"{tag}: 箭頭盒未與圖示盒對齊（dy={aw.get('dy')}px）")
+                    if not aw.get("size_ok"):
+                        fails.append(f"{tag}: 箭頭盒 {aw.get('w')}×{aw.get('h')} 與圖示盒不一致")
+                    if not aw.get("container_is_empty"):
+                        fails.append(f"{tag}: 空車時容器缺少 .is-empty")
+                tg = v.get("arrow_toggle") or {}
+                if tg:
+                    if (tg.get("has") or {}).get("arrow") != "none" \
+                            or (tg.get("has") or {}).get("badge") == "none" \
+                            or (tg.get("has") or {}).get("cls_empty"):
+                        fails.append(f"{tag}: 有數量時箭頭未收起（{tg.get('has')}）")
+                    if (tg.get("none") or {}).get("arrow") != "block" \
+                            or (tg.get("none") or {}).get("badge") != "none" \
+                            or not (tg.get("none") or {}).get("cls_empty"):
+                        fails.append(f"{tag}: 回到空車時箭頭未恢復（{tg.get('none')}）")
+                else:
+                    fails.append(f"{tag}: 無法驗證空車／有數量的切換（_updateBadge 不可用？）")
                 if name == "index" and v.get("yama_header_bot_display") != "none":
                     fails.append(f"{tag}: header-bot 未隱藏（{v.get('yama_header_bot_display')}）")
                 # 2026-09-21（使用者指示）：
