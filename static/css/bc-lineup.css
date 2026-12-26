@@ -379,6 +379,50 @@
    .bc-lineup-page__title-text 文字；上面的 flex + gap 對單一子元素等同
    block，保留以便日後再加裝飾元素時直接對齊。 */
 
+/* ---------- 標題下方手繪墨線（2026-12-26 使用者指示） ----------
+   來源：beevrac.fr 導覽列的 `svg.menu-highlight-svg`（手繪麥克筆 wobbly 筆觸）。
+   原站做法：`position:relative` 的 span 內放絕對定位的 SVG，`viewBox` 寬度由 JS
+   量到的文字寬度寫入 ⇒ 墨線寬度跟著文字長度。本專案改成**純 CSS**（不量測）：
+     · SVG：`viewBox="0 0 160.875 18"`（原站 path 原文照抄）＋
+       `preserveAspectRatio="none"` ⇒ 寬度直接吃父層 100%（＝文字寬；
+       預設的 `xMidYMid meet` 會置中不拉伸，改寬度也不會跟字）。
+     · 父層 `.bc-lineup-page__title-stack`：`position:relative; display:inline-block`
+       ⇒ 寬度收縮到文字寬（SVG 是絕對定位、不參與尺寸計算，不會把父層撐開）。
+     · 墨線 **不佔流內高度**（絕對定位）⇒ 標題盒、`.bc-lineup-page__clip`
+       （top 79 spacing 手機／201 spacing pc）、底部標籤位置完全不變；
+       手機 @390 標題盒底到 clip 只有 10.7px 餘裕，靠這點才不會壓到 clip。
+     · 垂直定位：League Gothic 在 `line-height:1.2` 下實測 **baseline 距行盒底
+       0.24em**（@1440 68px → 16.6px；距盒頂 0.96em；兩個斷點同 em 比例）⇒
+       `top: calc(100% - 0.25em)` ⇒ SVG 上緣落在 baseline 上方 0.06em，而 path
+       的墨跡只佔 viewBox 下方（含 round 筆頭約 5.7~18.3／18 ⇒ 距 SVG 上緣
+       0.063em／0.203em）⇒ 字底到墨線視覺上緣約 **0.06em**（@1440 3.9px、
+       @390 2.2px）、墨線視覺高度約 0.20em。
+       改 `line-height` 或換字型時要重新量這個 0.24em（量法：在 stack 內插一個
+       `display:inline-block;width:1px;height:0;vertical-align:baseline` 的探針，
+       它的 top 就是 baseline；**不可**插在 `.bc-lineup-page__title` 直屬層——
+       那是 flex 容器，探針會被當 flex item 置中，量到的是盒中心）。
+     · 粗細：`stroke-width:5` × 垂直縮放 0.755（@1440）⇒ 約 3.8px；@390 約 2.2px。
+       覺得太細 ⇒ 把 height 由 0.2em 提到 0.26em（等比）即可，不必動 path。
+     · 顏色：`stroke="currentColor"` ⇒ 平常同標題（白）、PC hover `#fff` 時同步。
+       要改品牌金：`.bc-lineup-page__title-ink { color: var(--bc-gold); }` 一行。 */
+.bc-lineup-page__title-stack {
+  position: relative;
+  display: inline-block;
+}
+
+.bc-lineup-page__title-ink {
+  position: absolute;
+  left: 0;
+  top: calc(100% - 0.25em);
+  width: 100%;
+  height: 0.2em;
+  overflow: visible;
+  /* 純裝飾：不可點、不可選、不吃事件 */
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ---------- 標題右側插畫（2026-11-22 使用者指示；**2026-11-23 已廢止**） ----------
    歷史：2026-11-22 依指示在 'COFFEE'／'BEANS' 文字右側各加一張 351×459 透明底
    黑線稿（takeaway_cup.png／search_img03.png，class .bc-lineup-page__title-img，

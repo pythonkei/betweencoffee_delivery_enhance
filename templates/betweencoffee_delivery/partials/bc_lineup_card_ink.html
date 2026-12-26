@@ -1,0 +1,20 @@
+{% comment %}
+  bc_lineup_card_ink.html — 推薦雙卡標題下方的「手繪墨線」
+  2026-12-26 建立（使用者指示）：移植 beevrac.fr 導覽的 `svg.menu-highlight-svg`
+  （手繪麥克筆 wobbly 筆觸；原站用 JS 量文字寬度寫進 viewBox 寬度）。
+  ------------------------------------------------------------------
+  位置：`.bc-lineup-page__title > .bc-lineup-page__title-stack` 內、
+        `__title-text` 之後（index.html 兩張卡各 include 一次）。
+  · 本專案改成純 CSS：viewBox 固定 `0 0 160.875 18`（原文照抄）＋
+    `preserveAspectRatio="none"`，寬度吃父層 100%（＝文字寬）⇒
+    「Coffee」寬、「Beans」窄，墨線自動跟文字長度水平延伸（無 JS）。
+  · `stroke="currentColor"`：平常跟標題同色（白），PC hover `#fff` 時同步。
+  · `aria-hidden` ＋ `pointer-events:none`（純裝飾、不可點）。
+  · 樣式：static/css/bc-lineup.css → .bc-lineup-page__title-stack／__title-ink
+  · 文件：docs/home-lineup-cards.md
+{% endcomment %}
+<svg class="bc-lineup-page__title-ink" viewBox="0 0 160.875 18" preserveAspectRatio="none"
+     aria-hidden="true" focusable="false">
+  <path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 4.8 11.1 C 6.9 11.4, 8.2 13.6, 10.9 13.4 C 14.2 14.3, 19.7 9.8, 23.8 10.6 C 27.5 11.4, 40.9 12.5, 41.0 12.7 C 42.0 13.9, 26.5 14.1, 31.5 14.9 C 36.0 15.8, 62.3 13.4, 69.6 12.7 C 78.0 12.7, 77.4 11.3, 81.6 10.7 C 87.0 11.1, 90.0 13.8, 95.2 13.0 C 99.5 12.8, 104.8 10.3, 108.5 10.4 C 112.1 11.0, 114.8 13.5, 118.8 13.4 C 123.8 13.3, 132.9 13.1, 136.1 12.9 C 141.2 12.8, 145.0 11.0, 147.8 10.3 C 152.1 9.9, 155.5 11.2, 158.2 11.4" />
+</svg>

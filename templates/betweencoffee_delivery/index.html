@@ -316,9 +316,17 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                  （trade-gothic → bc-lineup.css 的 .bc-lineup-page__title；HTML 文字不變）
                  同日稍後「放大文字尺寸」：26 → 32 spacing（pc 52 → 64 spacing）
                  2026-12-23（使用者指示）「.bc-lineup-page__title-text 'Coffee' and 'Bean'
-                 放大文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px）-->
+                 放大文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px）
+                 2026-12-26（使用者指示）：標題下方加 hand-drawn 墨線
+                 （partials/bc_lineup_card_ink.html ← beevrac .menu-highlight-svg 移植）
+                 ⇒ 文字外包一層 .bc-lineup-page__title-stack 當墨線的定位父層 -->
 
-            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Coffee</span></p>
+            <p class="bc-lineup-page__title">
+                <span class="bc-lineup-page__title-stack">
+                    <span class="bc-lineup-page__title-text">Coffee</span>
+                    {% include 'betweencoffee_delivery/partials/bc_lineup_card_ink.html' %}
+                </span>
+            </p>
             <div class="bc-lineup-page__clip">
                 <img src="{% static 'images/recommended-pages/clip-coffee-ani.png' %}" alt=""
                      width="332" height="332"
@@ -343,7 +351,13 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
                      width="351" height="459"
                      decoding="async" loading="lazy">
             </div>
-            <p class="bc-lineup-page__title"><span class="bc-lineup-page__title-text">Beans</span></p>
+            <!-- 標題下方墨線：同上方 COFFEE 卡（partials/bc_lineup_card_ink.html） -->
+            <p class="bc-lineup-page__title">
+                <span class="bc-lineup-page__title-stack">
+                    <span class="bc-lineup-page__title-text">Beans</span>
+                    {% include 'betweencoffee_delivery/partials/bc_lineup_card_ink.html' %}
+                </span>
+            </p>
             <div class="bc-lineup-page__clip">
                 <img src="{% static 'images/recommended-pages/clip-bean-ani.png' %}" alt=""
                      width="332" height="332"
@@ -961,8 +975,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-12-23（使用者指示）「.bc-lineup-page__title-text 'Coffee' and 'Bean' 放大
      文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px；版號 → 20261223a）。
      2026-12-26（使用者指示）：新增 `.bc-lineup-title`（beevrac 的 section-title 移植）
-     ⇒ 版號 20261223a → 20261226a。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261226a">
+     同日稍後：雙卡標題下方下手繪墨線 `.bc-lineup-page__title-ink`
+     （partials/bc_lineup_card_ink.html ← beevrac .menu-highlight-svg 移植）
+     ⇒ 版號 20261223a → 20261226a → 20261226b。 -->
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261226b">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
      版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。

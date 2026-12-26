@@ -16,7 +16,7 @@
 | `docs/home-photoarea.md` | 首頁 hero 照片視差（兩層 scrub、isolation） | 6K |
 | `docs/home-deco-carousel.md` | 首頁 `.bc-deco-carousel` 線稿輪播（3s） | 4K |
 | `docs/home-sticker.md` | 首頁 `.bc-sticker` 撕紙 ×3 | 10K |
-| `docs/home-lineup-{band,title}.md` | 首頁 `.bc-lineup-{band,title}`：字帶／大標（scrub） | 17K |
+| `docs/home-lineup-{band,cards,title}.md` | 首頁 `.bc-lineup-*`：字帶／大標／卡片墨線 | 21K |
 | `docs/stage-roll.md` | 首頁跑馬燈 `.bc-roll`（純 CSS） | 3K |
 | `docs/noise-bg.md` | 首頁全頁雜訊層 `.bc-nbg` | 4K |
 | `docs/menu-order-btn.md` | 兩頁落單按鈕 `.bc-order-btn` hover | 5K |
