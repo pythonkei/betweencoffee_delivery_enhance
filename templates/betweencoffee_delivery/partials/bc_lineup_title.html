@@ -1,0 +1,26 @@
+{% comment %}
+  bc_lineup_title.html — 首頁「LINE UP」大標（捲動橫向刷過）
+  2026-12-26 建立（使用者指示）：移植 beevrac.fr 首頁
+  `.slider-products > c-section-title.section-title` 的設計 ——
+  overline 手寫小標（原「En ce moment」）＋ 巨型重複標題（原「Sélection」）。
+  本專案改字：overline＝「Featured」、標題＝「LINE UP」。
+  ------------------------------------------------------------------
+  位置：`<aside class="bc-lineup">` 內、`bc_lineup_band.html` include 之前
+        （＝字帶正上方、整個 aside 的第一個子元素），見 index.html。
+  · 結構（使用者指定的文字都在這裡，JS 只做「複製成跑馬列」）：
+      .bc-lineup-title
+        .bc-lineup-title__over   ← 手寫 overline（Primed，品牌金、-6deg）
+        .bc-lineup-title__title  ← 標題原文字（Cubao，空心＋中央一份實心）
+    JS（bc-lineup.js → setupTitle()）會把 __title 的文字換成：
+      一份 .bc-lineup-title__sr（讀屏用原文字）
+      ＋ 每行 .line（內含 N 份重複字，每 3 份一份 .is-main 實心）
+  · 樣式：static/css/bc-lineup.css 尾端 .bc-lineup-title 區塊
+          （字型 @font-face 在 bc-fonts.css：Cubao／Primed）。
+  · 腳本：static/js/bc-lineup.js → setupTitle()（原生 scroll + rAF，
+          非 GSAP；參考站用 GSAP ScrollTrigger scrub）。
+  · 無 JS 時：只顯示單一份標題（置中），不會空白；見 bc-lineup.css 註解。
+{% endcomment %}
+<div class="bc-lineup-title" data-bc-lineup-title>
+  <p class="bc-lineup-title__over">Featured</p>
+  <h2 class="bc-lineup-title__title" data-bc-lineup-title-text>LINE UP</h2>
+</div>

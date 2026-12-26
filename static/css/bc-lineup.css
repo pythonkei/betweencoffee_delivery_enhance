@@ -881,3 +881,152 @@
     animation: none;
   }
 }
+
+/* ============================================================
+   大標：LINE UP（.bc-lineup-title）
+   ============================================================
+   2026-12-26 建立（使用者指示）：移植 beevrac.fr 首頁
+   `.slider-products > c-section-title.section-title` 的設計／字體／
+   捲動互動（原站 overline「En ce moment」＋巨型重複標題「Sélection」）。
+   本專案改字：overline＝「Featured」、標題＝「LINE UP」。
+   · markup＝partials/bc_lineup_title.html（index.html 的 aside 內、
+     .bc-lineup-band include 之前）
+   · 腳本＝bc-lineup.js → setupTitle()（原生 scroll + rAF，非 GSAP）
+   · 字型＝bc-fonts.css 的 Cubao（標題）／Primed（overline）
+   ------------------------------------------------------------
+   尺寸照原站實測（1024px 以上是固定值、以下是 clamp；兩者在 1024px
+   交會 ⇒ 寫成一條 clamp 規則即等價，例：gap 4.388+2.2082vw @1024
+   = 27.0px＝桌機值）：
+     __over ：Primed 400、50px、line-height 130%、-6deg、mb -15~-30px
+     __title：Cubao 400、110px、line-height 85%、-1deg、mb 30px、lowercase
+     .line  ：gap 27px、stroke 2px、fill transparent
+     .is-main：實心白（每 3 份一份；7 份時索引 0/3/6，正中央那份就是它）
+   stroke 寬不能 clamp ⇒ 仍用 @media 切（>64rem 2px、≤64rem 1px）。
+   · 顏色：原站是淺底黑字（stroke #262322、overline 橙黃）→ 本專案深底：
+     stroke／實心＝#fff、overline＝品牌金 var(--bc-gold)。
+   · 對齊（照原站量測、不要改成 align-items:center）：
+       根        align-items: stretch（預設）⇒ __title 寬＝容器寬，
+                  rotate(-1deg) 的軸心才會落在視口正中
+       __over    align-self: center
+       __title   align-items: center ⇒ .line（比容器寬很多）水平置中，
+                 正中央那份 .is-main 才會對到視口中線
+   · 全出血：負 margin 打平 .bc-lineup 的左右內距（16／64 spacing，
+     同 .bc-lineup-band），左右字被裁的邊才落在視口邊緣。
+   · 無 JS／字型未就緒：只有 1 份字、不位移（置中靜態標題）⇒ 不會空白
+     也不會飛出畫面；JS 拆字完成才掛 [data-lineup-title-ready="1"]。
+   · 垂直裁切：原站 root 也是 overflow:hidden；-1deg 旋轉會讓整列字兩端
+     各抬升約 0.5×字列寬×sin1°（1280 → 約 37px），外側 aria-hidden 副本
+     被裁是刻意的，中央主字不受影響。
+   ============================================================ */
+.bc-lineup-title {
+  --title-bleed: calc(var(--spacing) * 16);
+  display: flex;
+  flex-direction: column;
+  /* 不寫 width（＝auto）⇒ 負 margin 才吃得到全出血；寫 100% 會縮回內容寬 */
+  overflow: hidden;
+  /* 全出血（打平 .bc-lineup 左右內距）＋與下方字帶的距離（原站 40px） */
+  margin: 0 calc(var(--title-bleed) * -1) calc(var(--spacing) * 40);
+  white-space: nowrap;
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+  /* 純裝飾大標（不可點、不選字、不拖曳）：與下方字帶一致 */
+  pointer-events: none;
+}
+
+.bc-lineup-title__over {
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  margin: 0 0 clamp(-30px, calc(-5.7729px - 2.3659vw), -15px);
+  font-family: var(--bc-font-primed, "Primed", sans-serif);
+  font-size: clamp(35px, calc(25.7729px + 2.3659vw), 50px);
+  font-weight: 400;
+  line-height: 130%;
+  color: var(--bc-gold);
+  rotate: -6deg;
+}
+
+.bc-lineup-title__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  margin: 0 0 30px;
+  font-family: var(--bc-font-cubao, "Cubao", sans-serif);
+  font-size: clamp(75px, calc(16.6667px + 9.1146vw), 110px);
+  font-weight: 400;
+  line-height: 85%;
+  /* 原站即 lowercase：Cubao 無大小寫之分（字形同寬）⇒ 仍渲染成 LINE UP */
+  text-transform: lowercase;
+  rotate: -1deg;
+}
+
+/* 標題拆字後的每一列（JS 複製 N 份；未拆字時只有 1 份＝無 JS 退路） */
+.bc-lineup-title__title .line {
+  display: flex;
+  gap: clamp(13px, calc(4.388px + 2.2082vw), 27px);
+  color: #fff;
+  -webkit-text-stroke: 2px #fff;
+}
+
+/* 空心（原站 .line 的 color 也是 transparent）：
+   不支援 -webkit-text-stroke 的環境退回上方實心白字，不會變空白。 */
+@supports (-webkit-text-stroke: 1px #fff) {
+  .bc-lineup-title__title .line {
+    color: transparent;
+  }
+}
+
+/* 每 3 份一份實心（stroke 同為 #fff ⇒ 只換 fill 即可） */
+.bc-lineup-title__title .line .is-main {
+  color: #fff;
+}
+
+@media (max-width: 40rem) {
+  .bc-lineup-title__title {
+    font-size: clamp(50px, calc(13.0915px + 9.4637vw), 110px);
+  }
+}
+
+@media (max-width: 64rem) {
+  .bc-lineup-title__title .line {
+    -webkit-text-stroke-width: 1px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bc-lineup-title {
+    --title-bleed: calc(var(--spacing) * 64);
+  }
+}
+
+/* JS 拆字完成才開 GPU 提示（未就緒時不宣告 will-change） */
+.bc-lineup-title[data-lineup-title-ready="1"] .line {
+  will-change: transform;
+}
+
+/* 讀屏文字（JS 產生）：視覺隱藏、仍在無障礙樹。
+   不用 Bootstrap 的 .sr-only（本頁不保證載入 style-bootstrap 的規則順序）。 */
+.bc-lineup-title__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 偏好減少動態：不位移（JS 也不跑 scrub），靜態置中 */
+@media (prefers-reduced-motion: reduce) {
+  .bc-lineup-title__title .line {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+

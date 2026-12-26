@@ -106,6 +106,14 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
        [2] <section class="hero bc-brand-stage-hero">（第一屏＝品牌舞台，內含 #bc-brand-stage）
        [2b] <aside class="bc-lineup">（推薦雙卡；2026-10-24 由 .feed--video 下方搬到
             品牌舞台正下方，中間不插留白 section）
+       [2b-a0] `.bc-lineup-title`「LINE UP 大標」（2026-12-26 使用者指示：移植
+            beevrac.fr 首頁 `.slider-products` 內 `c-section-title.section-title`
+            的設計／字體／捲動互動 → overline 改「Featured」、標題改「LINE UP」）。
+            位置＝`<aside class="bc-lineup">` 內、`.bc-lineup-band` include 之前
+            （整個 aside 第一個子元素）；markup＝partials/bc_lineup_title.html、
+            樣式＝bc-lineup.css 尾端 `.bc-lineup-title` 區塊、
+            腳本＝bc-lineup.js 的 `setupTitle()`（原生 scroll + rAF 三段 scrub）、
+            字型＝bc-fonts.css 的 Cubao（標題）／Primed（overline）。
        [2b-a] `.bc-lineup-band`「字帶」（2026-12-11 使用者指示：移植
             tochigi-nakamura.com 首頁 `.t-recruit-contents__detail-textSlide`
             的橫向字帶 → 改字「LINE UP」、圖片 lineup_01~05.webp；命名不用 recruit）。
@@ -291,6 +299,7 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
            與 bc-lineup.css 的 --bg-cup-h 等比公式、clip-path、filter:invert(1)
            都不必改。 -->
 <aside class="bc-lineup" id="bc-lineup" data-bc-lineup data-cols="2">
+    {% include 'betweencoffee_delivery/partials/bc_lineup_title.html' %}
     {% include 'betweencoffee_delivery/partials/bc_lineup_band.html' %}
     <div class="bc-lineup__list">
         <a href="{% url 'coffee_menu' %}" class="bc-lineup__link bc-lineup__link--cup">
@@ -950,8 +959,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
      2026-12-17（使用者指示）：標題「Coffee」／「Beans」字型改 trade-gothic 窄體＋
      「放大文字尺寸」26 → 32／52 → 64 spacing（版號 → 20261217b）。
      2026-12-23（使用者指示）「.bc-lineup-page__title-text 'Coffee' and 'Bean' 放大
-     文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px；版號 → 20261223a）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261223a">
+     文字尺寸」：再 ×1.25 ⇒ 40／80 spacing（@390 39px、@1440 68px；版號 → 20261223a）。
+     2026-12-26（使用者指示）：新增 `.bc-lineup-title`（beevrac 的 section-title 移植）
+     ⇒ 版號 20261223a → 20261226a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-lineup.css' %}?v=20261226a">
 <!-- 2026-11-10（使用者指示）：sukima who section 樣式隨模組自 about.html 移入本頁
      （about 已不再載入）。為模組在首頁的唯一定義來源；全部規則 scoped 於 .bc-who-section。
      版號 20260825e → 20261110a：檔頭註解改記「index 頁」，CSS 規則未變。
@@ -1243,8 +1254,10 @@ coffee_04.png 704KB）；該輪播已不在首頁渲染，preload 反而讓瀏�
 <!-- 2026-10-24（使用者指示）：首頁「推薦頁面」雙卡互動（hover 切換 is-hover-active /
      is-hover-inactive，對應原站 Alpine recommendedPages；寬度與 clip-path 過渡交給 CSS）
      2026-11-22：檔名 bc-recommended-pages.js → bc-lineup.js（選擇器同步改為
-     [data-bc-lineup] / .bc-lineup__link / .bc-lineup-page__bg-video）；版號 20261122a。 -->
-<script src="{% static 'js/bc-lineup.js' %}?v=20261211a"></script>
+     [data-bc-lineup] / .bc-lineup__link / .bc-lineup-page__bg-video）；版號 20261122a。
+     2026-12-26（使用者指示）：新增 `.bc-lineup-title` 捲動 scrub（setupTitle）
+     ⇒ 版號 20261211a → 20261226a。 -->
+<script src="{% static 'js/bc-lineup.js' %}?v=20261226a"></script>
 <!-- 2026-11-10（使用者指示）：sukima who section 滾動 scrub 逐字揭示（跟隨滾動進度；
      原生 scroll + rAF，非 GSAP）隨模組自 about.html 移入本頁 ⇒ about 已不再載入。
      版號 20260825k → 20261110a（檔頭註解）→ 20261111a（文案／字型）→ 20261111b

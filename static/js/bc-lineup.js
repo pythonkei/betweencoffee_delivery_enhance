@@ -41,6 +41,14 @@
    [data-bc-lineup-band] 的 .is-running（animation-play-state: paused ⇄ running）；
    prefers-reduced-motion: reduce 時不加 class（CSS 已把動畫整組關掉）。
    字帶雖然長在 [data-bc-lineup] 內，但與雙卡的 hover／影片邏輯無關 ⇒ 在 init() 獨立初始化。
+
+   2026-12-26（使用者指示）：新增「LINE UP 大標」捲動 scrub（移植 beevrac.fr
+   首頁 .slider-products 內 c-section-title.section-title；markup＝
+   partials/bc_lineup_title.html、樣式＝bc-lineup.css 尾端 .bc-lineup-title 區塊、
+   字型＝bc-fonts.css 的 Cubao／Primed）。原站是 GSAP + ScrollTrigger（scrub），
+   本檔不用 GSAP ⇒ 原生 scroll(passive) + rAF → 寫每列 translate3d；
+   進度換算／三段（進場 0–40%、停住 40–60%、離場 60–100%）見下方 setupTitle 註解。
+   setupTitle 獨立於雙卡／字帶邏輯，在 init() 另外跑。
    ============================================================ */
 (function () {
   'use strict';
@@ -56,6 +64,14 @@
   var BAND_SELECTOR = '[data-bc-lineup-band]';
   var BAND_READY = 'data-lineup-band-ready';
   var REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+
+  /* 2026-12-26：大標 LINE UP（見檔頭） */
+  var TITLE_SELECTOR = '[data-bc-lineup-title]';
+  var TITLE_TEXT_SELECTOR = '[data-bc-lineup-title-text]';
+  var TITLE_READY = 'data-lineup-title-ready';
+  /* 原站 SectionTitle.js：每行字數上限 13、每 3 份一份實心（m） */
+  var TITLE_LINE_CHARS = 13;
+  var TITLE_MAIN_EVERY = 3;
 
   /* 2026-10-25：卡片背景由 webp 圖改為 WebM 影片。<video> 標記為
      preload="none"，接近視口（rootMargin 600px）才由 warmVideo 轉 auto
@@ -331,6 +347,286 @@
     io.observe(band);
   }
 
+  /* ------------------------------------------------------------
+     2026-12-26：大標 LINE UP（.bc-lineup-title）捲動 scrub
+     ------------------------------------------------------------
+     移植 beevrac.fr 的 SectionTitle（GSAP ScrollTrigger，scrub）。
+     本專案不用 GSAP ⇒ 原生：scroll（passive）→ requestAnimationFrame
+     → 寫每列 translate3d（值沒變就不寫 style）。
+
+     原站 timeline（ease: power1.inOut ＝ 本檔 titleQuadInOut）換算成
+     整條進度 0..1 後是 3 段：
+       [a] 0→40%：x 由 dir*100vw → 0            （進場，由畫面外滑入）
+       [b] 40→60%：x = 0                        （停住，中央實心字對正）
+       [c] 60→100%：x 0 → -dir*100vw            （離場，滑出另一邊）
+     dir：列索引偶數 → -1（左進、右出）；奇數 → +1（右進、左出）。
+     原站觸發範圍（e＝大標、h＝高）：
+       初始在視口下半（n=true ）：start「bottom → 85%」、end「bottom + 20%h → 0」
+       初始在視口上半（n=false）：start「top - 50%h → 0」、end「bottom + 20%h → 5%」
+     n=false 時不跑 [a] 進場（元素已在畫面內）⇒ 整段就是 0 → dir 的離場。
+
+     效能：IntersectionObserver（rootMargin 300px）進視口才掛 scroll
+     listener、離開就拆；resize 150ms debounce 重算份數；
+     prefers-reduced-motion ⇒ 只拆字、不位移（CSS transform 鎖 none，
+     靜態置中，仍保留「中央實心＋兩側空心」外觀）。
+     ------------------------------------------------------------ */
+  function titleQuadInOut(p) {
+    return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  }
+
+  /* 原站斷行規則（每行上限 13 字）：① 純運算符詞併入下一個詞
+     ② 相鄰詞合併到不超過 13 字 ③ 結尾純標點行併回上一行。
+     本頁「LINE UP」→ ["LINE UP"]（單行；沿用原站演算法，日後改字不用改碼）。 */
+  function titleSplitLines(text) {
+    var words = String(text || '')
+      .trim()
+      .split(/\s+/);
+    var tokens = [];
+    var lines = [];
+    var i;
+    var w;
+    var next;
+    for (i = 0; i < words.length; i += 1) {
+      w = words[i];
+      next = words[i + 1];
+      if (
+        next &&
+        /^[&+\-–]+$/.test(w) &&
+        (w + ' ' + next).length <= TITLE_LINE_CHARS
+      ) {
+        tokens.push(w + ' ' + next);
+        i += 1;
+      } else {
+        tokens.push(w);
+      }
+    }
+    for (i = 0; i < tokens.length; i += 1) {
+      w = tokens[i];
+      if (!lines.length) {
+        lines.push(w);
+        continue;
+      }
+      var merged = lines[lines.length - 1] + ' ' + w;
+      if (!/^[&+\-–]\s/.test(w) && merged.length <= TITLE_LINE_CHARS) {
+        lines[lines.length - 1] = merged;
+      } else {
+        lines.push(w);
+      }
+    }
+    if (lines.length > 1 && /^[.,;:!?…»]+$/.test(lines[lines.length - 1])) {
+      var tail = lines.pop();
+      lines[lines.length - 1] += ' ' + tail;
+    }
+    return lines.length ? lines : [String(text || '').trim()];
+  }
+
+  /* 原站 computeSpansPerSide：左右各 perSide 份，總共 2*perSide+1 份。
+     perSide = ceil(視口寬 × 2.5 ÷ (一份字寬 + gap) ÷ 2)，再向上取 3 的倍數
+     （下限 3）⇒ 字列寬至少 2.5 個視口，滑動時不會露邊。 */
+  function titleSpansPerSide(copy, row) {
+    var cs = window.getComputedStyle(row);
+    var gap = parseFloat(cs.columnGap);
+    if (!(gap >= 0)) {
+      gap = parseFloat(cs.gap) || 0;
+    }
+    var step = copy.getBoundingClientRect().width + gap;
+    if (!(step > 0)) {
+      return TITLE_MAIN_EVERY;
+    }
+    var perSide = Math.ceil((window.innerWidth * 2.5) / step / 2);
+    perSide = Math.ceil(perSide / TITLE_MAIN_EVERY) * TITLE_MAIN_EVERY;
+    return Math.max(perSide, TITLE_MAIN_EVERY);
+  }
+
+  function setupTitle(root) {
+    var titleEl = root.querySelector(TITLE_TEXT_SELECTOR);
+    if (!titleEl || root.getAttribute(TITLE_READY) === '1') {
+      return;
+    }
+    var raw = String(titleEl.textContent || '').trim();
+    if (!raw) {
+      return;
+    }
+
+    var rows = [];
+    var lastX = [];
+    var reduced = prefersReducedMotion();
+    var startBelow = false;
+    var rafId = 0;
+    var scrollBound = false;
+
+    /* 建構：.bc-lineup-title__sr（讀屏原文字）＋每行複製 2*perSide+1 份，
+       每 3 份一份 .is-main（正中央 i === perSide 一定是實心）。 */
+    function buildTitle() {
+      var lines = titleSplitLines(raw);
+      titleEl.textContent = '';
+
+      var sr = document.createElement('span');
+      sr.className = 'bc-lineup-title__sr';
+      sr.textContent = raw;
+      titleEl.appendChild(sr);
+
+      /* 量測列：拿「真實字型」的一份字寬＋CSS 的 gap（先量再整批複製，
+         字型未就緒時由呼叫端等 document.fonts.ready 再進來） */
+      var probeRow = document.createElement('span');
+      probeRow.className = 'line';
+      var probeCopy = document.createElement('span');
+      probeCopy.textContent = lines[0];
+      probeRow.appendChild(probeCopy);
+      titleEl.appendChild(probeRow);
+      var perSide = titleSpansPerSide(probeCopy, probeRow);
+      titleEl.removeChild(probeRow);
+
+      var total = perSide * 2 + 1;
+      rows = [];
+      lastX = [];
+      lines.forEach(function (lineText) {
+        var row = document.createElement('span');
+        row.className = 'line';
+        row.setAttribute('aria-hidden', 'true');
+        for (var i = 0; i < total; i += 1) {
+          var copy = document.createElement('span');
+          copy.textContent = lineText;
+          if (Math.abs(i - perSide) % TITLE_MAIN_EVERY === 0) {
+            copy.className = 'is-main';
+          }
+          row.appendChild(copy);
+        }
+        titleEl.appendChild(row);
+        rows.push(row);
+      });
+
+      /* 原站的 n：建構當時大標在視口下半？→ 只跑離場段 */
+      startBelow = root.getBoundingClientRect().top >= window.innerHeight / 2;
+      root.setAttribute(TITLE_READY, '1');
+    }
+
+    /* 原站 ScrollTrigger start/end 換算成的整體進度（可超出 0..1，外面夾住） */
+    function titleProgress() {
+      var rect = root.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var h = rect.height || 1;
+      var from;
+      var to;
+      if (startBelow) {
+        from = vh * 0.85; /* bottom → 視口 85% 高 */
+        to = -(h * 0.2); /* bottom + 20%h → 視口 0 */
+        return (from - rect.bottom) / (from - to);
+      }
+      from = h * 0.5; /* top - 50%h → 0 */
+      to = vh * 0.05 - h * 1.2; /* bottom + 20%h → 視口 5% */
+      return (from - rect.top) / (from - to);
+    }
+
+    function applyTitle() {
+      /* 偏好減少動態：不寫任何位移（CSS 也把 transform 鎖在 none ⇒ 靜態置中） */
+      if (reduced) {
+        return;
+      }
+      var p = titleProgress();
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      var vw = window.innerWidth;
+      rows.forEach(function (row, i) {
+        var dir = i % 2 ? 1 : -1;
+        var x;
+        if (startBelow) {
+          if (p < 0.4) {
+            x = dir * vw * (1 - titleQuadInOut(p / 0.4));
+          } else if (p > 0.6) {
+            x = -dir * vw * titleQuadInOut((p - 0.6) / 0.4);
+          } else {
+            x = 0;
+          }
+        } else {
+          x = -dir * vw * titleQuadInOut(p);
+        }
+        x = Math.round(x * 10) / 10;
+        if (lastX[i] !== x) {
+          lastX[i] = x;
+          row.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+        }
+      });
+    }
+
+    function requestTitle() {
+      if (rafId) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(function () {
+        rafId = 0;
+        applyTitle();
+      });
+    }
+
+    function onTitleScroll() {
+      requestTitle();
+    }
+
+    function bindScroll() {
+      if (scrollBound) {
+        return;
+      }
+      scrollBound = true;
+      window.addEventListener('scroll', onTitleScroll, { passive: true });
+      requestTitle();
+    }
+
+    function unbindScroll() {
+      if (!scrollBound) {
+        return;
+      }
+      scrollBound = false;
+      window.removeEventListener('scroll', onTitleScroll);
+    }
+
+    var resizeTimer = 0;
+    function onTitleResize() {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        buildTitle();
+        requestTitle();
+      }, 150);
+    }
+
+    function startTitle() {
+      buildTitle();
+      requestTitle();
+      window.addEventListener('resize', onTitleResize);
+      /* 偏好減少動態：只拆字（CSS 把 transform 鎖 none ⇒ 靜態置中） */
+      if (reduced) {
+        return;
+      }
+      /* 沒有 IntersectionObserver 的老瀏覽器：直接常駐 scroll */
+      if (typeof window.IntersectionObserver !== 'function') {
+        bindScroll();
+        return;
+      }
+      new window.IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              bindScroll();
+            } else {
+              unbindScroll();
+            }
+          });
+        },
+        { rootMargin: '300px 0px' }
+      ).observe(root);
+    }
+
+    /* 等字型就緒才量寬（否則量到 fallback 寬 → 份數算錯）；不支援就立刻做 */
+    if (
+      document.fonts &&
+      document.fonts.ready &&
+      typeof document.fonts.ready.then === 'function'
+    ) {
+      document.fonts.ready.then(startTitle, startTitle);
+    } else {
+      startTitle();
+    }
+  }
+
   function init() {
     Array.prototype.forEach.call(
       document.querySelectorAll(ROOT_SELECTOR),
@@ -339,6 +635,10 @@
     Array.prototype.forEach.call(
       document.querySelectorAll(BAND_SELECTOR),
       setupBand
+    );
+    Array.prototype.forEach.call(
+      document.querySelectorAll(TITLE_SELECTOR),
+      setupTitle
     );
   }
 

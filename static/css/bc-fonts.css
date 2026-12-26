@@ -68,7 +68,47 @@
     src: url("../fonts/AkzidenzGroteskPro-Md.woff2") format("woff2");
 }
 
+/* ------------------------------------------------------------
+   Cubao／Primed（首頁 .bc-lineup-title 專用，2026-12-26 新增）
+   ------------------------------------------------------------
+   由來：使用者指示「移植 beevrac.fr 首頁 slider-products 內
+        .section-title 的字體」⇒ 該站的標題字 Cubao（厚圓 display、
+        全大寫字型）與 overline 手寫字 Primed，直接取自該站
+        build/assets（CubaoCustom-Regular-BOSEbayC.woff2 10KB、
+        Primed-ue-CmD8N.woff2 161KB），自架於 static/fonts/。
+   ※ 授權：這兩支是 beevrac.fr 的品牌字型（非 OFL／非 Google Fonts），
+      目前為「依使用者決定直接沿用」；日後若取得正式授權檔，只要換掉
+      下方 @font-face 的 src（檔名可照舊），全站引用寫法不用改。
+   ※ Cubao 沒有大小寫之分（大寫／小寫字形同寬，實測 "LINE UP" 與
+      "line up" 皆 397.88px @110px）⇒ 搭配 text-transform: lowercase
+      仍會渲染成 all-caps，與參考站一致。
+   ※ 目前只有 .bc-lineup-title（index.html）用到；@font-face 放這裡
+      是全站字型層慣例（bc-brand-stage 之外唯一宣告處）。沒有中文字形，
+      中文自動落到 Noto Sans TC。
+   ------------------------------------------------------------ */
+@font-face {
+    font-family: "Cubao";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/CubaoCustom-Regular.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Primed";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/Primed.woff2") format("woff2");
+}
+
 :root {
+    /* 首頁 .bc-lineup-title 標題字（Cubao，全大寫厚圓 display） */
+    --bc-font-cubao: "Cubao", "Helvetica Neue", Arial, "Noto Sans TC",
+        sans-serif;
+    /* 首頁 .bc-lineup-title overline 手寫字（Primed；只有 400） */
+    --bc-font-primed: "Primed", "Helvetica Neue", Arial, "Noto Sans TC",
+        sans-serif;
     /* 全站英文 condensed 標題字：trade-gothic → 系統窄體 → Noto Sans TC（中文後備）
        注意：trade-gothic 沒有中文字形，中文會自動落到 Noto Sans TC（全站已載入）。 */
     --bc-font-trade-gothic: "trade-gothic", "Arial Narrow", "Helvetica Neue",
