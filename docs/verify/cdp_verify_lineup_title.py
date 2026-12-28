@@ -55,23 +55,26 @@ SAMPLE = r"""
   var raf = function(){ return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); }); };
   var rr = root.getBoundingClientRect();
   var docTop = rr.top + window.scrollY, h = rr.height, vh = innerHeight;
-  var from = vh * 0.85, to = -(h * 0.2), span = from - to;
+  /* 2026-12-28：進場段改 bottom 0.95vh → 0.45vh（＝0.5vh 捲動距離） */
+  var from = vh * 0.95, to = from - vh * 0.5, span = from - to;
+  var cw = document.documentElement.clientWidth;
+  var mains = Array.prototype.slice.call(row.querySelectorAll('.is-main'));
+  var mainDelta = function(){
+    var cx = mains.map(function(e){ var b = e.getBoundingClientRect(); return b.x + b.width / 2; })
+      .sort(function(a, b){ return Math.abs(a - cw / 2) - Math.abs(b - cw / 2); })[0];
+    return Math.round(cx - cw / 2);
+  };
   var ps = [0, 0.2, 0.5, 0.8, 1];
   var xs = [];
+  var deltas = [];
   for (var i = 0; i < ps.length; i++) {
     window.scrollTo(0, Math.round(docTop + h - from + ps[i] * span));
     await raf(); await raf();
     var m = /translate3d\(([-\d.]+)px/.exec(row.style.transform || '');
     xs.push(m ? Math.round(parseFloat(m[1])) : 0);
+    deltas.push(mainDelta());
   }
-  /* hold 區間：中央實心字必須對正版面中線（clientWidth 不含滾動條） */
-  window.scrollTo(0, Math.round(docTop + h - from + 0.5 * span));
-  await raf(); await raf();
-  var cw = document.documentElement.clientWidth;
-  var mains = Array.prototype.slice.call(row.querySelectorAll('.is-main'));
-  var cx = mains.map(function(e){ var b = e.getBoundingClientRect(); return b.x + b.width / 2; })
-    .sort(function(a, b){ return Math.abs(a - cw / 2) - Math.abs(b - cw / 2); })[0];
-  return {xs: xs, delta: Math.round(cx - cw / 2)};
+  return {xs: xs, deltas: deltas};
 })()
 """
 
@@ -124,7 +127,7 @@ async def main():
 
         for w, h, mobile, exp_copies, exp_title, exp_over, exp_gap, exp_stroke in [
             (1440, 900, False, 13, 110, 50, 27, 2),
-            (390, 844, True, 7, 50, 35, 13, 1),
+            (390, 844, True, 13, 50, 35, 13, 1),
         ]:
             await send(msg("Emulation.setDeviceMetricsOverride",
                            {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": mobile}))
@@ -161,10 +164,15 @@ async def main():
                                 {"expression": SAMPLE, "awaitPromise": True, "returnByValue": True}))
             s = r2.get("result", {}).get("value") or {}
             xs = s.get("xs", [])
-            check("hold center main == viewport middle", s.get("delta") == 0, s.get("delta"))
-            check("scrub p=0 -> -1vw", xs[:1] == [-w], xs[:1])
+            ds = s.get("deltas", [])
+            shift = abs(xs[0]) if xs else 0
+            check("hold center main == viewport middle", ds[2:3] == [0], ds[2:3])
+            check("rest p=0 center main <2px", bool(ds) and abs(ds[0]) <= 2, ds[:1])
+            check("rest p=1 center main <2px", len(ds) > 4 and abs(ds[4]) <= 2, ds[4:])
+            check("shift ~ 1vw (0.6~1.4w)", 0.6 * w <= shift <= 1.4 * w, shift)
+            check("scrub p=0 -> -shift", xs[:1] == [-shift], xs[:1])
             check("scrub hold (p=0.5) -> 0", xs[2:3] == [0], xs[2:3])
-            check("scrub p=1 -> +1vw", xs[4:] == [w], xs[4:])
+            check("scrub p=1 -> +shift", xs[4:] == [shift], xs[4:])
             check("entry monotonic", len(xs) == 5 and xs[0] < xs[1] < xs[2], xs[:3])
             check("exit monotonic", len(xs) == 5 and xs[2] < xs[3] < xs[4], xs[2:])
 

@@ -72,6 +72,12 @@
   /* 原站 SectionTitle.js：每行字數上限 13、每 3 份一份實心（m） */
   var TITLE_LINE_CHARS = 13;
   var TITLE_MAIN_EVERY = 3;
+  /* 2026-12-28 使用者：「速度太慢、幾乎在頁面頂端才觸發」⇒
+     進場段改成「大標剛進畫面就開始、視口中段前跑完」：
+     bottom 到 0.95 視口高 → 0.45 視口高（＝0.5 視口高的捲動距離；
+     原站換算值為 0.85 視口高 → 底部越過視口頂再 20%h，約 0.89 視口高）。 */
+  var TITLE_START_VH = 0.95;
+  var TITLE_TRAVEL_VH = 0.5;
 
   /* 2026-10-25：卡片背景由 webp 圖改為 WebM 影片。<video> 標記為
      preload="none"，接近視口（rootMargin 600px）才由 warmVideo 轉 auto
@@ -363,6 +369,10 @@
      原站觸發範圍（e＝大標、h＝高）：
        初始在視口下半（n=true ）：start「bottom → 85%」、end「bottom + 20%h → 0」
        初始在視口上半（n=false）：start「top - 50%h → 0」、end「bottom + 20%h → 5%」
+     2026-12-28 使用者：「動畫速度太慢、幾乎在頁面頂端才觸發」⇒
+       n=true 改成 bottom 0.95 視口高 → 0.45 視口高（TITLE_START_VH／
+       TITLE_TRAVEL_VH，捲動距離 0.5vh，原本約 0.89vh）；位移量也改為
+       「整數個實心週期」⇒ 跑完停在畫面上時實心字仍對正中央。
      n=false 時不跑 [a] 進場（元素已在畫面內）⇒ 整段就是 0 → dir 的離場。
 
      效能：IntersectionObserver（rootMargin 300px）進視口才掛 scroll
@@ -420,16 +430,22 @@
     return lines.length ? lines : [String(text || '').trim()];
   }
 
-  /* 原站 computeSpansPerSide：左右各 perSide 份，總共 2*perSide+1 份。
-     perSide = ceil(視口寬 × 2.5 ÷ (一份字寬 + gap) ÷ 2)，再向上取 3 的倍數
-     （下限 3）⇒ 字列寬至少 2.5 個視口，滑動時不會露邊。 */
-  function titleSpansPerSide(copy, row) {
+  /* 一份字的步距＝字寬 + CSS column-gap（量不到 gap 就當 0）。
+     字寬用 offsetWidth 而非 getBoundingClientRect：外層 .bc-lineup-title__title
+     有 rotate(-1deg)，bbox 是旋轉後的軸對齊外框、會偏寬 ~3px（位移量跟著偏）。 */
+  function titleStep(copy, row) {
     var cs = window.getComputedStyle(row);
     var gap = parseFloat(cs.columnGap);
     if (!(gap >= 0)) {
       gap = parseFloat(cs.gap) || 0;
     }
-    var step = copy.getBoundingClientRect().width + gap;
+    return copy.offsetWidth + gap;
+  }
+
+  /* 原站 computeSpansPerSide：左右各 perSide 份，總共 2*perSide+1 份。
+     perSide = ceil(視口寬 × 2.5 ÷ 步距 ÷ 2)，再向上取 3 的倍數
+     （下限 3）⇒ 字列寬至少 2.5 個視口，滑動時不會露邊。 */
+  function titleSpansPerSide(step) {
     if (!(step > 0)) {
       return TITLE_MAIN_EVERY;
     }
@@ -450,6 +466,8 @@
 
     var rows = [];
     var lastX = [];
+    /* 起／終位移（px）：整數個「實心週期」⇒ 兩端都停在實心字置中的相位 */
+    var titleShift = 0;
     var reduced = prefersReducedMotion();
     var startBelow = false;
     var rafId = 0;
@@ -474,7 +492,19 @@
       probeCopy.textContent = lines[0];
       probeRow.appendChild(probeCopy);
       titleEl.appendChild(probeRow);
-      var perSide = titleSpansPerSide(probeCopy, probeRow);
+      var step = titleStep(probeCopy, probeRow);
+      var perSide = titleSpansPerSide(step);
+      /* 2026-12-28：位移由「一個視口寬」改為「整數個實心週期（步距 × 3）」最接近
+         一個視口寬 ⇒ 動畫跑完（縮短後會停在畫面上）時實心字仍對正中央
+         （原本位移 = vw ⇒ 收尾相位偏 165px@1440）。字列不夠寬就自動補份數，
+         位移後才不會露邊。 */
+      titleShift = step > 0
+        ? Math.max(1, Math.round(window.innerWidth / (step * TITLE_MAIN_EVERY))) *
+          step * TITLE_MAIN_EVERY
+        : 0;
+      while ((perSide * 2 + 1) * step < window.innerWidth + titleShift * 2) {
+        perSide += TITLE_MAIN_EVERY;
+      }
       titleEl.removeChild(probeRow);
 
       var total = perSide * 2 + 1;
@@ -509,8 +539,10 @@
       var from;
       var to;
       if (startBelow) {
-        from = vh * 0.85; /* bottom → 視口 85% 高 */
-        to = -(h * 0.2); /* bottom + 20%h → 視口 0 */
+        /* 2026-12-28：起點 0.85vh → 0.95vh（剛進畫面就開始）、終點 -0.2h → 0.45vh
+           （＝捲動距離 0.5vh；原約 0.89vh ⇒ 快了近一倍，跑完時大標還在視口中段）。 */
+        from = vh * TITLE_START_VH; /* bottom → 視口 95% 高 */
+        to = from - vh * TITLE_TRAVEL_VH; /* bottom → 視口 45% 高 */
         return (from - rect.bottom) / (from - to);
       }
       from = h * 0.5; /* top - 50%h → 0 */
@@ -525,7 +557,7 @@
       }
       var p = titleProgress();
       p = p < 0 ? 0 : p > 1 ? 1 : p;
-      var vw = window.innerWidth;
+      var vw = titleShift > 0 ? titleShift : window.innerWidth;
       rows.forEach(function (row, i) {
         var dir = i % 2 ? 1 : -1;
         var x;
