@@ -20,7 +20,7 @@
      ⑥ 2026-12-29 第二輪微調（使用者指示）：
         · CLOSE 關閉鈕邊框 金 → 白（body.bc-menu-open .bc-attract-buy__link）
         · 左側英文標籤放大：clamp(2.5rem,6.2vw,4.5rem) → clamp(3rem,8.5vw,6rem)
-        · 右側裝飾輪播整組往左 10% 視窗寬（.bc-menu__deco translateX(-10vw)）
+        · 右側裝飾輪播整組往左 5% 視窗寬（.bc-menu__deco translateX(-5vw)；原 −10vw）
         · 手機／平板（≤1023）整組貼到面板底部（body flex column＋margin:auto auto 0）
      ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
      ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
@@ -158,10 +158,10 @@
   width: var(--dc-stage);
   aspect-ratio: 1 / 1;
   pointer-events: none;
-  /* 2026-12-29 使用者指示「bc-deco-carousel-section 動畫向左移動 10%」
-     ⇒ 整組（舞台＋括號）再往左 10% 視窗寬（桌機 1440 → −144px；
-        10vw 以 .bc-menu 面板（＝視窗寬）為基準） */
-  transform: translateX(-10vw);
+  /* 2026-12-29 使用者指示「bc-deco-carousel-section 動畫向左移動 10%」→ 第三輪改 −5%
+     ⇒ 整組（舞台＋括號）往左 5% 視窗寬（桌機 1440 → −72px；1024 → −51.2px；
+        vw 以 .bc-menu 面板（＝視窗寬）為基準） */
+  transform: translateX(-5vw);
 }
 
 @media (max-width: 1023.98px) {
@@ -188,7 +188,7 @@
     position: static;
     margin: auto auto 0;
     width: var(--dc-stage);
-    /* 手機／平板是靜態置中流、括號已貼齊左右各 16px 留白 ⇒ 不吃桌機那 −10vw */
+    /* 手機／平板是靜態置中流、括號已貼齊左右各 16px 留白 ⇒ 不吃桌機那 −5vw */
     transform: none;
   }
 }
