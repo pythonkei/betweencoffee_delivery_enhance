@@ -1,0 +1,233 @@
+/* ============================================================
+   bc-blob-motion.css — baron.bar 首頁兩組 SVG 動畫移植
+   2026-12-28 建立（使用者指示：套到 about.html，位置＝who 段下方）
+   ------------------------------------------------------------------
+   掛載：about.html extra_css（?v=20261228b）
+         ＋ partials/bc_blob_motion.html（.bc-bm）
+         ＋ extra_scripts 的 bc-blob-motion.js
+   來源（baron.bar 首頁 index bundle 的 O／M 兩個 SVG 元件）：
+     ① taste（原站 .grid.items-center.justify-items-center 內，viewBox 0 0 368 346）
+        6 隻小 blob 用 SMIL animateMotion 沿 6 條隱形路徑游（dur 6s、keyPoints
+        0;0;1;1、每隻自己的 keyTimes ⇒ 前 10% 停原點、末段停終點）；3 隻另有
+        fill 變色。大 blob「呼吸」：scale 1.2→1.05→1.05→1.2、dur 6s。
+     ② pulse（原站 .lg:col-start-1.lg:row-start-2 內，viewBox 0 0 319 276）
+        兩道同心圈 scale .5→2.5／2、stroke-width 2→1、opacity 1→0、dur 2s、
+        delay .25／.4、無限；核心 blob 果凍：scale [1,1.2,.9,1.05,1]、
+        時間 [0,.3,.4,.5,.55]、dur 2s、circInOut。
+   ------------------------------------------------------------------
+   本檔負責（JS 只管播放／暫停，見 bc-blob-motion.js）：
+     · 版面：兩格 grid 置中（≥768 兩欄、<768 單欄），每個 SVG max 360px
+     · 動畫：pulse 兩圈 ＋ 果凍 ＋ 呼吸全用 CSS keyframes
+       （原站是 framer-motion；transform-box: fill-box 讓 transform-origin
+         以該 path 的 bbox 為準，取代原站寫死的像素 origin）
+     · 開關：預設 animation-play-state: paused，section 進視口時 JS 加 .is-in
+       才播（等於原站 onViewportEnter／onViewportLeave）
+   顏色：原站 #D2A940／#D0A83F／#A67730／#986F31／#CCAE5D 一律換
+         var(--bc-gold)；「變深色」改用 SMIL 動 fill-opacity（1→.55→1）。
+   效能：只有 2 支靜態 SVG ＋ CSS transform/stroke 動畫；離開視口即停。
+   ============================================================ */
+
+.bc-bm {
+  padding: clamp(56px, 9vw, 144px) 16px;
+  color: var(--bc-gold, #c49b63);
+  /* 小 blob 會游出 viewBox（原站 SVG 是 overflow-visible）⇒ 由 section 收邊，
+     避免橫向溢出 */
+  overflow: hidden;
+}
+
+.bc-bm__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.bc-bm__item {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+}
+
+.bc-bm__svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+}
+
+/* 地雷：style-bootstrap.css 有 `svg:not(:root){overflow:hidden}`（權重 0,1,1），
+   單寫 .bc-bm__svg{overflow:visible}（0,1,0）會被蓋掉 ⇒ 小 blob 游出 viewBox 就被切。
+   原站是 Tailwind 的 overflow-visible 直接寫在 <svg class>，沒這問題。 */
+.bc-bm .bc-bm__svg {
+  overflow: visible;
+}
+
+@media (max-width: 767px) {
+  .bc-bm__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-bm__svg {
+    width: 80%;
+  }
+}
+
+/* ── 顏色（全部品牌金） ───────────────────────────────── */
+/* 運動路徑：原站就沒有 stroke／fill（不畫出來，只給 mpath 用）；
+   但 SVG 預設 fill 是黑色 ⇒ 明寫 none（不要用 display:none，怕 mpath 參照失效） */
+.bc-bm__track {
+  fill: none;
+  stroke: none;
+}
+
+.bc-bm__blob,
+.bc-bm__core,
+.bc-bm__pulse-core {
+  fill: var(--bc-gold, #c49b63);
+}
+
+.bc-bm__ring {
+  fill: none;
+  stroke: var(--bc-gold, #c49b63);
+  stroke-width: 2;
+}
+
+/* transform-origin 一律以「該 path 自己的 bbox」為基準（原站寫死像素 origin）。
+   本段要排在下面 .bc-bm__core 的 transform-origin: 48% 48% 之前（同權重、源序在前）。 */
+.bc-bm__ring,
+.bc-bm__pulse-core,
+.bc-bm__core {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* ── 動畫：pulse 兩圈（原站 framer-motion scale .5→2.5／2、delay .25／.4） ── */
+.bc-bm__ring--a {
+  animation: bc-bm-pulse-a 2s ease-in-out 0.25s infinite;
+}
+
+.bc-bm__ring--b {
+  animation: bc-bm-pulse-b 2s ease-in-out 0.4s infinite;
+}
+
+@keyframes bc-bm-pulse-a {
+  from {
+    transform: scale(0.5);
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(2.5);
+    stroke-width: 1;
+    opacity: 0;
+  }
+}
+
+@keyframes bc-bm-pulse-b {
+  from {
+    transform: scale(0.5);
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(2);
+    stroke-width: 1;
+    opacity: 0;
+  }
+}
+
+/* ── 動畫：果凍（原站 scale [1,1.2,.9,1.05,1]、times [0,.3,.4,.5,.55]、
+   circInOut ⇒ 近似 cubic-bezier(.85,0,.15,1)） ── */
+.bc-bm__pulse-core {
+  animation: bc-bm-jelly 2s infinite;
+}
+
+@keyframes bc-bm-jelly {
+  0% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+  }
+
+  30% {
+    transform: scale(1.2);
+    animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+  }
+
+  40% {
+    transform: scale(0.9);
+    animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+  }
+
+  50% {
+    transform: scale(1.05);
+    animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+  }
+
+  55%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── 動畫：taste 大 blob 呼吸（原站 animateTransform scale
+   1.2;1.05;1.05;1.2、keyTimes 0;.15;.7;1、
+   keySplines .74 .19 .67 .98／.12 .57 .59 .94、origin 48% 48%） ── */
+.bc-bm__core {
+  animation: bc-bm-breathe 6s infinite;
+  transform-origin: 48% 48%;
+}
+
+@keyframes bc-bm-breathe {
+  0% {
+    transform: scale(1.2);
+    animation-timing-function: cubic-bezier(0.74, 0.19, 0.67, 0.98);
+  }
+
+  15% {
+    transform: scale(1.05);
+    animation-timing-function: cubic-bezier(0.12, 0.57, 0.59, 0.94);
+  }
+
+  70% {
+    transform: scale(1.05);
+    animation-timing-function: cubic-bezier(0.12, 0.57, 0.59, 0.94);
+  }
+
+  100% {
+    transform: scale(1.2);
+  }
+}
+
+/* ── 播放開關（JS 進視口才對 section 加 .is-in） ──────────────────────────
+   地雷：必須寫在「所有會宣告 `animation:` 簡寫的規則之後」——
+   `animation` 簡寫會把 animation-play-state 一併重設成 running，
+   若本段寫在前面（同權重 0,1,0、源序在前）就會被 .bc-bm__ring--a 等蓋掉
+   ⇒ 未進視口時 CSS 動畫照跑（實測 ring playState 一直 running、
+   stroke-width 已在中間值 1.28px）。 */
+.bc-bm__anim {
+  animation-play-state: paused;
+}
+
+.bc-bm.is-in .bc-bm__anim {
+  animation-play-state: running;
+}
+
+/* ── 減少動態：不播（JS 也會 pauseAnimations）；圈圈藏起來只留實心 blob ── */
+@media (prefers-reduced-motion: reduce) {
+  .bc-bm__ring {
+    display: none;
+  }
+
+  .bc-bm__core {
+    animation: none;
+  }
+
+  .bc-bm__pulse-core {
+    animation: none;
+  }
+}

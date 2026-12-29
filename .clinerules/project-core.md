@@ -50,6 +50,7 @@
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
 | `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）；`#bc-deco-carousel`（deco 10 張、3s、goo）在其正下方（`--block`）；`.bc-sticker` 撕紙 ×3（`docs/home-sticker.md`；12-23 不打光）；`bc_who_content` 吃 `wwa_sfx` |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
+| `bc-blob-motion.css/js`＋`bc_blob_motion.html` | `/about/` `#bc-blob-motion`：SMIL mpath＋CSS keyframes；`docs/about-blob-motion.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
@@ -59,7 +60,7 @@
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky 取代 GSAP pin、`--bmh-p` 視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁＋about 中段**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |
 | `bc-noise-bg.*`＋`bc_noise_bg.html` | **全頁雜訊層 `.bc-nbg`**：fixed z **-1**、細顆粒×2（opacity .16/.09）、階梯 2s／3.6s（`docs/noise-bg.md`） |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy`（MENU ⇄ CLOSE） |
+| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy` |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
 ## 4. 開發規範
@@ -67,7 +68,7 @@
 - Python：flake8 + black + isort（`pyproject.toml`）；JS：ES6 class；CSS：`bc-` 前綴、BEM-ish。
 - **字型**：中文一律 `Noto Sans TC`（Serif TC／JP 停用）；英文 `Josefin Sans`／`trade-gothic`／`Akzidenz Grotesk Pro` 堆疊末端留 `"Noto Sans TC"` 後備；Logo `Mogra`。
 - Commit：`feat|fix|docs|style|refactor|test|chore`；分支 `main`（生產）/ `develop` / `feature/*` / `bugfix/*`。
-- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`（換 `hero_*.webm` 覆蓋同名檔）。
+- **前端版號**：WhiteNoise 快取 1 年 → **改任何 `static/js/*.js`、`static/css/*.css` 必須同步升 `?v=`**（`YYYYMMDDx`）。影片例外：`views._mv_versioned_static()` 自動加 `?v=<mtime>`（換同名檔）。
 - 前端完成定義：`manage.py check` 0 issue＋載入頁面無 console error＋實測。
 
 ## 5. 常見任務速查
@@ -88,17 +89,17 @@
 
 ## 7. 已知地雷（踩過）
 
-- **Rive 圖示（首頁四步）**：只有 `intro` timeline 會走到完整圖示；**不可 `stop()`/`scrub()`**，只能 `play()`（one-shot 播完自動 dispose，再 `play()` 從 frame 0 重來）。
+- **Rive 圖示（首頁四步）**：只有 `intro` timeline 會走到完整圖示；**不可 `stop()`/`scrub()`**，只能 `play()`（播完自動 dispose，再 `play()` 從 frame 0 重來）。
 - **浮動購物車** z-index 必須 ≥ 100000（`.bc-attract-buy` 99999、熱區有負 margin）。
-- **全頁 MENU 層級**：`#bc-fullmenu`99995 ＜ `.bc-attract-buy`99999 ＜ `#bc-floating-cart`100000 ⇒ 選單開時後兩者靠 `body.bc-menu-open` 隱藏；入場 delay 只掛 `.bc-fm.is-entering`（JS 2.6s 後移除），否則 hover 被拖慢。
+- **全頁 MENU 層級**：`#bc-fullmenu`99995 ＜ `.bc-attract-buy`99999 ＜ `#bc-floating-cart`100000 ⇒ 選單開時後兩者靠 `body.bc-menu-open` 隱藏；入場 delay 只掛 `.bc-fm.is-entering`（JS 2.6s 後移除）。
 - **`.bc-attract` 負 margin**：外層盒與可見長條差 24px，量測一律量可見元素。
 - **Render free plan** 無 Redis：別引入需 Redis 的功能；Celery 同步執行。
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。
-- **`#bc-brand-stage` 是明確 `grid-area` 版面**：少一列（含 `padding-top`）整列消失、下方自動上移，不必補留白；作者樣式（如 `display:flex`）會壓過 UA `[hidden]`，要隱藏得寫作者 CSS。
+- **`#bc-brand-stage` 是明確 `grid-area` 版面**：少一列（含 `padding-top`）整列消失、下方自動上移；作者樣式會壓過 UA `[hidden]`，要隱藏得寫作者 CSS。
 - **首頁環形照片三處必須同步**：`.bc-stage-photo-list` 高（現 440/198vw）＋ `--bc-hand-img-w`（現 308/138.6vw，＝高 ÷ 1.4286）＋ 置中算式裡的「照片區高一半」（現 220/99vw）。只改一處會讓照片溢出或時鐘列中心偏掉。
 - **新增 CSS／JS 檔要跟引用它的模板同一次 commit**（曾漏 `bc-catch.css` → 正式站 404）。
-- **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）、`recommended-pages/` 底線暫存變體皆列 `.gitignore`；頁面用 `recommended-pages/title-*.png`。
-- **商品圖走 `get_index_image()`**：`image_index` 空 → fallback 詳情圖（`860×1100`），列表圖 `840×1200`；同 3:4 `contain` 盒下杯身寬差 40%。**補 `image_index`（data migration），不要針對單品加 CSS**。
+- **大型原始素材不進版控**：`ani_{coffee,bean}_apng.png`、`hero_bg.mp4`（81MB，**勿刪**）；`recommended-pages/` 底線變體列 `.gitignore`，頁面用 `title-*.png`。
+- **商品圖走 `get_index_image()`**：`image_index` 空 → fallback 詳情圖（`860×1100`），列表圖 `840×1200`；3:4 `contain` 盒下杯身寬差 40%。**補 `image_index`（data migration），不要針對單品加 CSS**。
 - **`/about/` 首屏輪播品項＝`views.About` 的 `MV_EXCLUDE_IDS`**（現為 `{7}` → 5 張）；`series_coffees` 仍是完整 6 筆。改常數，別在模板加 `{% if %}`。
 
 ## 8. 文件導覽

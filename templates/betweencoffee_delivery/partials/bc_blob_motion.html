@@ -1,0 +1,115 @@
+<!-- 2026-12-28（使用者指示）：baron.bar 首頁兩組 SVG 動畫移植
+     → 位置＝about 頁 who 段（section.ftco-section／US・「世界太快…」・含
+       .bc-who-arrow-wrap）正下方、.flexable-vh-20 之前。
+     ------------------------------------------------------------------
+     來源：baron.bar 首頁 index bundle 的 O／M 兩個 SVG 元件。
+     ①「taste」小蝌蚪沿路徑游（原站在 .grid.items-center.justify-items-center 內）
+        viewBox 0 0 368 346：6 條隱形運動路徑（原 id taste-blob-motion-1~6）＋
+        6 隻吻形小 blob 以 SMIL animateMotion(mpath) 沿路徑游：dur 6s、
+        keyPoints 0;0;1;1、keyTimes 每隻不同（.1 起步、.6~.9 到位、1 收尾）⇒
+        前 10% 停原點、中段移動、末段停終點。其中 3 隻（2／4／6）另有 fill 變色
+        （原站 #D2A940 ↔ #A67730／#986F31／#CCAE5D）。
+        最後一塊大 blob 做「呼吸」縮放：scale 1.2→1.05→1.05→1.2、dur 6s、
+        keySplines .74 .19 .67 .98／.12 .57 .59 .94、origin 48% 48%（本頁改 CSS）。
+        原站只在進視口時才掛上動畫（onViewportEnter）⇒ 本模組用
+        IntersectionObserver 控制播放（見 static/js/bc-blob-motion.js）。
+     ②「pulse」脈動（原站在 .lg\:col-start-1.lg\:row-start-2 內）viewBox 0 0 319 276：
+        兩道同心圈 scale .5→2.5／2、stroke-width 2→1、opacity 1→0、dur 2s、
+        delay .25／.4、無限重播；中間實心 blob scale [1,1.2,.9,1.05,1]、
+        時間 [0,.3,.4,.5,.55]、dur 2s、circInOut＝果凍抖動。
+     ------------------------------------------------------------------
+     與原站的刻意差異：
+     · 顏色一律品牌金：原站 #D2A940／#D0A83F／#A67730／#986F31／#CCAE5D 全部改
+       var(--bc-gold)；原本「變深」的 3 隻改用 SMIL 動 fill-opacity（1→.55→1），
+       黑底上淡一階＝暗一階，不引入新色票。
+     · 不引入 framer-motion／GSAP：脈動圈、果凍、呼吸縮放全用 CSS keyframes
+       （transform-box:fill-box 讓 transform-origin 以該 path 的 bbox 為準，取代
+       原站寫死的像素 origin）；只有「沿路徑游」保留 SMIL animateMotion。
+     · 原站 pulse 的 clipPath #pulse-blob-clip（-360°／20s 旋轉）只被自身參考、
+       沒有任何 image 用到 ⇒ 不移植。
+     · id 一律加 bc-bm- 前綴（taste-blob-motion-N → bc-bm-motion-N），避免與本頁
+       其他內嵌 SVG 的 id 撞號（本頁已有多組 wwa／mask／clipPath）。
+     · 整段純裝飾：aria-hidden="true"，不產生任何文字。
+     · mpath 同時寫 href 與 xlink:href（舊 Safari 只認後者）。
+     樣式：static/css/bc-blob-motion.css（?v=20261228a）；
+     腳本：static/js/bc-blob-motion.js（?v=20261228a；只控播放／暫停）。 -->
+<section class="bc-bm" id="bc-blob-motion" aria-hidden="true" data-bc-bm>
+    <div class="bc-bm__grid">
+        <!-- ① taste：小蝌蚪沿路徑游 -->
+        <figure class="bc-bm__item bc-bm__item--taste">
+            <svg class="bc-bm__svg bc-bm__svg--taste" viewBox="0 0 368 346" fill="none"
+                 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                <!-- 6 條運動路徑：原站就沒有 stroke／fill ⇒ 畫面不顯示，只給 mpath -->
+                <path id="bc-bm-motion-1" class="bc-bm__track" d="M224.018 210.722C238.91 219.618 267.755 247.941 263.993 290.058C259.291 342.706 270.759 360.17 291.669 372.47C312.579 384.77 367.315 366.935 372.236 319.579C377.156 272.223 305.191 214.139 238.77 194.459"/>
+                <path id="bc-bm-motion-2" class="bc-bm__track" d="M249.849 159.061C328.981 140.405 436.072 149.844 388.226 258.693C363.626 314.659 330.415 351.56 270.759 344.794C211.103 338.029 175.678 272.223 208.643 210.722"/>
+                <path id="bc-bm-motion-3" class="bc-bm__track" d="M168.337 242.48C170.933 261.947 190.942 323.636 150.818 367.716C104.746 418.33 59.6042 367.836 69.7052 324.24C82.0338 271.031 109.288 241.182 157.307 220.417"/>
+                <path id="bc-bm-motion-4" class="bc-bm__track" d="M104.097 123.732C82.684 114.215 34.9255 104.395 15.199 141.252C-9.45915 187.324 35.9633 233.395 50.239 249.618C64.5146 265.84 115.129 261.947 126.809 228.204"/>
+                <path id="bc-bm-motion-6" class="bc-bm__track" d="M164.505 205.81C138.387 236.676 70.1257 275.258 6.01953 182.66C-58.0866 90.0619 16.1106 20.6133 61.2225 -2.53627C106.334 -25.6858 179.463 -14.6453 196.558 100.746"/>
+                <path id="bc-bm-motion-5" class="bc-bm__track" d="M223.404 141.84C267.274 118.06 343.084 56.9688 295.36 2.84767C235.703 -64.8037 97.3256 -30.363 86.8704 47.1285C78.5062 109.122 144.887 140.2 179.122 147.991"/>
+                <!-- 6 隻游動小 blob（順序照原站：1,2,3,4,6,5） -->
+                <path class="bc-bm__blob" d="M17.4651 3.75876C16.8593 11.8326 10.8144 15.3346 2.91252 15.3346C-4.98938 15.3346 -9.50293 9.93701 -9.50293 1.83937C-9.50293 -6.25826 -2.28344 -13.9216 4.80473 -11.0498C12.7838 -7.81707 17.9548 -2.76909 17.4651 3.75876Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.7;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-1" xlink:href="#bc-bm-motion-1"/>
+                    </animateMotion>
+                </path>
+                <path class="bc-bm__blob bc-bm__blob--deep" d="M33.9259 5.96798C32.5798 23.3117 19.1467 30.8346 1.58696 30.8346C-15.9728 30.8346 -26.0029 19.2398 -26.0029 1.84486C-26.0029 -15.5501 -9.95963 -32.0121 5.79187 -25.843C23.5232 -18.8986 35.0143 -8.0548 33.9259 5.96798Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.8;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-2" xlink:href="#bc-bm-motion-2"/>
+                    </animateMotion>
+                    <animate attributeName="fill-opacity" dur="6s"
+                             repeatCount="indefinite" values="1;.55;.55;1;1"
+                             keyTimes="0;.2;.6;.8;1"/>
+                </path>
+                <path class="bc-bm__blob" d="M41.4081 7.03696C39.7255 28.8662 22.9342 38.3346 0.984431 38.3346C-20.9653 38.3346 -33.5029 23.7411 -33.5029 1.84752C-33.5029 -20.0461 -13.4488 -40.7655 6.24057 -33.001C28.4047 -24.2606 42.7686 -10.6124 41.4081 7.03696Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.8;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-3" xlink:href="#bc-bm-motion-3"/>
+                    </animateMotion>
+                </path>
+                <path class="bc-bm__blob bc-bm__blob--deep" d="M7.30615 15.5394C-0.439378 17.9032 -5.98892 13.3464 -8.98165 5.71791C-11.9744 -1.91062 -8.65907 -8.23926 -1.12077 -11.1966C6.41753 -14.1539 16.2858 -9.98292 16.2969 -2.09117C16.3094 6.79251 13.5686 13.6282 7.30615 15.5394Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.6;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-4" xlink:href="#bc-bm-motion-4"/>
+                    </animateMotion>
+                    <animate attributeName="fill-opacity" dur="6s"
+                             repeatCount="indefinite" values="1;.55;.55;1;1"
+                             keyTimes="0;.2;.4;.6;1"/>
+                </path>
+                <path class="bc-bm__blob bc-bm__blob--deep" d="M10.7482 36.4338C-8.9944 41.5493 -22.4241 29.5892 -29.0745 10.2122C-35.7248 -9.16472 -26.6657 -24.6457 -7.37613 -31.266C11.9135 -37.8864 36.2445 -26.4481 35.369 -6.71872C34.3835 15.4905 26.7106 32.2978 10.7482 36.4338Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.7;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-6" xlink:href="#bc-bm-motion-6"/>
+                    </animateMotion>
+                    <animate attributeName="fill-opacity" dur="6s"
+                             repeatCount="indefinite" values="1;.55;.55;1;1"
+                             keyTimes="0;.2;.4;.7;1"/>
+                </path>
+                <path class="bc-bm__blob" d="M3.13455 15.9069C-4.96365 15.8909 -8.92955 9.90478 -9.54903 1.73366C-10.1685 -6.43745 -5.14021 -11.5128 2.93425 -12.125C11.0087 -12.7371 19.2161 -5.85098 16.9082 1.69578C14.3103 10.1911 9.68211 15.9199 3.13455 15.9069Z">
+                    <animateMotion dur="6s" repeatCount="indefinite" calcMode="spline"
+                                   keyPoints="0;0;1;1" keyTimes="0;.1;.9;1"
+                                   keySplines=".17 .67 .85 .47;.17 .67 .85 .47;.17 .67 .85 .47">
+                        <mpath href="#bc-bm-motion-5" xlink:href="#bc-bm-motion-5"/>
+                    </animateMotion>
+                </path>
+                <!-- 大 blob：呼吸縮放（CSS keyframes：bc-bm-breathe） -->
+                <path class="bc-bm__core bc-bm__anim" d="M268.109 236.67C306.777 188.669 290.212 136.411 244.654 93.4483C199.096 50.4855 144.887 55.8336 102.602 100.673C60.3175 145.513 61.9243 227.2 117.787 249.836C180.672 275.318 236.845 275.48 268.109 236.67Z"/>
+            </svg>
+        </figure>
+        <!-- ② pulse：擴散圈 ＋ 果凍 -->
+        <figure class="bc-bm__item bc-bm__item--pulse">
+            <svg class="bc-bm__svg bc-bm__svg--pulse" viewBox="0 0 319 276" fill="none"
+                 xmlns="http://www.w3.org/2000/svg">
+                <path class="bc-bm__ring bc-bm__ring--a bc-bm__anim" d="M271.748 151.871C270.498 183.401 257.897 206.411 237.632 221.859C217.349 237.321 189.343 245.24 157.246 246.471C125.2 247.699 99.6736 238.149 81.8554 220.453C64.0327 202.752 53.8696 176.849 52.659 145.277C51.4505 113.758 64.9006 82.5106 85.9392 61.6707C106.973 40.8354 135.537 30.4471 164.591 40.4939C230.468 63.2736 273.762 101.02 271.748 151.871Z"/>
+                <path class="bc-bm__ring bc-bm__ring--b bc-bm__anim" d="M229.468 229.973C205.191 250.734 179.431 257.203 154.017 252.777C128.581 248.348 103.434 232.995 80.4418 210.002C57.4856 187.046 47.0193 161.517 47.9062 136.109C48.7932 110.695 61.042 85.3282 83.6586 62.7116C106.238 40.1324 138.698 28.628 168.649 29.9188C198.593 31.2093 225.958 45.2787 238.483 73.7706C266.877 138.367 268.624 196.489 229.468 229.973Z"/>
+                <path class="bc-bm__pulse-core bc-bm__anim" d="M253.647 213.438C215.103 267.367 156.204 265.324 98.56 230.566C40.916 195.808 30.8034 138.119 65.029 81.3589C99.2545 24.5986 184.31 2.63904 223.88 53.9478C268.424 111.706 284.81 169.835 253.647 213.438Z"/>
+            </svg>
+        </figure>
+    </div>
+</section>
