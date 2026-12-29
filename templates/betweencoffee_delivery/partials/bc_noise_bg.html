@@ -13,23 +13,31 @@ partials/bc_noise_bg.html — 全頁雜訊覆蓋層（.bc-nbg）
     第三版糊過頭 ⇒ 只把「點」拉回來、細度不變：alpha 斜率 3.3→3.5／2.8→3.0
     （門檻約 .54／.52）、blur .5→.45／.7→.65、CSS opacity .115→.16／.07→.09。
     黑底實測亮點比 0.08%→2.1%（舊第二版 1.6%）、最亮 62、mean 19.4。
-  · 掛載：index.html 的 bcc_footer 區塊（.bc-sf 之前）；fixed 全視窗、不吃點擊。
-  · 樣式 static/css/bc-noise-bg.css、腳本 static/js/bc-noise-bg.js（?v=20261223e）。
+  · 掛載：① index.html 的 bcc_footer 區塊（.bc-sf 之前）；fixed 全視窗、不吃點擊。
+          ② 2026-12-29 起：全頁選單內（partials/bc_menu.html）＝第二個實例。
+  · 樣式 static/css/bc-noise-bg.css、腳本 static/js/bc-noise-bg.js（?v=20261229a）。
   · 結構：<div class="bc-nbg" data-bc-nbg> →
       __defs      兩張 feTurbulence 濾鏡（#bc-nbg-grain-fine／#bc-nbg-grain-soft）
       __grain ×2  雜訊層（細／柔；分頁隱藏時 paused，見 JS）
   · 無圖檔、無 <video>、無額外請求。
+  ------------------------------------------------------------
+  2026-12-29：支援兩個 include 參數（都不傳＝輸出與原本完全相同，首頁零變化）
+      nbg_suffix  → 濾鏡 id 後綴（選單內傳 '-menu' ⇒ #bc-nbg-grain-fine-menu…；
+                    避免與首頁那顆 .bc-nbg 撞 id）
+      nbg_class   → 根元素額外 class（選單內傳 'bc-nbg--menu'；透明度覆寫在
+                    bc-menu.css：細 .24／柔 .14、手機 .28）
+    腳本 bc-noise-bg.js 同時改成 querySelectorAll（否則第二個實例會被忽略）。
 ============================================================
 {% endcomment %}
-<div class="bc-nbg" data-bc-nbg aria-hidden="true">
+<div class="bc-nbg{% if nbg_class %} {{ nbg_class }}{% endif %}" data-bc-nbg aria-hidden="true">
     <svg class="bc-nbg__defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
-            <filter id="bc-nbg-grain-fine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <filter id="bc-nbg-grain-fine{{ nbg_suffix }}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="3" stitchTiles="stitch"></feTurbulence>
                 <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.5 0 0 0 -1.9"></feColorMatrix>
                 <feGaussianBlur stdDeviation="0.45"></feGaussianBlur>
             </filter>
-            <filter id="bc-nbg-grain-soft" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <filter id="bc-nbg-grain-soft{{ nbg_suffix }}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="17" stitchTiles="stitch"></feTurbulence>
                 <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.0 0 0 0 -1.55"></feColorMatrix>
                 <feGaussianBlur stdDeviation="0.65"></feGaussianBlur>

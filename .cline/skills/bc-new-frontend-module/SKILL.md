@@ -33,5 +33,5 @@ description: 新增或修改 Between Coffee 的 bc- 前綴前端模組（CSS/JS/
 - 改任何 `static/js` / `static/css` **一定要升 `?v=`**
 - 新檔要跟引用它的模板同一次 commit，push 後用
   `git ls-tree -r origin/main --name-only static/css static/js | grep <檔名>` 對照
-- 浮動購物車 z-index ≥ 100000；`#bc-fullmenu` 99995 ＜ `.bc-attract-buy` 99999
+- 浮動購物車 z-index ≥ 100000；`#bc-menu` 99995 ＜ `.bc-attract-buy` 99999
 - `hidden` 屬性在 `#bc-brand-stage` 內無效（作者 CSS 的 `display:flex` 會壓過 UA 規則）

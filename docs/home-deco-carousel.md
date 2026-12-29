@@ -13,6 +13,11 @@
 > 12-22 起首頁頁尾改回 `.bc-sf`）。版號 `bc-deco-carousel.css/js?v=20261222a`。
 > 實測 1440：section 緊貼 `#bc-deco-who`（gap 0）、`position:relative`／`transform:none`、
 > 舞台 320×320、括號 608、10 張、`#bc-deco-carousel` ×1、3s 自動換圖；390：舞台 184／括號 350、無橫向溢出。
+> **2026-12-29（使用者的全頁 MENU 改版）**：這支輪播多了**第二個掛載點** ——
+> `partials/bc_menu.html` 的 `.bc-menu__deco`（取代 jxl 的 Filter 區塊；舞台由
+> `.bc-menu__deco` 的 `--dc-stage` 給：桌機 `min(280px,34vw)`、≤1023 `min(200px, calc((100vw - 32px)/1.9))`）。
+> 因此 `bc-deco-carousel.css/js` 的 `<link>`／`<script>` 由 `index.html` 移到 `base.html`（全站）。
+> 詳見 `docs/fullmenu-jxl.md`。
 > **2026-12-16（歷史）**：「套用 https://tanukie.jp/ 的 `.pDark__image` 向下捲動效果，
 > 整合到 `.bc-mh-footer` 內，使用現有的 `.bc-deco-carousel-section` 當捲動效果元素」
 > ＋「縮小 20%」＋「移除 `.bc-mh__mark`／`.bc-mh__eyebrow`」⇒

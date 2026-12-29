@@ -1,30 +1,28 @@
 /**
- * bc-fullmenu.js — Between Coffee 全頁 MENU 覆蓋層（.bc-fm）
- * 2026-11-24 建立（移植 gekkan-nakazakicho.com 的全頁覆蓋選單）
+ * bc-menu.js — Between Coffee 全頁 MENU 覆蓋層（#bc-menu / .bc-menu）
+ * 2026-12-29 改版（jxl.co.jp 的 .menu 設計；取代 2026-11-24 的 bc-fullmenu.js）
  *
  * 依賴：無（純 Vanilla JS，ES6 class；與 bc-slideout-cart.js 同風格）
  * 搭配：
- *   templates/betweencoffee_delivery/partials/bc_fullmenu.html  → 標記
- *   static/css/bc-fullmenu.css                                  → 版面與開關動畫
+ *   templates/betweencoffee_delivery/partials/bc_menu.html → 標記
+ *   static/css/bc-menu.css                                 → 版面與開關淡入淡出
  *
  * 使用方式：
- *   const menu = new BCFullMenu();
+ *   const menu = new BCMenu();
  *   menu.open();  menu.close();  menu.toggle();
  *   任何元素加 data-bc-menu-open 即成為開關鈕（本專案＝右側 .bc-attract-buy__link）
  *
- * 為什麼入場動畫要 JS 幫忙掛 .is-entering：
- *   入場 stagger 需要 transition-delay（.8s/.9s/1s），但 transition-delay 是
- *   「該次狀態變化」共用的 —— 若一直掛在 .is-open 上，之後的任何狀態變化
- *   （例如原本的 hover scale .95）也會被 delay 拖慢。故只在開啟後 2.6s 內掛
- *   .is-entering（CSS 內所有 delay/duration 都寫在 .is-entering 下），
- *   進場結束即移除 → 之後的互動立即反應。
- *   ※ 2026-11-28（使用者指示）：標籤 hover 的縮小動畫已移除（bc-fullmenu.css ⑧a），
- *     .is-entering 機制維持不變（入場 stagger 仍需要它）。
+ * 與舊版（BCFullMenu）差異：
+ *   · 沒有自製的圓形關閉鈕（jxl 的 menuButton／closeButton 不移植）→ 少一條 closeBtn 綁定
+ *   · 沒有入場 stagger ⇒ 不需要 .is-entering 計時器（jxl 是 opacity/visibility .04s linear）
+ *   · 淡出只 0.04s ⇒ 關閉後 hidden 的計時 360ms → 80ms
+ *   · 其餘（互斥購物車、滾動鎖補償、inert、focus trap、Esc、bfcache 還原）原封沿用
+ * 內容（標籤、右側線稿輪播）的捲動／輪播由 bc-deco-carousel.js 自行負責。
  */
-class BCFullMenu {
+class BCMenu {
   constructor(options = {}) {
     this.options = {
-      rootSelector: '#bc-fullmenu',
+      rootSelector: '#bc-menu',
       toggleSelector: '[data-bc-menu-open]',
       pageSelector: '.bc-page-content',
       ...options,
@@ -34,11 +32,9 @@ class BCFullMenu {
     if (!this.root) return;
 
     this.toggleBtns = Array.from(document.querySelectorAll(this.options.toggleSelector));
-    this.closeBtn = this.root.querySelector('.bc-fm__close');
 
     this.isOpen = false;
     this._lastFocus = null;
-    this._enteringTimer = null;
     this._closeTimer = null;
     this._prevOverflow = '';
     this._prevPaddingRight = '';
@@ -74,19 +70,15 @@ class BCFullMenu {
     this._lockScroll();
     this._setExpanded(true);
 
-    // 兩帧後才掛 class：確保「初始狀態」已套用，transition 才會真的跑
+    // 兩帧後才掛 class：確保「初始狀態」已套用，0.04s 的淡入才會真的跑
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (!this.isOpen) return;
-        this.root.classList.add('is-open', 'is-entering');
-        clearTimeout(this._enteringTimer);
-        this._enteringTimer = setTimeout(() => {
-          this.root.classList.remove('is-entering');
-        }, 2600); // 入場總長 ≈ 紙框 .3s+1s、標籤 1s+1.5s → 2.5s，取 2.6s
+        this.root.classList.add('is-open');
       });
     });
 
-    // 焦點移入對話框本體（不直接落在巨大的標籤上，避免開場就有金色外框）
+    // 焦點移入對話框本體（不直接落在巨大的標籤上，避免開場就有焦點外框）
     this.root.focus({ preventScroll: true });
   }
 
@@ -94,20 +86,19 @@ class BCFullMenu {
     if (!this.isOpen) return;
     this.isOpen = false;
 
-    clearTimeout(this._enteringTimer);
-    this.root.classList.remove('is-open', 'is-entering');
+    this.root.classList.remove('is-open');
     document.body.classList.remove('bc-menu-open');
     this._setExpanded(false);
     this._unlockScroll();
     this._setInert(false);
 
-    // 等淡出（.25s）結束再收起來；期間若又被開啟則不動
+    // 等淡出（0.04s）結束再收起來；期間若又被開啟則不動
     clearTimeout(this._closeTimer);
     this._closeTimer = setTimeout(() => {
       if (this.isOpen) return;
       this.root.hidden = true;
       this.root.setAttribute('aria-hidden', 'true');
-    }, 360);
+    }, 80);
 
     // 焦點還原：原本聚焦的元素若已消失、或只是 body（程式化點擊常見）→ 回到開關鈕
     const last = this._lastFocus;
@@ -127,22 +118,17 @@ class BCFullMenu {
 
   _bindEvents() {
     this.toggleBtns.forEach((btn) => {
-      // 開關鈕本身是 <a href>（JS 失效時仍可回首頁選單）→ 一律攔成開關
+      // 開關鈕本身是 <a href>（JS 失效時仍可回咖啡選單）→ 一律攔成開關
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         this.toggle();
       });
     });
 
-    this.closeBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.close();
-    });
-
-    // 點選單內任一處（背景／紙框／標籤）＝關閉。
-    // 標籤是 <a href>，導覽照常發生；「購物車」那顆的 data-bc-cart-open
-    // 由 bc-slideout-cart.js 先開抽屜，這裡再關選單 → _unlockScroll 會偵測
-    // body.bc-cart-open 而把滾動鎖讓給購物車。
+    // 點選單內任一處＝關閉。標籤是 <a href>，導覽照常發生；「購物車」那顆的
+    // data-bc-cart-open 由 bc-slideout-cart.js 先開抽屜，這裡再關選單 →
+    // _unlockScroll 會偵測 body.bc-cart-open 而把滾動鎖讓給購物車。
+    // （右側線稿輪播 pointer-events:none，不會擋這個點擊）
     this.root.addEventListener('click', () => {
       if (this.isOpen) this.close();
     });
@@ -160,7 +146,7 @@ class BCFullMenu {
     // bfcache／跨頁還原：body 可能還掛著 bc-menu-open（選單其實沒開）→ 清掉
     window.addEventListener('pageshow', () => {
       if (this.isOpen) return;
-      this.root.classList.remove('is-open', 'is-entering');
+      this.root.classList.remove('is-open');
       document.body.classList.remove('bc-menu-open');
       this.root.hidden = true;
       this.root.setAttribute('aria-hidden', 'true');
@@ -169,7 +155,7 @@ class BCFullMenu {
     });
   }
 
-  /** 焦點圈：右側 MENU 長條 → 關閉鈕 → 6 個標籤 */
+  /** 焦點圈：右側 MENU 長條 → 5 個標籤 */
   _focusables() {
     const inside = Array.from(
       this.root.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
@@ -229,5 +215,5 @@ class BCFullMenu {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  window.bcFullMenu = new BCFullMenu();
+  window.bcMenu = new BCMenu();
 });

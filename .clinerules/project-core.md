@@ -60,7 +60,7 @@
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky 取代 GSAP pin、`--bmh-p` 視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁＋about 中段**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |
 | `bc-noise-bg.*`＋`bc_noise_bg.html` | **全頁雜訊層 `.bc-nbg`**：fixed z **-1**、細顆粒×2（opacity .16/.09）、階梯 2s／3.6s（`docs/noise-bg.md`） |
-| `bc-fullmenu.css/js`、`partials/bc_fullmenu.html` | 全頁 MENU 覆蓋層（gekkan）：z 99995、白紙框 62%×45%、5 個 `difference` 標籤；開關＝`.bc-attract-buy` |
+| `bc-menu.css/js`、`partials/bc_menu.html` | 全頁 MENU（jxl）：黑底＋`.bc-nbg` 第二顆＋巨字 5 項＋右欄 `bc-deco-carousel`；z 99995，開關＝`.bc-attract-buy`（`docs/fullmenu-jxl.md`） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
 ## 4. 開發規範
@@ -78,7 +78,7 @@
 - **自訂選項組**：資料驅動（Admin），新增選項只需 3 檔＋1 migration。
 - **首頁區塊順序**：`index.html` 檔頭註解 `[1]…[2b]`＝實際 DOM 順序。`[2b]` 推薦雙卡必須**緊接** `.bc-brand-stage-hero`（自帶深底）。
 - **烘焙影片帶 `.feed--video`**：about 的 `.bc-reviews-section` 下方（`landing.css`＋`bc-feed-video.js`），尾端掛 reviews overlay（距底 60px、`z3`）；首頁已無。
-- **全頁 MENU 項目**：`partials/bc_fullmenu.html` 加 `.bc-fm__item` → `bc-fullmenu.css` 三斷點寫 left/top/font-size → 直書 `--vert`。
+- **全頁 MENU 項目**：`partials/bc_menu.html` 加 `.bc-menu__item`；右欄＝`bc_deco_carousel.html`。
 - **詳情頁氣泡（咖啡／咖啡豆）**：資料在 `CoffeeItem` / `BeanItem` 的 `staff_comment_1~3`＋`bubble_pos_1~3`（`tl/ml/bl/tr/mr/br`）；幾何欄位由 `measure_bubble_geometry()` 存檔時自動量測（換照片重算）。
 
 ## 6. 除錯速查
@@ -91,7 +91,7 @@
 
 - **Rive 圖示（首頁四步）**：只有 `intro` timeline 會走到完整圖示；**不可 `stop()`/`scrub()`**，只能 `play()`（播完自動 dispose，再 `play()` 從 frame 0 重來）。
 - **浮動購物車** z-index 必須 ≥ 100000（`.bc-attract-buy` 99999、熱區有負 margin）。
-- **全頁 MENU 層級**：`#bc-fullmenu`99995 ＜ `.bc-attract-buy`99999 ＜ `#bc-floating-cart`100000 ⇒ 選單開時後兩者靠 `body.bc-menu-open` 隱藏；入場 delay 只掛 `.bc-fm.is-entering`（JS 2.6s 後移除）。
+- **全頁 MENU 層級**：`#bc-menu`99995 ＜ `.bc-attract-buy`99999（兼關閉鈕）＜ `#bc-floating-cart`100000、`.bc-attract-profile`99999 ⇒ 後兩者靠 `body.bc-menu-open` 隱藏；選單內 `.bc-nbg` 用 `nbg_suffix='-menu'`。
 - **`.bc-attract` 負 margin**：外層盒與可見長條差 24px，量測一律量可見元素。
 - **Render free plan** 無 Redis：別引入需 Redis 的功能；Celery 同步執行。
 - **Migration 編號**：`python3 manage.py makemigrations --check` 必須乾淨；資料搬移用 data migration，不在 view 裡寫死。

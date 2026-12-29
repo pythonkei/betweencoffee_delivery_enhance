@@ -20,6 +20,7 @@
 | `docs/home-lineup-{band,cards,title}.md` | 首頁 `.bc-lineup-*`：字帶／大標／卡片墨線 | 24K |
 | `docs/stage-roll.md` | 首頁跑馬燈 `.bc-roll`（純 CSS） | 3K |
 | `docs/noise-bg.md` | 首頁全頁雜訊層 `.bc-nbg` | 4K |
+| `docs/fullmenu-jxl.md` | 全頁 MENU `#bc-menu`（jxl `.menu` 移植對照） | 4K |
 | `docs/menu-order-btn.md` | 兩頁落單按鈕 `.bc-order-btn` hover | 5K |
 | `docs/{coffee,bean}-scroll.md` | 詳情頁尾推薦列 | 6K |
 | `docs/top-blur.md` | 全站頂部模糊帶 `.bc-top-blur`（singlefin） | 6.2K |
@@ -44,7 +45,7 @@
 - 首頁：`cdp_verify_feed_animation.py`、`cdp_verify_hero_coffee_photos.py`、`cdp_verify_hero_weather.py`、`cdp_verify_clock_braces.py`、`cdp_verify_clock_clash.py`、`cdp_verify_bg_footer.py`、`cdp_verify_footer_scroller.py`、`cdp_verify_top_art.py`、`cdp_verify_shop_footer_media.py`
 - 商品/選項：`cdp_verify_roast_active.py`、`cdp_verify_oz_label.py`、`verify_coffee_roast_option.py`、`verify_coffee_tea_type_option.py`、`verify_cup_strength_option.py`、`verify_bean_group_order.py`
 - 購物車/結帳：`cdp_verify_floating_cart.py`、`cdp_verify_payment_item_style.py`
-- 其他：`cdp_verify_welcome_mobile.py`、`cdp_verify_leader.py`、`cdp_verify_login_deco.py`、`cdp_verify_coffee_title.py`、`cdp_verify_blob_motion.py`
+- 其他：`cdp_verify_welcome_mobile.py`、`cdp_verify_leader.py`、`cdp_verify_login_deco.py`、`cdp_verify_coffee_title.py`、`cdp_verify_blob_motion.py`、`cdp_verify_menu.py`
 
 > 執行方式與前置（8081＋chromium 9222）見 `docs/verify/CDP_SETUP.md`。
 
@@ -65,10 +66,10 @@
 | `docs/archive/task_progress_20261119_coffee_dirs_band.md` | `/coffee/<id>/` 上一杯／下一杯帶 v1–v9（逐版參數與實測值） | 改 `bc-coffee-dirs` 時比對舊值 |
 | `docs/archive/task_progress_20261118_featured_kicker.md` | `/coffee_menu/` COFFEE 上方「Featured」小標首版（已被 11-20 定版覆蓋） | 改 `bc-coffee-title__featured` 定位時比對 |
 | `docs/archive/task_progress_20261120_coffee_title_lineup.md` | `/coffee_menu/` 首屏標題定版（隱藏直排小標／banner 620／列表上緣 734／插畫 0.86em） | 比對舊值 |
-| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge,price_who_spacing_scaleref}.md` | 11-22 七則（冒號閃爍／字輪更名／hover 徽章／價格字級／品牌金／卡間距／單一比例尺） | 改該批模組時比對舊值 |
+| `docs/archive/task_progress_20261122_{clock_colon,ring_rename,ring_badge,price_who_spacing_scaleref}.md` | 11-22 七則（檔名即主題） | 改該批模組時比對舊值 |
 | `docs/archive/task_progress_20261123_{blob_reveal,visual_regression_345,theme2_colors}.md` | 11-23：膠囊揭幕（結構／時序／上線 smoke）＋視覺回歸 #3–#5＋主題色 | 改該模組幾何／時序／配色時比對 |
 | `docs/archive/task_progress_20261124_{bc_sf,fullmenu}.md` | 11-24：`.bc-sf` 捲動頁尾／`.bc-fm` 全頁 MENU（白紙框＋`difference`） | 比對舊值 |
-| `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key＋平塗、`.bc-deco-duo`、黑縫成因、量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
+| `docs/archive/task_progress_20261126_deco_duo.md` | 11-25~26：about 兩格 Rive 咖啡液（彩度 key／黑縫成因／量測值） | 改 `bc_deco_*` 濾鏡／`bake_deco_flat_png.py` 前先讀 |
 | `docs/archive/task_progress_20261127_cart_reco_deco_duo.md` | 11-24 舊段（MENU／bean_menu 大字／購物車推薦／Rive／`.bc-fm`＋`.bc-sf`）＋回歸點 | 回歸或追舊值 |
 | `docs/archive/task_progress_20261130_batch.md` | 11-30 四則：首頁天氣貼齊時鐘列／兩頁首屏隱藏插畫＋置中／首頁頁尾隱藏 `.bc-sf__main` | 追舊值 |
 | `docs/archive/task_progress_2026121{4_*,5_misc,7_sticker,8_bean_scroll_mobile}.md` | 12-10~18：reviews overlay／`.bc-mh`／`#who`＋lineup-band／`.bc-sticker`／手機 bean-scroll | 比對舊值 |

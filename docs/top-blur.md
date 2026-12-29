@@ -37,7 +37,7 @@
 
 - **z-index 90**：> 頁面內容（最高 z3：`#bc-brand-stage` 照片、`.bc-scroll-cue`）
   ／< navbar `.ftco-navbar-light` **100**（所以選單文字不會被模糊）／< `.tax-nav` 200
-  ／< 購物車 9998+／< `#bc-fullmenu` 99995／< 浮動購物車 100000。
+  ／< 購物車 9998+／< `#bc-menu` 99995／< 浮動購物車 100000。
   調高到 ≥100 會把 navbar 文字一起糊掉；調低到 <3 會被品牌舞台照片／SCROLL 提示蓋掉。
 - `pointer-events: none`：不吃點擊（`elementFromPoint` 仍取得 navbar 的 `.container`）。
 - **Safari／iOS**：`-webkit-backdrop-filter` 與 `-webkit-mask-image` 都必須寫（本檔已寫）。

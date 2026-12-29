@@ -1,0 +1,202 @@
+/* ============================================================
+   bc-menu.css — 全站「全頁 MENU」覆蓋層（.bc-menu；2026-12-29 改版）
+
+   移植來源：https://jxl.co.jp/ 的 `.menu`（2026-12-29 實測 DOM／CSS／JS）
+     · 覆蓋層：fixed 100%×100%、overflow hidden、opacity/visibility
+       `.04s linear` 純淡入淡出（**無位移、無 stagger**）
+     · 內層捲動：absolute inset 0、overflow-y auto、overscroll-behavior contain
+     · 左欄：h2 小標「Menu」1.25rem／mb .75rem／letter-spacing −.02em；
+       清單每列高 3.5rem、標籤字級 4rem（＝列高 0.875×字級，行與行貼很緊）
+     · hover：標籤白字 → #ccc（`transition: color .04s linear`）
+     · 右側區塊（原站 Filter）：桌機 absolute right/bottom；手機落到清單下方
+     · 原站背景＝#a5a5a5 + noise.png、`--noise-bg-position` 10fps 隨機位移
+   ------------------------------------------------------------
+   本專案替換（2026-12-29 使用者指示）：
+     ① 開／關按鈕不移植 ⇒ 沿用 layouts/nav.html 的 .bc-attract-buy（MENU ⇄ CLOSE，
+        規則自 bc-fullmenu.css 檔尾原封搬來）
+     ② 文字只留英文、字體沿用 .bc-lineup-page__title-text 那支
+        （bc-lineup.css:369-380 → trade-gothic 窄體／weight 400／uppercase／
+        letter-spacing normal）
+     ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
+     ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
+        使用者決定「品牌黑底、雜訊透明度拉高」：細 .16→.24／柔 .09→.14
+        （手機原本只有細層 .19 → 選單內 .28）
+     ⑤ 舊的 #bc-fullmenu（bc_fullmenu.html／bc-fullmenu.css／bc-fullmenu.js，
+        gekkan 白紙框＋difference 標籤）整組刪除
+   ------------------------------------------------------------
+   層級（沿用舊版）：.bc-menu 99995 ＜ .bc-attract-buy 99999（永遠可點＝關閉鈕）
+                      ＜ #bc-floating-cart 100000、.bc-attract-profile 99999
+                      → 後兩者在選單開啟時由 body.bc-menu-open 隱藏（見檔尾）
+   ------------------------------------------------------------
+   ⚠ 為什麼選單內的 .bc-nbg 撐得住：.bc-menu 是 position:fixed（自成 stacking
+      context）⇒ 內層 .bc-nbg 的 z-index:-1 會畫在面板底色之上、內容之下。
+   ============================================================ */
+
+.bc-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  overflow: hidden;
+  background-color: var(--bc-bg, #0e0e0e);
+  color: var(--bc-text, rgba(255, 255, 255, 0.9));
+  /* 原站：opacity .04s linear, visibility .04s linear（瞬淡、不位移） */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.04s linear, visibility 0.04s linear;
+}
+
+.bc-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- 選單內雜訊（.bc-nbg 第二實例；filter id 加 -menu 後綴見 partial） ----------
+   透明度只在本檔覆寫：首頁那顆維持 bc-noise-bg.css 的 .16／.09 不變。 */
+.bc-nbg--menu .bc-nbg__grain--fine::before {
+  opacity: 0.24;
+  filter: url("#bc-nbg-grain-fine-menu");
+  -webkit-filter: url("#bc-nbg-grain-fine-menu");
+}
+
+.bc-nbg--menu .bc-nbg__grain--soft::before {
+  opacity: 0.14;
+  filter: url("#bc-nbg-grain-soft-menu");
+  -webkit-filter: url("#bc-nbg-grain-soft-menu");
+}
+
+@media (max-width: 767.98px) {
+  .bc-nbg--menu .bc-nbg__grain--fine::before {
+    opacity: 0.28;                     /* 手機只畫細層（原 .19） */
+  }
+}
+
+/* ---------- 可捲動層（原站 .inner） ---------- */
+.bc-menu__inner {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 內容區：桌機上方留白≈原站 12.5rem 的量級（矮視窗自動縮） */
+.bc-menu__body {
+  position: relative;
+  min-height: 100%;
+  padding: clamp(96px, 16vh, 200px) clamp(20px, 4vw, 64px) clamp(48px, 9vh, 128px);
+}
+
+/* ---------- 小標「Menu」（原站 .menuTitleMenu） ---------- */
+.bc-menu__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--bc-font-trade-gothic, "Arial Narrow", "Helvetica Neue", "Noto Sans TC", sans-serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* ---------- 清單（原站 .menuList／.menuListItem／.menuListItemLabel） ---------- */
+.bc-menu__list {
+  --bc-menu-label: clamp(2.5rem, 6.2vw, 4.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--bc-menu-label);
+}
+
+.bc-menu__item {
+  position: relative;
+  display: block;
+}
+
+.bc-menu__link {
+  display: block;
+  /* 列高＝字級 ×0.875（原站 4rem 標籤配 3.5rem 列高） */
+  height: 0.875em;
+  line-height: 1;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--bc-font-trade-gothic, "Arial Narrow", "Helvetica Neue", "Noto Sans TC", sans-serif);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: normal;
+  white-space: nowrap;
+  transition: color 0.04s linear;
+}
+
+.bc-menu__label {
+  display: inline-block;
+  line-height: 1;
+}
+
+/* 原站 hover：#fff → #ccc（0.04s）；本專案換成品牌的次文色 */
+.bc-menu__link:hover .bc-menu__label,
+.bc-menu__link:focus-visible .bc-menu__label {
+  color: var(--bc-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+/* ---------- 右側區塊（＝原站 Filter 位置）→ 裝飾線稿輪播 ----------
+   桌機：右下角 absolute（原站 right/bottom .75rem；這裡退讓 bracket 溢出的
+   0.45×舞台，讓括號完整入鏡）。≤1023：改靜態流、落到清單下方置中
+   （原站手機 margin-top 5rem）。舞台尺寸用 --dc-stage 傳給 bc-deco-carousel.css。 */
+.bc-menu__deco {
+  --dc-stage: min(280px, 34vw);
+  position: absolute;
+  right: calc(var(--dc-stage) * 0.45 + clamp(12px, 2vw, 40px));
+  bottom: calc(var(--dc-stage) * 0.45 + clamp(12px, 2vw, 40px));
+  width: var(--dc-stage);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+@media (max-width: 1023.98px) {
+  .bc-menu__deco {
+    /* 舞台上限 200；窄螢幕用「括號（1.9×舞台）＋左右各 16px 留白」反推舞台尺寸
+       ⇒ 390 得出 188.4、括號 358，不會被 .bc-menu__inner 的 overflow-x 裁掉 */
+    --dc-stage: min(200px, calc((100vw - 32px) / 1.9));
+    position: static;
+    margin: 2.5rem auto 0;
+    width: var(--dc-stage);
+  }
+}
+
+/* ===== 右側 MENU 長條：文字 MENU ⇄ CLOSE（對應原站漢堡 icon ⇄ close；不移植原站按鈕） =====
+   自 bc-fullmenu.css 檔尾原封搬來；規則寫在這裡而非 bc-attract.css：
+   本檔在 base.html 中較晚載入，舊檔不必動。 */
+.bc-attract-buy .bc-attract-buy__label--close {
+  display: none;
+}
+
+body.bc-menu-open
+  .bc-attract-buy
+  .bc-attract-buy__label:not(.bc-attract-buy__label--close) {
+  display: none;
+}
+
+body.bc-menu-open .bc-attract-buy .bc-attract-buy__label--close {
+  display: inline-block;
+}
+
+/* 選單開啟時邊框轉金，提示「現在這顆是關閉鈕」 */
+body.bc-menu-open .bc-attract-buy .bc-attract-buy__link {
+  border-color: var(--bc-gold, #c49b63);
+}
+
+/* ===== 選單開啟時讓位：這兩個 z-index 高於 .bc-menu(99995) 會浮在選單上 =====
+   #bc-floating-cart 100000、.bc-attract-profile 99999
+   （.bc-attract-buy 99999 要保留 ＝ 關閉鈕） */
+body.bc-menu-open #bc-floating-cart,
+body.bc-menu-open .bc-attract-profile {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ===== prefers-reduced-motion：只留極短淡入淡出 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .bc-menu {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -21,7 +21,7 @@
      原站 class 全展開成一般 CSS（.bc-top-blur／.bc-top-blur__layer）。
    [層級] z-index:90 ⇒ > 頁面內容（最高 z3：#bc-brand-stage 照片、
        .bc-scroll-cue）｜< navbar .ftco-navbar-light 100（不糊選單文字）
-       ｜< .tax-nav 200 < 購物車 9998+ < #bc-fullmenu 99995 < 浮動購物車 100000。
+       ｜< .tax-nav 200 < 購物車 9998+ < #bc-menu 99995 < 浮動購物車 100000。
    [規範] mask-image 的 linear-gradient 只當「透明度遮罩」（#000＝顯示、
        transparent＝淡出），畫面上不產生任何顏色漸變 → 不違反 uiux「禁用
        漸變色」；無動畫、無 JS（捲動本身驅動）。

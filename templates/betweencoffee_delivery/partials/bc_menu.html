@@ -1,0 +1,92 @@
+{% comment %}
+============================================================
+  betweencoffee_delivery/partials/bc_menu.html
+  全站「全頁 MENU」覆蓋層（2026-12-29 改版；取代 2026-11-24 的 bc_fullmenu.html）
+  ※ 注意：Django 的 {# #} 不支援跨行，內文可能出現 } 或 #，故一律用 comment 區塊。
+  ------------------------------------------------------------
+  移植來源：https://jxl.co.jp/ 的 `.menu`（Chrome 實測 DOM/CSS，數值見 bc-menu.css 檔頭）
+    與舊版（gekkan-nakazakicho.com 白紙框＋difference 標籤）不同：
+      · 全螢幕黑面板 ＋ 內層可捲動
+      · 左欄：小標 `Menu` ＋ 5 個超大字英文標籤（單行英文，沿用
+        .bc-lineup-page__title-text 那支字型）
+      · 右欄＝jxl 的 Filter 區塊位置 → 改放現成的裝飾線稿輪播
+        （partials/bc_deco_carousel.html：10 張 SVG＋括號框、3s、goo 揭示）
+      · 背景雜訊＝現成的 .bc-nbg 第二個實例（選單內，透明度較高，見 bc-menu.css）
+  ------------------------------------------------------------
+  結構：
+    #bc-menu.bc-menu          固定覆蓋層（z-index 99995，低於 .bc-attract-buy 99999
+                              → 右側 MENU 長條永遠浮在最上面，兼作關閉鈕）
+      .bc-nbg.bc-nbg--menu    選單內雜訊層（include bc_noise_bg.html；filter id 加 -menu 後綴，
+                              避免與首頁那顆 .bc-nbg 撞 id）
+      .bc-menu__inner         可捲動層（jxl .inner：overflow-y auto + overscroll contain）
+        .bc-menu__body
+          h2.bc-menu__title   「Menu」小標（jxl .menuTitleMenu）
+          nav > ul.bc-menu__list > li > a.bc-menu__link > span.bc-menu__label
+          .bc-menu__deco      → include bc_deco_carousel.html（右側／手機落到清單下）
+  ------------------------------------------------------------
+  ⚠ 沒有任何自製的「開啟／關閉」按鈕（jxl 的漢堡鈕與 closeButton 不移植）——
+    開關一律用 layouts/nav.html 的 .bc-attract-buy__link（標了 data-bc-menu-open，
+    文字 MENU ⇄ CLOSE，規則在 bc-menu.css 檔尾）。
+  ------------------------------------------------------------
+  使用方式：{% include 'betweencoffee_delivery/partials/bc_menu.html' %}
+            （base.html 於 cart/slideout_cart.html 之後 include）
+  ------------------------------------------------------------
+  購物車那筆：href 留 cart:cart_detail 當無 JS 後備；data-bc-cart-open 由
+  bc-slideout-cart.js 攔成「開抽屜」、bc-menu.js 先關選單（與舊版相同）。
+  ------------------------------------------------------------
+  2026-12-28（使用者指示）：「不需要網站上的開啟與關閉按鈕，沿用現有的」⇒
+  舊版的 .bc-fm__close 圓形關閉鈕不再輸出（連同 CSS 刪除）。
+  ============================================================
+{% endcomment %}
+{% load static %}
+<div id="bc-menu" class="bc-menu" role="dialog" aria-modal="true"
+     aria-label="全站選單" aria-hidden="true" tabindex="-1" hidden>
+
+    {% comment %} 選單內雜訊層：同一個 .bc-nbg（partials/bc_noise_bg.html），
+        只是 filter id 加 -menu 後綴、透明度在 bc-menu.css 拉高（使用者決定）。
+        z-index:-1 的 .bc-nbg 會被 .bc-menu（position:fixed ⇒ 自成 stacking context）
+        收在面板底色之上、內容之下。 {% endcomment %}
+    {% include 'betweencoffee_delivery/partials/bc_noise_bg.html' with nbg_suffix='-menu' nbg_class='bc-nbg--menu' %}
+
+    <div class="bc-menu__inner">
+        <div class="bc-menu__body">
+            <h2 class="bc-menu__title" id="bc-menu-title" lang="en">Menu</h2>
+
+            <nav class="bc-menu__nav" aria-labelledby="bc-menu-title">
+                <ul class="bc-menu__list">
+                    <li class="bc-menu__item">
+                        <a class="bc-menu__link" href="{% url 'coffee_menu' %}">
+                            <span class="bc-menu__label" lang="en">Coffee</span>
+                        </a>
+                    </li>
+                    <li class="bc-menu__item">
+                        <a class="bc-menu__link" href="{% url 'bean_menu' %}">
+                            <span class="bc-menu__label" lang="en">Beans</span>
+                        </a>
+                    </li>
+                    <li class="bc-menu__item">
+                        <a class="bc-menu__link" href="{% url 'socialuser:profile' %}">
+                            <span class="bc-menu__label" lang="en">Member</span>
+                        </a>
+                    </li>
+                    <li class="bc-menu__item">
+                        <a class="bc-menu__link" href="{% url 'socialuser:profile-orders' %}">
+                            <span class="bc-menu__label" lang="en">Orders</span>
+                        </a>
+                    </li>
+                    <li class="bc-menu__item">
+                        <a class="bc-menu__link" href="{% url 'cart:cart_detail' %}" data-bc-cart-open>
+                            <span class="bc-menu__label" lang="en">Cart</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            {% comment %} 右側區塊＝jxl 的 Filter 位置 → 現成的裝飾線稿輪播（3s／goo 揭示／括號框）。
+                桌機：右下角 absolute；≤1023：落到清單下方置中（見 bc-menu.css）。 {% endcomment %}
+            <div class="bc-menu__deco">
+                {% include 'betweencoffee_delivery/partials/bc_deco_carousel.html' %}
+            </div>
+        </div>
+    </div>
+</div>
