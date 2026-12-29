@@ -1,6 +1,7 @@
 # `.bc-order-btn` — `/coffee_menu/`、`/bean_menu/`「落單」按鈕 hover 動畫
 
 > 2026-12-15 建立、同日改版（v2）。**只給 `/coffee_menu/` 與 `/bean_menu/` 的商品卡「落單」按鈕用**。
+> **2026-12-19：常態／hover 外觀互換**（見 §5b）——兩頁共用同一份 CSS，一起生效。
 > 樣式 `static/css/bc-order-btn.css`、標記 `templates/betweencoffee_delivery/partials/bc_order_btn.html`、**無 JS**（純 CSS）。
 
 ## 1. 來源與需求
@@ -60,9 +61,25 @@
   `.bc-order-btn__text` 加 `transform: translate3d(0,-0.5px,0)` 整層（含 hover 字層）上移，
   不動版面、按鈕高度不變（47.016）。hover 字層同樣受益。
 
+## 5b. 狀態互換（2026-12-19 使用者「正常狀態反過來 hover、hover 反過來正常，動畫不要更動」）
+
+| 元素 | 常態（靜止） | hover ／ active |
+|---|---|---|
+| `__fill` | `translate3d(0,0,0)`＋`border-radius:0`（滿版金底） | `translate3d(0,110%,0)`＋`border-radius:100% 100% 0 0`（退回穹頂下方） |
+| `__text-hover` 字（`#fff`） | `opacity:1`／`translate 0` | `opacity:0`／`translate3d(0,300%,0)` |
+| `__text-normal` 字（inherit） | `opacity:0`／`translate3d(0,-300%,0)` | `opacity:1`／`translate 0` |
+| 外框 `.btn` | 既有的透明底＋金邊（底色由 `__fill` 提供） | 透明底＋金邊＋金字（規則同上，用來覆蓋 bootstrap hover） |
+
+- **動畫完全沒改**：`0.65s cubic-bezier(.55,0,.05,1)`、`40ms` 延遲、`8ms/字` 錯開、位移量（±300%／110%）都照舊 ⇒
+  只是把原本「常態值 ↔ hover 終態」對調：現在去 hover 時金底往下降、白字往下出場、金字從上方入場，移開可逆。
+- 本檔只動樣式；partial 沒改（仍兩層字 `__text-normal`／`__text-hover`）。`/bean_menu/` 共用同一份 CSS ⇒ 一起互換。
+
 ## 6. 檔案與版號
 
 - `static/css/bc-order-btn.css`｜`templates/.../partials/bc_order_btn.html`
-- `coffee_menu.html`（L56）、`bean_menu.html`（L24）：`extra_css` 載入 `bc-order-btn.css?v=20261215b`
+- `coffee_menu.html`（L91）、`bean_menu.html`（L51）：`extra_css` 載入 `bc-order-btn.css?v=20261219a`
+  （2026-12-19 狀態互換，`20261215c → 20261219a`）
 - **改 CSS 要升 `?v=`**（WhiteNoise 快取一年）；新檔／模板必須同一次 commit。
 - ⚠ partial 檔頭用 `{% comment %}`（`{# #}` 不支援跨行）。
+- ⚠ 模板內跨行註解一律 `{% comment %}`／`<!-- -->`；`{# #}` 只支援單行，寫成跨行會把內文印在頁面上
+  （2026-12-19 踩過：`coffee_menu.html`／`bean_menu.html` 的 js 版號註解外漏到頁尾）。

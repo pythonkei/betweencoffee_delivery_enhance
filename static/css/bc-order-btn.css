@@ -7,6 +7,13 @@
    效果，整合到 /coffee_menu/ 與 /bean_menu/ 的『落單』按鈕；寬度增加 20%、
    高度增加 5%」。※ v1（yucca.co.za `.btn`）已同日取代，見 docs/menu-order-btn.md。
 
+    2026-12-19（使用者「將落單按鈕正常狀態反過來懸停hover狀態, 懸停hover狀態反過來
+    正常狀態, 動畫不要更動」）：常態／hover 外觀互換 —— 常態＝滿版金底（液面已升起）
+    ＋白字；hover／active＝透明底＋金邊金字＋液面退回穹頂下方（110%）。
+    transition（0.65s cubic-bezier(.55,0,.05,1)）、40ms 延遲、8ms/字 錯開、位移量
+    （±300%／110%）全部未動 ⇒ 版號 20261215c → 20261219a（見下方 [狀態互換] 註解）。
+
+
    原站 hover 動畫（2026-12-15 實測時間序列；約 0.7s 彈簧感、延遲約 40-50ms、
    逐字約 8ms 錯開）：
    1) 文字：常態字 translateY(0 → -300%)＋opacity 1→0；
@@ -60,15 +67,15 @@
   }
 }
 
-/* ---- 底色：穹頂液面由下往上升起 ---- */
+/* ---- 底色：穹頂液面（2026-12-19 狀態互換：常態＝攤平滿版金底，hover＝退回穹頂下方） ---- */
 .bc-order-btn__fill {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   background: var(--brand-primary);
-  border-radius: 100% 100% 0 0;
-  transform: translate3d(0, 110%, 0);
+  border-radius: 0;
+  transform: translate3d(0, 0, 0);
   transition: transform 0.65s cubic-bezier(0.55, 0, 0.05, 1) 40ms,
     border-radius 0.65s cubic-bezier(0.55, 0, 0.05, 1) 40ms;
   pointer-events: none;
@@ -108,9 +115,17 @@
   transition-delay: calc(var(--bc-ob-i, 0) * 8ms + 40ms);
 }
 
+/* 2026-12-19 狀態互換：常態顯示白字層（hover 字層）＋金底，hover 才切成 outline 金字。
+   → 下列四段是「常態值」（＝原本 hover 的終態），hover/active 段則是原本的常態值；
+     位移量（±300%／110%）、0.65s cubic-bezier(.55,0,.05,1)、40ms＋8ms/字 錯開全部沒動。 */
 .bc-order-btn__text-hover .bc-order-btn__char {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.bc-order-btn__text-normal .bc-order-btn__char {
   opacity: 0;
-  transform: translate3d(0, 300%, 0);
+  transform: translate3d(0, -300%, 0);
 }
 
 /* ---- hover / active ---- */
@@ -123,20 +138,20 @@
 
 .bc-order-btn:hover .bc-order-btn__fill,
 .bc-order-btn:active .bc-order-btn__fill {
-  transform: translate3d(0, 0, 0);
-  border-radius: 0;
+  transform: translate3d(0, 110%, 0);
+  border-radius: 100% 100% 0 0;
 }
 
 .bc-order-btn:hover .bc-order-btn__text-normal .bc-order-btn__char,
 .bc-order-btn:active .bc-order-btn__text-normal .bc-order-btn__char {
-  opacity: 0;
-  transform: translate3d(0, -300%, 0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .bc-order-btn:hover .bc-order-btn__text-hover .bc-order-btn__char,
 .bc-order-btn:active .bc-order-btn__text-hover .bc-order-btn__char {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  opacity: 0;
+  transform: translate3d(0, 300%, 0);
 }
 
 /* ---- icon（目前落單沒有圖示；沿用原站 hover 轉白，以備日後加 svg） ---- */

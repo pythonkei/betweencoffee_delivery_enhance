@@ -36,13 +36,22 @@
           隨捲動各自往上位移 —— 中央字先走、邊緣字落後約 190px 捲動距離，全部
           收在 y = -896px（≈ 1.54em），曲線是「起步慢→中段衝出→收尾」的
           power3.inOut 型。本頁照同樣邏輯以 scrollY 直接算：
-             start   = holdMax × 0.30
-             span    = holdMax − start
+             start   = holdMax × EXIT_START
+             span    = holdMax × EXIT_SPAN
              p       = clamp01((scrollY − start) / span)
              off_i   = |i − 中心| / 中心 × 0.28      ← 中央字先走、邊緣字最晚
              local_i = clamp01((p − off_i) / 0.72)
              y_i     = lift × easeInOutCubic(local_i)
                      lift = −(banner 在頁面的 y ＋ 字在 banner 內的位移 ＋ 字高 ＋ 40)
+          節奏常數（EXIT_START／EXIT_SPAN）：
+             · 預設（/bean_menu/ 大字版，＝原站節奏）：0.30 ／ 0.70
+             · 精簡版 .bc-banner-compact（/coffee_menu/）：0.10 ／ 2.50
+             ※ 2026-12-18 使用者三次指示「.bc-coffee-title 文字捲動向上移動效果的動畫
+               太快了，調整變慢一點」：只放慢精簡版（大字版 /bean_menu/ 不變）——
+               第一次 start 0.30 → 0.20、span 0.70 → 1.20；同日再被說「太快」⇒
+               第二次 0.20 → 0.15、1.20 → 1.80；第三次（同句再提一次）⇒
+               0.15 → 0.10、1.80 → 2.50（字到完全離場的捲動距離 0.70h → 2.60h，
+               比原站慢約 3.7 倍；0.5h 時只走約 1.2%、0.75h 約 9%、0.8h 約 12%）。
           位移量只取「剛好讓整組字離開 viewport 頂端」的距離（桌機 ≈569、手機
           ≈320），不是固定的 banner 高度 —— 取太大（例如 858）字會在托住還沒
           結束就全部噴掉，節奏會比原站快一倍。
@@ -130,8 +139,16 @@
 (function () {
   "use strict";
 
-  // 出場：起點＝托住距離的 30%（原站約 27%）
+  // 出場節奏（見檔頭 [出場]）：預設＝/bean_menu/ 大字版（原站節奏）
+  // 起點＝托住距離的 30%（原站約 27%）
   var EXIT_START = 0.3;
+  // 出場區間＝托住距離的 70%（＝holdMax − start）
+  var EXIT_SPAN = 0.7;
+  // 精簡版 .bc-banner-compact（/coffee_menu/）：2026-12-18 使用者三次指示
+  // 「文字捲動向上移動效果的動畫太快了」⇒ 第一次 0.2／1.2 → 第二次 0.15／1.8
+  // → 第三次 0.10／2.5（字完全離場＝2.6 × holdMax，原站 0.7 × holdMax ⇒ 慢約 3.7 倍）
+  var EXIT_START_COMPACT = 0.1;
+  var EXIT_SPAN_COMPACT = 2.5;
   // 出場：中央字先走、邊緣字最晚，最多落後 28% 的出場區間（原站約 190px）
   var EXIT_SPREAD = 0.28;
   // 裝飾層（banner 內背景插畫）的標記，見檔頭 [裝飾]
@@ -258,6 +275,8 @@
     var featured = root.querySelector(".bc-coffee-title__featured");
     var banner = root.closest ? root.closest(".subpage-banner-h500") : null;
     if (!word || !pin || !banner) return;
+    // 精簡版旗標（/coffee_menu/）：出場節奏吃 EXIT_*_COMPACT（見檔頭 [出場]）
+    var compact = banner.classList.contains("bc-banner-compact");
 
     /* ---- ①0 對齊校正（見檔頭 [ink]）：不依賴拆字，reduced-motion 也要跑 ---- */
     calibrateInk(root, word, featured);
@@ -325,8 +344,10 @@
       var bannerTop = banner.getBoundingClientRect().top + (window.pageYOffset || 0);
 
       geo.holdMax = bannerH + wordH; // ＝托住總距離（見檔頭 [托住]）
-      geo.start = geo.holdMax * EXIT_START;
-      geo.span = geo.holdMax - geo.start;
+      // 出場節奏：精簡版（/coffee_menu/，banner 帶 .bc-banner-compact）用較慢的一組，
+      // 大字版（/bean_menu/）維持原站節奏（見檔頭 [出場]）
+      geo.start = geo.holdMax * (compact ? EXIT_START_COMPACT : EXIT_START);
+      geo.span = geo.holdMax * (compact ? EXIT_SPAN_COMPACT : EXIT_SPAN);
 
       // 出場位移量：把字推離 viewport 頂端即可（＋40px 保險）。
       // 字托住時的 viewport y ＝ bannerTop ＋ 字在 banner 內的位移（offsetTop），

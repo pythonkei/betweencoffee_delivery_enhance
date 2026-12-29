@@ -40,8 +40,36 @@
      2026-12-17（bean_menu 的「Line Up: Selected 更換-> .bc-lineup-band外框線字型」）：
      共用 css 新增 [M]，選擇器＝modifier .bc-ct-featured--outline（只有 bean_menu 的
      include 傳 ct_featured_class）⇒ 本頁「Line Up: Featured」維持原樣，
-     只同步版號 20261215a → 20261217a。 -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261217a">
+     只同步版號 20261215a → 20261217a。
+     2026-12-18（使用者指示「.bc-coffee-title 整體縮小尺寸、移到 Logo 下方（左側）、
+     保留動畫、下方咖啡產品列表移上」）：本頁 banner 加頁面專屬 class
+     .bc-banner-compact ⇒ 共用 css 新增 [N]（縮小字級／左上對齊／banner 縮短），
+     /bean_menu/ 沒這個 class、維持原樣；JS 未動 ⇒ 同步版號 20261217a → 20261218a。
+     同日續改（使用者指示「.bc-coffee-title 稍微調低一點、移除循環動畫」）：
+     css [N] 的 __pin padding-top 44／72／58（整體再下移 16px）＋ [N-2] 停掉杯線
+     loop-line01 的 2s 無限漂移（線仍在、停在第一幀 rotate(15deg)）⇒ 版號
+     20261218a → 20261218b（bean_menu 只同步版號）。
+     同日再改（使用者指示「.bc-coffee-title 稍微調低一點」「移除 svg」）：css [N] 的
+     __pin padding-top 60／88／74（字框頂 160／134，共再下移 16px），並把原本的 [N-2]
+     （停杯線漂移）連同節點一起拿掉（本頁 include 不再傳 ct_line ⇒ 杯線 svg 不輸出）
+     ⇒ 版號 20261218b → 20261218c（bean_menu 只同步版號）。
+     同日再改（使用者指示「移除Line Up:feature文字」「'(品項數量)'文字放大」）：
+     css 新增 [N-3]：小標 display:none（節點留著給 js 的 calibrateInk 量墨跡）、
+     數量小字字級 clamp(18px, fs × .22, 30px) ＋ --bc-ct-count-top 0.022 → 0.0165
+     （放大後墨跡頂仍對齊大字墨跡頂）⇒ 版號 20261218c → 20261218d。
+     同日再改（使用者指示「1 稍微調低一點 2 整個文字放大 3 動畫再慢一點」）：
+     css [N] 字級 clamp(56,9vw,128) → clamp(62,10vw,140)、__pin padding-top
+     72／96／86（字框頂 172／168／146，再下移 8~12px）、[N-3] 數量上限 30 → 34；
+     js 出場常數 0.2／1.2 → 0.15／1.8 ⇒ 版號 20261218d → 20261218f。
+     同日第三次（同一組指示再來一次）：css [N] 字級 clamp(62,10vw,140) →
+     clamp(68,11vw,154)、__pin padding-top 84／108／98（字框頂 184／180／158）、
+     banner 高度 190／180／175 → 212／202／190（商品區 grid top 326／288／264）、
+     [N-3] 數量上限 34 → 36；js 出場常數 0.15／1.8 → 0.10／2.5
+     ⇒ 版號 20261218f → 20261218h。
+     2026-12-19（使用者「'.bc-coffee-title'(品項數量)文字再放大」）：[N-3] 數量小字
+     fs × .22、clamp(18~36) → fs × .30、clamp(22~48)（1440 → 46.2px）
+     ⇒ 版號 20261218h → 20261219a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261219a">
 <!-- 2026-11-30（使用者指示）：「隱藏 SVG，將 COFFEE 標題頁面置中對齊」——
      與 /bean_menu/ 同日同一做法（該頁的規則寫在 content block 的 style 區塊，
      本頁寫在 extra_css 末端，兩者都只影響自己那一頁）。
@@ -56,8 +84,11 @@
 </style>
 <!-- 2026-12-15（使用者指示「yucca.co.za 按鈕 hover 動畫套到 /coffee_menu/ 與
      /bean_menu/ 的落單按鈕，尺寸不變」）：落單按鈕 hover 模組（兩頁共用）。
-     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。 -->
-<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215c">
+     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。
+     2026-12-19（使用者「正常狀態反過來 hover、hover 反過來正常，動畫不要更動」）：
+     常態／hover 外觀互換（常態＝滿版金底＋白字、hover＝透明金邊金字）⇒ 版號
+     20261215c → 20261219a（同一份 CSS 兩頁共用，/bean_menu/ 的落單按鈕一起生效）。 -->
+<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261219a">
 {% endblock %}
 
 {% block content %}
@@ -75,8 +106,22 @@
      原本 2026-08-14 在此以 .bc-attract-nav{display:none} 隱藏右側 Buy & Order →
      現改為全站與 index 相同：不再隱藏，由 static/js/bc-attract-place.js 定位
      （購物袋 → Order 長條 → 個人圓鈕，整組對齊 navbar-brand 頂邊）。 -->
+<!-- 2026-12-18（使用者指示「.bc-coffee-title 整體縮小尺寸, 新位置放在 Logo 下方
+     （左側), 保留現有的動畫效果, 下方的咖啡產品列表移上」）：
+     banner 加頁面專屬 class .bc-banner-compact ⇒ bc-coffee-title.css [N] 生效
+     （字級 clamp(56px,9vw,128px)、__pin 改左上對齊 Logo 下方、banner 高度
+     620/500/82vw → 190/180/175px）。只有 /coffee_menu/ 的 banner 有這個 class，
+     /bean_menu/ 不受影響。
+     同日續改（使用者指示「稍微調低一點、移除循環動畫」）：[N] padding-top 加大
+     16px（字框頂 144／118）、[N-2] 停掉杯線的無限漂移（線留著、停在第一幀）。
+     同日再改（使用者指示「稍微調低一點」「移除 svg」）：[N] padding-top 再加大
+     16px（字框頂 160／134）、include 不傳 ct_line ⇒ 杯線 svg 整個節點不輸出
+     （[N-2] 已刪除，css [K]／[K-2] 規則保留給 /bean_menu/）。
+     同日再改（使用者指示「移除Line Up:feature文字」「'(品項數量)'文字放大」）：
+     css [N-3] 把本頁小標藏掉（display:none）、數量小字放大到 clamp(18px, fs×.22,
+     30px) 並改 --bc-ct-count-top 0.0165 讓墨跡頂對齊大字。 -->
 <!-- Header Banner-->
-<section class="subpage-banner-h500 py-lg-4 bc-banner-bgonly">
+<section class="subpage-banner-h500 py-lg-4 bc-banner-bgonly bc-banner-compact">
   <!-- 2026-11-18：背景插畫（title_bg_img_01.svg）已搬進 partial 的 __stage
        （COFFEE 左側），這裡只留空殼 div 當本頁 #section-counter（main.js waypoint）。
        ⇒ 不要在這裡再加 .svg-bg，否則會多畫一張插畫在 banner 左上角。 -->
@@ -104,8 +149,13 @@
     ＋加一個修飾 class bc-ct-line--cup ⇒ 只有本頁換底圖，
     /bean_menu/ 仍是豆子（ani_bean.svg）。
   · 換底圖寫在 bc-coffee-title.css [K] 末尾 ⇒ 該檔已升 ?v=20261215a。
+
+  2026-12-18（使用者指示「移除 svg」）：上面 12-09／12-15 的杯線（ani_coffeecup.svg）
+  整個不輸出 ⇒ 本行 include 不再傳 ct_line（partial 不帶 ct_line 就不畫
+  .ani_bean_line_il）。css 的 [K]／[K-2] 規則沒有刪（/bean_menu/ 的豆線仍用），
+  要恢復杯線把 ct_line="ani_bean_line_il bc-ct-line--cup" 加回即可。
   {% endcomment %}
-  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count ct_line="ani_bean_line_il bc-ct-line--cup" %}
+  {% include 'betweencoffee_delivery/partials/bc_coffee_title.html' with ct_count=coffee_count %}
 </section>
 <!-- End Header Banner-->
 
@@ -182,5 +232,15 @@
 {# 首屏「COFFEE」巨型字模組的觸發腳本（見 partials/bc_coffee_title.html 檔頭） #}
 {# 2026-11-30：js 的 attached 多了數量小字（.bc-coffee-title__count），本頁沒有該節點 ⇒ 不影響；版號 20261130a → b #}
 {% block extra_scripts %}
-<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261202b"></script>
+{% comment %}
+  2026-12-18：js 版號 20261202b → 20261218g —— 出場節奏再放慢（僅 .bc-banner-compact：
+    先是 0.2／1.2（20261218e），使用者再說「太快」⇒ EXIT_START_COMPACT 0.15／
+    EXIT_SPAN_COMPACT 1.8（字完全離場 1.95×holdMax，原站 0.7×holdMax ⇒ 慢約 2.6 倍）；
+    /bean_menu/ 維持原速 0.3／0.7）。
+    同日第三次「太快」⇒ EXIT_START_COMPACT 0.10／EXIT_SPAN_COMPACT 2.5（完全離場
+    2.6×holdMax ⇒ 慢約 3.7 倍）⇒ 版號 20261218g → 20261218i。
+  ※ 2026-12-19：上面原本寫成跨行 {# #}，Django 不支援跨行 ⇒ 原文外漏到頁尾，
+    改回 comment 區塊（同本檔 L30 的提醒）。
+{% endcomment %}
+<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261218i"></script>
 {% endblock %}

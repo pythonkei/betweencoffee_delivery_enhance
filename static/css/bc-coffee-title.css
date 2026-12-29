@@ -8,6 +8,22 @@
      banner 層級的共用版面集中在 [J]）
    ※ 2026-11-30 起 [K] 收留 /bean_menu/ 原本掛在商品區的動態豆線
      （.ani_bean_line_il，由 partial 的 ct_line 參數輸出到本層的下層）
+   ※ 2026-12-18 [N] 新增 /coffee_menu/ 精簡版（頁面 banner 加 .bc-banner-compact）：
+     縮小字級、移到 Logo 下方左側、banner 縮短（商品列表上移）；/bean_menu/ 不變
+     ※ 同日再依指示「稍微調低一點」（兩次）：整體共下移 32px（[N] padding 60/88/74、
+       字框頂 160／134）；並依「移除循環動畫」→「移除 svg」：/coffee_menu/ 的 include
+       不再傳 ct_line ⇒ 本頁沒有杯線節點（/bean_menu/ 豆線 ani_bean.svg 不受影響）
+     ※ 同日再依指示「移除 Line Up: Featured 文字」＋「(品項數量) 文字放大」＝[N-3]：
+       小標 display:none（節點留給 js 的 calibrateInk 量墨跡）、數量小字
+       clamp(18px, fs × .22, 30px) ＋ --bc-ct-count-top 0.022 → 0.0165
+     ※ 同日第四次依指示「1 稍微調低一點 2 整個文字放大 3 文字捲動向上移動效果的
+       動畫太快了，調整變慢一點」：字級 clamp(56, 9vw, 128) → clamp(62, 10vw, 140)
+       （1440：128 → 140、1024：92 → 102）；再下移 8~12px（字框頂 172／168／146）；
+       數量小字上限 30 → 34（維持 fs × .22）；出場常數見 js（0.15／1.8）
+     ※ 同日第五次同一組指示（再來一次）：字級 clamp(62, 10vw, 140) → clamp(68, 11vw, 154)
+       （1440：140 → 154）；字框頂再 +12 → 184／180／158；banner 高度 190／180／175 →
+       212／202／190（否則字底會頂到 banner 底）；商品區 grid top 304／266／249 →
+       326／288／264；出場常數 js 改 0.10／2.5（全程 2.6h）
    ------------------------------------------------------------
    [1] 來源（und-ny.com/about/，2026-11-16 於 live 站實測 1440×900）
        <main data-categoryslug="about"> > section > .pin > h1.init-anim
@@ -770,6 +786,136 @@
         -webkit-text-fill-color: transparent;
         -webkit-text-stroke-width: max(0.75px, 0.012em);
         -webkit-text-stroke-color: currentColor;
+    }
+}
+
+/* ---- [N] /coffee_menu/ 精簡版：縮小 ＋ 移到 Logo 下方左側（2026-12-18 使用者指示） --
+   使用者原話：「修改 localhost:8081/coffee_menu/ .bc-coffee-title, 整體縮小尺寸,
+   新位置放在 Logo 下方（左側), 保留現有的動畫效果, 下方的咖啡產品列表移上。」
+   · 只影響 /coffee_menu/：頁面的 banner <section> 加一個頁面專屬 class
+     .bc-banner-compact（見 coffee_menu.html），本節選擇器全部以它為前綴
+     ⇒ /bean_menu/ 的 banner 沒有這個 class，維持原版（620px 高、置中、448px 大字）。
+   · 縮小：只改 --bc-ct-fs（min(33vw,448px) → clamp(68px,11vw,154px)）。小標 [I]／
+     數量小字 [L]（都是 clamp(14px, fs × .1071, 48px)）與所有 em 比例都吃同一個
+     變數 ⇒ 整組（大字／小標／數量／行距／墨跡補正）等比縮小，不必逐條覆寫。
+     實際字級：≥1400 → 154（字框 304×123）；1024 → 113；768 → 84；≤618 → 68（下限）。
+     （2026-12-18 第四次調整：使用者「整個文字放大」⇒ 56/9vw/128 → 62/10vw/140；
+       第五次同一組指示 → 68/11vw/154。）
+     小標／數量小字在精簡版一律觸 14px 下限（154 × .1071 = 16.5 ≥ 14，惟 [N-3] 小標已
+     display:none，數量另由 [N-3] 放大）。
+   · 位置：__pin 由 place-items:center（置中）改成 start（左上角），再用 padding 對齊：
+       · 左＝Logo（.bc-navbar-brand-fixed）的**墨跡**左緣：
+         ≥992：left 37 ＋ 開頭全角「｛」的左留白 0.71em × 44px ≈ 31 → 68px；
+         ≤991.98：logo 自己用 text-indent:-0.71em 把留白扣掉 ⇒ 墨跡在 16px
+         （見 static/css/bc-components.css 的 .bc-navbar-brand-fixed）。
+       · 上＝同時避開兩件事：
+         ① Logo 墨跡底（≥992 在頁面 y≈100、768 在 y≈74、≤575 在 y≈55）
+         ② 全站頂部模糊帶 .bc-top-blur（fixed、z-index:90、高 144／112，遮罩淡出在
+            75% ⇒ y 108／84 以下才完全清晰）
+         ⇒ 大字字框頂放頁面 y 184（≥992）／180（768~991）／158（≤767）：
+           全部在模糊帶淡出線之下、Logo 之下。
+         ⚠ 標題在托住（pin）期間是「固定在視窗同一位置」的（見 js 檔頭 [托住]）
+           ⇒ 位置若落在模糊帶裡，整段托住期間都會被糊掉，所以兩個門檻都要避開。
+           （__pin 的 padding-top 是相對 banner 頂：banner 頂 y=100／72／60
+             ⇒ 84／108／98。）
+         ※ 2026-12-18 同日五次調整：首版 128／102（padding 28／56／42）→ 使用者
+           「稍微調低一點」→ 144／118（44／72／58）→ 再「稍微調低一點」→
+           160／134（60／88／74）→ 第四次「稍微調低一點＋整個文字放大」→
+           172／168／146（72／96／86，字級 62/10vw/140）→ 第五次同一組指示 →
+           184／180／158（84／108／98，字級 68/11vw/154）。
+           底緣仍留喘氣（字框底 vs banner 底）：1440 → 4.8、1024 → 38、900 → 15、
+           768 → 26、767 → 24.5、390 → 38（最緊是 991 邊界 → 6.8，仍在 banner 內）。
+   · banner 高度：字變小後不需要 620px ⇒ 縮短後「banner 的相鄰兄弟」（商品區）
+     自動上移 —— 桌機第一排商品 734 → 326（上移 408px）、390 手機 394 → 264。
+       ≥992：620 → 212；768~991：500 → 202；≤767：82vw → 190。
+   · 動態杯線（[K]／[K-2] 的 .ani_bean_line_il）：2026-12-18 使用者先說「移除循環
+     動畫」（當時以 animation:none 停在第一幀）、同日再說「移除 svg」⇒ 本頁 include
+     不再傳 ct_line ⇒ 整個節點都不輸出（見 coffee_menu.html 的 include）。
+     [K]／[K-2] 規則原封不動（/bean_menu/ 仍用 ani_bean.svg 的豆線、照常漂移）；
+     要恢復：把 ct_line="ani_bean_line_il bc-ct-line--cup" 加回 include 即可，想同時
+     停漂移再補 .bc-banner-compact .bc-coffee-title > .ani_bean_line_il::after
+     { animation: none; transform: rotate(15deg) translateX(-3.29vw); }。
+   · 動畫：托住＝__pin 的 translate3d、出場＝逐字 __char-inner（bc-coffee-title.js）；
+     js 的 measure() 量的是 banner.offsetHeight 與 word.offsetTop（＝本節的
+     padding-top）⇒ 托住距離＝212＋123.2＝335.2（1440）、出場位移＝字框頂頁面 y ＋
+     字高＋40＝184＋123.2＋40＝347.2，全部自動跟上，不必另寫參數。
+     出場節奏（2026-12-18 第五次「動畫太快」）：精簡版 EXIT_START_COMPACT 0.10／
+     EXIT_SPAN_COMPACT 2.5（全程 2.6h，原站 0.7h ⇒ 慢約 3.7 倍）。 */
+.bc-banner-compact .bc-coffee-title {
+    --bc-ct-fs: clamp(68px, 11vw, 154px);
+}
+
+/* 768~991：Logo 墨跡左 16、字框頂頁面 y 180（banner 頂 72 → padding-top 108） */
+.bc-banner-compact .bc-coffee-title__pin {
+    place-items: start;
+    padding: 108px 0 0 16px;
+}
+
+@media (min-width: 992px) {
+    /* ≥992：Logo 墨跡左 68、字框頂頁面 y 184（banner 頂 100 → padding-top 84） */
+    .bc-banner-compact .bc-coffee-title__pin {
+        padding: 84px 0 0 68px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* ≤767：字框頂頁面 y 158（banner 頂 60 → padding-top 98）、Logo 墨跡左 16 */
+    .bc-banner-compact .bc-coffee-title__pin {
+        padding: 98px 0 0 16px;
+    }
+}
+
+/* ---- [N-3] 精簡版：隱藏小標 ＋ 放大數量小字（2026-12-18 使用者指示） ---------
+   使用者原話：「移除Line Up:feature文字」「'(品項數量)'文字放大」。
+   1) 移除小標（[I] 的 <p class="bc-coffee-title__featured">）：本頁只寫
+      display:none，不改 partial、不刪節點 —— bc-coffee-title.js 的 calibrateInk()
+      還要用小標的 textContent ＋ computed font 當 trade-gothic 的量測參考
+      （純 canvas 量墨跡，與節點是否 display:none 無關；computed font-size 也照算）
+      ⇒ 大字的墨跡左緣校正（--bc-ct-ink-ratio）完全不受影響。
+      /bean_menu/ 沒有 .bc-banner-compact ⇒ 小標照常顯示（外框線字型 [M]）。
+   2) 放大「(N)」： [L] 的字級是 clamp(14px, fs × .1071, 48px)，精簡版 fs 只有
+      68~154 ⇒ 永遠觸 14px 下限（看不出是「同一個比例尺」）。改成本頁專屬
+      fs × .22、clamp(18~36px)：1440 → 33.9px、1024 → 24.8、900 → 21.8、≤768 → 18
+      （下限）；上限 36 只是安全網（本頁 fs 封頂 154 ⇒ .22 × 154 = 33.9）。
+      2026-12-19 使用者再說「'(品項數量)'文字再放大」⇒ fs × .30、clamp(22~48px)：
+      1440 → 46.2、1280 → 42.2、1024 → 33.8、900 → 29.7、768 → 25.3、≤733 → 22
+      （下限）；上限 48 仍是安全網（.30 × 154 = 46.2）。
+   3) 垂直對位：[L] 用 --bc-ct-count-top（小字「墨跡頂」對大字「墨跡頂」的補正）
+      ＝ 0.022em，那是配 14px 小字推出來的定值。字級放大後小字自己的墨跡內縮也放大
+      ⇒ 補正先改 0.0165em（fs 128 時對齊）；2026-12-18 字級再放大到 140（數量 30.8）
+      後，以 4× 超取樣墨跡量測（見 cdp_verify_coffee_title.py 的「count ink top ≈
+      word ink top」）發現殘差隨 fs 線性增加（fs 62 → +0.97px、140 → +1.96px）
+      ⇒ 再扣掉斜率 0.0127em → --bc-ct-count-top: 0.004，八個斷點殘差都 ≤ 0.5px。
+      第五次 fs 再放大（154）時 4× 量測殘差仍 ≤ 0.5px ⇒ 0.004 不動。
+      2026-12-19 字級 .22 → .30：小字墨跡內縮只隨小字字級變（斜率 0.0051em × Δ.08
+      ≈ 0.0004em ⇒ fs 154 也才多 0.06px）⇒ 0.004 仍不動（4× 量測殘差 ≤ 0.5px）。
+   ------------------------------------------------------------------------- */
+.bc-banner-compact .bc-coffee-title__featured {
+    display: none;
+}
+
+.bc-banner-compact .bc-coffee-title__count {
+    --bc-ct-count-top: 0.004;
+    font-size: clamp(22px, calc(var(--bc-ct-fs) * 0.30), 48px);
+}
+
+/* banner 高度：覆蓋 [J] ⑤ 的 620px 與 style-bootstrap 的 500px／82vw。
+   3 個 class 的選擇器 > [J] 的 2 個 class ⇒ 不必 !important（且寫在檔案更後面）。
+   2026-12-18 第五次：字級放大到 154＋再下移 12px ⇒ banner 再長高（190/180/175 →
+   212/202/190），字框底才不會頂到 banner 底。 */
+.subpage-banner-h500.bc-banner-bgonly.bc-banner-compact {
+    height: 202px;
+}
+
+@media (min-width: 992px) {
+    .subpage-banner-h500.bc-banner-bgonly.bc-banner-compact {
+        height: 212px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .subpage-banner-h500.bc-banner-bgonly.bc-banner-compact {
+        height: 190px;
     }
 }
 

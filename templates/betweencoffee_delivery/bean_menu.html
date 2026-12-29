@@ -21,12 +21,34 @@
      .bc-lineup-band外框線字型」）：css 新增 [M]，本頁 include 傳
      ct_featured_class="bc-ct-featured--outline" ⇒ 只有本頁小標換成 Akzidenz＋外框線
      （空心字），coffee_menu 不帶參數、不受影響）
-     ⇒ 版號 20261215a → 20261217a（coffee_menu 只同步版號）。 -->
-<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261217a">
+     ⇒ 版號 20261215a → 20261217a（coffee_menu 只同步版號）。
+     2026-12-18（使用者指示「修改 /coffee_menu/ 的 .bc-coffee-title：縮小、移到 Logo
+     下方左側、商品列表上移」）：共用 css 新增 [N]，選擇器以頁面專屬 class
+     .bc-banner-compact 為前綴（只有 coffee_menu 的 banner 有）⇒ 本頁不受影響，
+     只同步版號 20261217a → 20261218a。
+     同日續改（coffee_menu 標題「稍微調低一點、移除循環動畫」）：css [N] padding
+     與 [N-2]（停 loop-line01）都以 .bc-banner-compact 為前綴 ⇒ 本頁（豆線仍漂移）
+     不受影響，只同步版號 20261218a → 20261218b。
+     同日再改（coffee_menu 再「稍微調低一點」＋「移除 svg」＝include 不傳 ct_line）：
+     都是 coffee_menu 自己的模板參數與 .bc-banner-compact 前綴規則 ⇒ 本頁（豆線仍在、
+     仍漂移）不受影響，只同步版號 20261218b → 20261218c。
+     同日再改（coffee_menu「移除 Line Up: Featured 文字」＋「數量小字放大」＝css [N-3]）：
+     兩條規則都以 .bc-banner-compact 為前綴 ⇒ 本頁小標（外框線字型 [M]）與 48px
+     數量小字照舊，只同步版號 20261218c → 20261218d。
+     同日再改（coffee_menu「稍微調低一點＋整個文字放大＋動畫再慢」）：字級、padding、
+     數量上限與 js 出場常數都是 .bc-banner-compact 專屬 ⇒ 本頁不動，只同步版號
+     20261218d → 20261218f；同日第三次同組改動（字級 154／banner 212／出場 0.10／2.5）
+     亦全為 .bc-banner-compact 專屬 ⇒ 只同步版號 20261218f → 20261218h。
+     2026-12-19（coffee_menu 數量小字再放大：fs × .30、clamp(22~48)，仍是 [N-3] 的
+     .bc-banner-compact 前綴規則）⇒ 本頁數量小字仍 48px，只同步版號 → 20261219a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-coffee-title.css' %}?v=20261219a">
 <!-- 2026-12-15（使用者指示「yucca.co.za 按鈕 hover 動畫套到 /coffee_menu/ 與
      /bean_menu/ 的落單按鈕，尺寸不變」）：落單按鈕 hover 模組（兩頁共用）。
-     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。 -->
-<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261215c">
+     標記在 partials/bc_order_btn.html，樣式在 bc-order-btn.css。
+     2026-12-19（使用者「正常狀態反過來 hover、hover 反過來正常，動畫不要更動」）：
+     常態／hover 外觀互換（兩頁共用同一份 CSS ⇒ 本頁按鈕一起生效）⇒ 版號
+     20261215c → 20261219a。 -->
+<link rel="stylesheet" href="{% static 'css/bc-order-btn.css' %}?v=20261219a">
 {% endblock %}
 
 {% block content %}
@@ -496,5 +518,11 @@
      與 coffee_menu 共用（見 partials/bc_coffee_title.html 與 bc-coffee-title.js 檔頭）。
      2026-11-30：js 的 attached 多了數量小字（.bc-coffee-title__count，見檔頭 [count]）
      ⇒ 版號 20261130a → b。 -->
-<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261202b"></script>
+{% comment %}
+  2026-12-18：js 版號 20261202b → 20261218g（.bc-banner-compact 的精簡版出場節奏
+    再放慢到 0.15／1.8；本頁大字版 EXIT_START 0.3／EXIT_SPAN 0.7 不變，只同步版號）；
+    同日第三次同組改動（0.10／2.5）同樣只動 .bc-banner-compact ⇒ 版號 20261218g → 20261218i。
+  ※ 2026-12-19：原為跨行 {# #}（Django 不支援跨行 ⇒ 外漏到頁尾），改 comment 區塊。
+{% endcomment %}
+<script defer src="{% static 'js/bc-coffee-title.js' %}?v=20261218i"></script>
 {% endblock %}
