@@ -17,6 +17,10 @@
      ② 文字只留英文、字體沿用 .bc-lineup-page__title-text 那支
         （bc-lineup.css:369-380 → trade-gothic 窄體／weight 400／uppercase／
         letter-spacing normal）
+     ⑥ 2026-12-29 第二輪微調（使用者指示）：
+        · CLOSE 關閉鈕邊框 金 → 白（body.bc-menu-open .bc-attract-buy__link）
+        · 左側英文標籤放大：clamp(2.5rem,6.2vw,4.5rem) → clamp(3rem,8.5vw,6rem)
+        · 右側裝飾輪播整組往左 10% 視窗寬（.bc-menu__deco translateX(-10vw)）
      ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
      ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
         使用者決定「品牌黑底、雜訊透明度拉高」：細 .16→.24／柔 .09→.14
@@ -100,7 +104,9 @@
 
 /* ---------- 清單（原站 .menuList／.menuListItem／.menuListItemLabel） ---------- */
 .bc-menu__list {
-  --bc-menu-label: clamp(2.5rem, 6.2vw, 4.5rem);
+  /* 2026-12-29 使用者指示「左側英文文字放大」：原 clamp(2.5rem, 6.2vw, 4.5rem)
+     → clamp(3rem, 8.5vw, 6rem)（1440 ⇒ 96px；列高 .bc-menu__link 的 0.875em 跟著放大） */
+  --bc-menu-label: clamp(3rem, 8.5vw, 6rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -150,6 +156,10 @@
   width: var(--dc-stage);
   aspect-ratio: 1 / 1;
   pointer-events: none;
+  /* 2026-12-29 使用者指示「bc-deco-carousel-section 動畫向左移動 10%」
+     ⇒ 整組（舞台＋括號）再往左 10% 視窗寬（桌機 1440 → −144px；
+        10vw 以 .bc-menu 面板（＝視窗寬）為基準） */
+  transform: translateX(-10vw);
 }
 
 @media (max-width: 1023.98px) {
@@ -160,6 +170,8 @@
     position: static;
     margin: 2.5rem auto 0;
     width: var(--dc-stage);
+    /* 手機是靜態置中流、括號已貼齊左右各 16px 留白 ⇒ 不吃這 −10vw */
+    transform: none;
   }
 }
 
@@ -180,9 +192,10 @@ body.bc-menu-open .bc-attract-buy .bc-attract-buy__label--close {
   display: inline-block;
 }
 
-/* 選單開啟時邊框轉金，提示「現在這顆是關閉鈕」 */
+/* 選單開啟時邊框轉白，提示「現在這顆是關閉鈕」
+   （2026-12-29 使用者指示「CLOSE 關閉將邊框改為白色」：原 --bc-gold 金 → #fff） */
 body.bc-menu-open .bc-attract-buy .bc-attract-buy__link {
-  border-color: var(--bc-gold, #c49b63);
+  border-color: #fff;
 }
 
 /* ===== 選單開啟時讓位：這兩個 z-index 高於 .bc-menu(99995) 會浮在選單上 =====

@@ -26,11 +26,11 @@
 | 內容 padding | `12.5rem .75rem 4.125rem` | `clamp(96px,16vh,200px) clamp(20px,4vw,64px) clamp(48px,9vh,128px)` |
 | `h2.menuTitleMenu` | `1.25rem`／`mb .75rem`／`letter-spacing −.02em` | `.bc-menu__title` |
 | `li`／label | 列高 `3.5rem`、label `4rem`（`line-height .875em`）、`top:50%;translateY(-50%)` | `.bc-menu__link{height:.875em}`（flex 置中，不用絕對定位） |
-| label 字級 | `4rem` | `clamp(2.5rem, 6.2vw, 4.5rem)` |
+| label 字級 | `4rem` | `clamp(3rem, 8.5vw, 6rem)`（2026-12-29 放大：原 `2.5/6.2/4.5`） |
 | hover | `a:hover + label{color:#ccc}`、`.04s linear` | `var(--bc-text-muted)`、`.04s linear` |
-| 右側 Filter | `absolute right/bottom .75rem; padding-left:54%`、手機 `margin-top:5rem` | `.bc-menu__deco` → 換成 `bc-deco-carousel`；`--dc-stage: min(280px,34vw)`，≤1023 靜態流置中 `min(200px, calc((100vw - 32px)/1.9))` |
+| 右側 Filter | `absolute right/bottom .75rem; padding-left:54%`、手機 `margin-top:5rem` | `.bc-menu__deco` → 換成 `bc-deco-carousel`；`--dc-stage: min(280px,34vw)`，≤1023 靜態流置中 `min(200px, calc((100vw - 32px)/1.9))`；桌機再 `transform: translateX(-10vw)`（整組左移 10% 視窗寬） |
 | 背景 | `#a5a5a5` ＋ noise（`--noise-bg-position` 10fps 隨機） | 品牌黑 `var(--bc-bg)` ＋ `.bc-nbg`（見下） |
-| 開關 | 漢堡鈕／`closeButton`／GSAP 進場 | **不移植**：沿用 `.bc-attract-buy`（`MENU ⇄ CLOSE`）；無 stagger、無 GSAP |
+| 開關 | 漢堡鈕／`closeButton`／GSAP 進場 | **不移植**：沿用 `.bc-attract-buy`（`MENU ⇄ CLOSE`）；選單開啟時邊框 `#fff`；無 stagger、無 GSAP |
 
 字型：英文沿用 `.bc-lineup-page__title-text` 那支（`bc-lineup.css:369-380` →
 trade-gothic 窄體／weight 400／uppercase／`letter-spacing:normal`）。
