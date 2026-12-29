@@ -21,6 +21,7 @@
         · CLOSE 關閉鈕邊框 金 → 白（body.bc-menu-open .bc-attract-buy__link）
         · 左側英文標籤放大：clamp(2.5rem,6.2vw,4.5rem) → clamp(3rem,8.5vw,6rem)
         · 右側裝飾輪播整組往左 10% 視窗寬（.bc-menu__deco translateX(-10vw)）
+        · 手機／平板（≤1023）整組貼到面板底部（body flex column＋margin:auto auto 0）
      ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
      ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
         使用者決定「品牌黑底、雜訊透明度拉高」：細 .16→.24／柔 .09→.14
@@ -146,8 +147,9 @@
 
 /* ---------- 右側區塊（＝原站 Filter 位置）→ 裝飾線稿輪播 ----------
    桌機：右下角 absolute（原站 right/bottom .75rem；這裡退讓 bracket 溢出的
-   0.45×舞台，讓括號完整入鏡）。≤1023：改靜態流、落到清單下方置中
-   （原站手機 margin-top 5rem）。舞台尺寸用 --dc-stage 傳給 bc-deco-carousel.css。 */
+   0.45×舞台，讓括號完整入鏡）。≤1023：靜態流、貼到面板底部置中
+   （2026-12-29 使用者指示；做法見下方 media query）。
+   舞台尺寸用 --dc-stage 傳給 bc-deco-carousel.css。 */
 .bc-menu__deco {
   --dc-stage: min(280px, 34vw);
   position: absolute;
@@ -163,14 +165,30 @@
 }
 
 @media (max-width: 1023.98px) {
+  /* 2026-12-29（使用者指示「bc-deco-carousel-section 動畫在手機和平板版面上，
+     移至底部」）：body 改 flex column ＋ deco margin-top:auto
+     ⇒ 面板（min-height:100% ＝ 視窗高）多出來的空間全推給 deco，整組落到畫面底部；
+     清單與它之間靠 .bc-menu__nav 的 margin-bottom 保底 2.5rem（原本是 deco 的 margin-top）。
+     底部留白改成「括號溢出量 0.275×舞台 ＋ clamp(16px,3vh,40px)」計算，
+     矮視窗（橫向手機／平板）也不會把括號下端切掉。 */
+  .bc-menu__body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(min(200px, calc((100vw - 32px) / 1.9)) * 0.275 + clamp(16px, 3vh, 40px));
+  }
+
+  .bc-menu__nav {
+    margin-bottom: 2.5rem;
+  }
+
   .bc-menu__deco {
     /* 舞台上限 200；窄螢幕用「括號（1.9×舞台）＋左右各 16px 留白」反推舞台尺寸
        ⇒ 390 得出 188.4、括號 358，不會被 .bc-menu__inner 的 overflow-x 裁掉 */
     --dc-stage: min(200px, calc((100vw - 32px) / 1.9));
     position: static;
-    margin: 2.5rem auto 0;
+    margin: auto auto 0;
     width: var(--dc-stage);
-    /* 手機是靜態置中流、括號已貼齊左右各 16px 留白 ⇒ 不吃這 −10vw */
+    /* 手機／平板是靜態置中流、括號已貼齊左右各 16px 留白 ⇒ 不吃桌機那 −10vw */
     transform: none;
   }
 }
