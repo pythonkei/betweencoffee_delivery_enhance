@@ -60,7 +60,7 @@ JS = r"""
   if (sub) {
     var subCs = getComputedStyle(sub);
     out.sub_font = subCs.fontSize;
-    out.sub_family = subCs.fontFamily.split(',')[0];
+    out.sub_family = subCs.fontFamily.split(',')[0].replace(/"/g, '');
     /* 負值＝方塊重疊（負 margin-top 把中文往上貼英文下緣） */
     out.sub_gap = Math.round(sub.getBoundingClientRect().top - label.getBoundingClientRect().bottom);
   }
