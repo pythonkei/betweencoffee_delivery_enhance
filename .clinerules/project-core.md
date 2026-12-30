@@ -44,17 +44,17 @@
 | `static/css/bc-components.css` | 品牌元件庫（`.bc-btn` / `.bc-input` / `.bc-card`） |
 | `bc-lineup.css/js` | 首頁推薦雙卡（緊接 `[2b]`）＋字帶 `.bc-lineup-band`（`docs/home-lineup-band.md`） |
 | `bc-home-service.css/js`、`partials/bc_home_service.html` | 「咖啡豆製程」捲動模組（clip-path 膠囊→滿版、4 段）：`/about/` `.bc-search` 下方 |
-| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area）。首頁跑馬燈＝純 CSS `.bc-roll`（`docs/stage-roll.md`） |
+| `bc-brand-stage.css/js`、`partials/bc_brand_stage{,_hero}.html` | 首頁／about 共用「品牌舞台」（時鐘＋環形照片＋跑馬燈；grid-area）。首頁跑馬燈＝純 CSS `.bc-roll`（`docs/stage-roll.md`）；hero 天氣 `#bc-stage-weather` **12-30 休眠** |
 | `bc-photoarea.css/js`、`partials/bc_brand_stage_hero.html` | 首頁 hero 背景照片視差：黑蒙版 75%、落點洗牌；`docs/home-photoarea.md` |
 | `bc-catch.css` | `/about/` 品牌宣言字體輪播（3 行×4 字體、step-end；reviews 下方） |
-| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）；`#bc-deco-carousel`（deco 10 張、3s、goo）在其正下方（`--block`）；`.bc-sticker` 撕紙 ×3（`docs/home-sticker.md`；12-23 不打光）；`bc_who_content` 吃 `wwa_sfx` |
+| `bc-deco-who.css`、`bc-deco-carousel.css/js`、`bc-sticker.css/js`、`partials/bc_deco_{duo,who_content,carousel,sticker}.html` | `#bc-deco-who`（單杯 cheio Rive＋who 文字）；`#bc-deco-carousel`（deco 10 張、3s、goo）在其正下方（`--block`）；`.bc-sticker` 撕紙 ×3（`docs/home-sticker.md`）；`bc_who_content` 吃 `wwa_sfx` |
 | `bc-sticky-mv.css/js`、`static/media/hero_00~06.webm` | `/about/` 首屏 sticky 影片＋產品照輪播（100svh、黑遮罩 75%；換片覆蓋同名檔）。`docs/about-sticky-mv.md` |
 | `bc-blob-motion.css/js`＋`bc_blob_motion.html` | `/about/` `#bc-blob-motion`：SMIL mpath＋CSS keyframes；`docs/about-blob-motion.md` |
 | `bc-coffee-ring.css/js` | 字輪模組（原 `bc-popeye50`）：**只剩 `/about/`**（`#bc-sticky-mv` 下方、`--detail`＝1.4×／無 loader／hover 徽章） |
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
-| `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
+| `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；`</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
-| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏）；**12-30 起休眠**（include 包 comment → DOM 不輸出；檔案全保留） |
+| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏）；**12-30 休眠**（包 comment→DOM 0、檔全留） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
 | `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky＋`--bmh-p` 視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁＋about 中段**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |

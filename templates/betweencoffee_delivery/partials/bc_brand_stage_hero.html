@@ -170,6 +170,19 @@ hero，GUNTE hero 移到它下方。本檔與頁尾版（bc_brand_stage.html）�
              [2026-10-17 使用者指示：移除時鐘] .clock 節點已刪、循環只剩 icon ⇄ 溫度
                （CSS/JS 同步移除）。本顆高度不變 —— .view 的子項全是 position:absolute、
                時鐘本來就不佔流內高度 ⇒ 時鐘列與 { 的幾何逐值不動。 -->
+        {% comment %} 2026-12-30（使用者指示）：「隱藏 .bc-stage-weather 模組」→ 整段不輸出
+             （連 DOM 都不渲染，同 bc-coffee-dirs 12-30 的處理方式）。以下 markup 包在 Django
+             comment 內 ⇒ 首頁 hero 不再有天氣元件（bc-weather.js 掃不到 .weather 就不會對它
+             fetch／跑 GSAP），/about/ navbar 右上角那顆不受影響、照常運作。
+             [版面] 時鐘列（.bc-stage-time）所有子項都是寫死 grid-area（≥992px 欄2~9、
+             ≤991px 欄1~9，見 bc-brand-stage.css），欄1（--bc-clock-side-w 124px）本來就只放
+             這顆天氣、欄10 是等寬鏡像留白 ⇒ 拿掉後時鐘／照片環的 rect 逐值不變
+             （實測 1440／1024／768／390 全等，見 12-30 驗證）。
+             [保留] static/css/bc-weather.css、static/js/bc-weather.js、index.html 的
+             ≤991px 定位覆寫（那條現在選不到元素、無作用）全部留著。
+             [恢復] 把下方 comment／endcomment 這兩行標籤拿掉即可（markup 一字未改）。
+        {% endcomment %}
+        {% comment %}
         <div id="bc-stage-weather" class="bc-stage-weather" data-reveal="clip-down">
           <div class="weather -font_en -color_white weather--visible" data-bc-weather>
             <div class="view">
@@ -190,6 +203,7 @@ hero，GUNTE hero 移到它下方。本檔與頁尾版（bc_brand_stage.html）�
             <span class="border"></span>
           </div>
         </div>
+        {% endcomment %}
         <!-- 2026-10-08：時間括號由 ( ) 改為 { }，與兩側冒號同一組標點視覺 -->
         <h1 data-reveal="text" id="bc-stage-clock-brace-open" class="h1 bc-stage-clock-brace">{</h1>
         <h1 data-stage-clock="hours" data-reveal="text" id="bc-stage-clock-hours" class="h1">00</h1>
