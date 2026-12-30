@@ -7,7 +7,7 @@
      body.bc-menu-open／MENU ⇄ CLOSE 文字交替／滾動鎖 hidden
   ③ 5 個英文標籤（Coffee/Beans/Member/Orders/Cart）＋ label 行高 = 字級 ×0.92
      ＋中文小字 .bc-menu__sub（2026-12-30 第四輪：hover 範圍＝文字本身）
-     ＋第五輪：小標 title ≥24px、標籤字級（手機 ≥60px／桌機 ≥78px）
+     ＋第五輪：小標 title ≥23px、標籤字級（手機 ≥60px／桌機 ≥78px）
   ④ 選單內 .bc-nbg--menu：有 .is-live、filter id 帶 -menu 後綴、透明度 .24（手機 .28）；
      頁面那顆（首頁）維持 .16 不被覆蓋
   ⑤ 右側裝飾線稿輪播（bc-deco-carousel）在選單內、6 秒內換圖（is-active 前進）、
@@ -50,10 +50,11 @@ JS = r"""
   out.label_font = cs.fontSize;
   out.label_family = cs.fontFamily.split(',')[0];
   /* 2026-12-30 第五輪：小標「Menu」加大（1.25rem → clamp(1.6rem,2.2vw,2.25rem)）
-     ＋行動版（≤767）標籤加大；門檻：title ≥ 24px、手機標籤 ≥ 60px、桌機 ≥ 78px */
+     ＋行動版（≤767）標籤加大；門檻：title ≥ 23px（手機 1.6rem×html 14.67px ≈ 23.5）、
+     手機標籤 ≥ 60px、桌機 ≥ 78px */
   var title = m.querySelector('.bc-menu__title');
   out.title_font = title ? parseFloat(getComputedStyle(title).fontSize) : null;
-  out.title_up = out.title_font !== null && out.title_font >= 24;
+  out.title_up = out.title_font !== null && out.title_font >= 23;
   out.label_px = parseFloat(cs.fontSize);
   out.label_big_enough = out.label_px >= (window.innerWidth <= 767 ? 60 : 78);
   out.labels = Array.prototype.map.call(m.querySelectorAll('.bc-menu__label'), function (e) {
