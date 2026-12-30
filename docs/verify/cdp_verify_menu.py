@@ -7,6 +7,7 @@
      body.bc-menu-open／MENU ⇄ CLOSE 文字交替／滾動鎖 hidden
   ③ 5 個英文標籤（Coffee/Beans/Member/Orders/Cart）＋ label 行高 = 字級 ×0.92
      ＋中文小字 .bc-menu__sub（2026-12-30 第四輪：hover 範圍＝文字本身）
+     ＋第五輪：小標 title ≥24px、標籤字級（手機 ≥60px／桌機 ≥78px）
   ④ 選單內 .bc-nbg--menu：有 .is-live、filter id 帶 -menu 後綴、透明度 .24（手機 .28）；
      頁面那顆（首頁）維持 .16 不被覆蓋
   ⑤ 右側裝飾線稿輪播（bc-deco-carousel）在選單內、6 秒內換圖（is-active 前進）、
@@ -44,13 +45,20 @@ JS = r"""
   out.close_label = getComputedStyle(document.querySelector('.bc-attract-buy__label--close')).display;
   out.menu_label = getComputedStyle(document.querySelector('.bc-attract-buy__label:not(.bc-attract-buy__label--close)')).display;
 
-  out.labels = Array.prototype.map.call(m.querySelectorAll('.bc-menu__label'), function (e) {
-    return e.textContent.trim();
-  });
   var link = m.querySelector('.bc-menu__link');
   var cs = getComputedStyle(link);
   out.label_font = cs.fontSize;
   out.label_family = cs.fontFamily.split(',')[0];
+  /* 2026-12-30 第五輪：小標「Menu」加大（1.25rem → clamp(1.6rem,2.2vw,2.25rem)）
+     ＋行動版（≤767）標籤加大；門檻：title ≥ 24px、手機標籤 ≥ 60px、桌機 ≥ 78px */
+  var title = m.querySelector('.bc-menu__title');
+  out.title_font = title ? parseFloat(getComputedStyle(title).fontSize) : null;
+  out.title_up = out.title_font !== null && out.title_font >= 24;
+  out.label_px = parseFloat(cs.fontSize);
+  out.label_big_enough = out.label_px >= (window.innerWidth <= 767 ? 60 : 78);
+  out.labels = Array.prototype.map.call(m.querySelectorAll('.bc-menu__label'), function (e) {
+    return e.textContent.trim();
+  });
   /* 2026-12-30：列高改由內容決定（英文＋中文小字）⇒ 比例改量 .bc-menu__label（0.92） */
   var label = m.querySelector('.bc-menu__label');
   out.label_ratio = Math.round(label.getBoundingClientRect().height / parseFloat(cs.fontSize) * 1000) / 1000;
@@ -185,6 +193,8 @@ async def main():
                     "open": res.get("open_class") is True and res.get("opacity") == "1",
                     "labels5": res.get("labels") == ["Coffee", "Beans", "Member", "Orders", "Cart"],
                     "label_ratio": abs((res.get("label_ratio") or 0) - 0.92) < 0.01,
+                    "title_up": res.get("title_up") is True,
+                    "label_size": res.get("label_big_enough") is True,
                     "subs5": res.get("subs") == ["(咖啡)", "(咖啡豆)", "(會員)", "(訂單)", "(購物車)"],
                     "sub_family": res.get("sub_family") == "Noto Sans TC",
                     "sub_gap": -12 <= (res.get("sub_gap") if res.get("sub_gap") is not None else 1) < 0,
