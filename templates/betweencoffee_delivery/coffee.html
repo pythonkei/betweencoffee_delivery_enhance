@@ -22,8 +22,17 @@
      ＋ ≥992px 垂直置中；2026-11-19 第四版（使用者指示「不使用文字，改為相關的
      咖啡圖片，同時加入咖啡名稱」）：字樣 → 咖啡圖片＋名稱，hover 箭頭動畫不變。
      仍放在 .ftco-subpage-section 之前（fixed，不影響文件流）。
-     資料（prev_coffee／next_coffee）由 views.Coffee 提供。 -->
+     資料（prev_coffee／next_coffee）由 views.Coffee 提供。
+     ※ 2026-12-30（使用者指示「移除／不顯示該『下一頁』與『上一頁』咖啡元素，
+     但保留此功能」）：**暫時整段不輸出**——連 <nav class="bc-coffee-dirs">
+     的 DOM 都不渲染（下方 Django comment 區塊包住 include）。
+     partial、CSS、JS、views.Coffee 的 prev_coffee／next_coffee 全部保留不刪；
+     要恢復只要把下方那兩行 comment 標籤拿掉（一行）。
+     休眠期間 css/js 那兩行 link／script 仍載入但無作用（CSS 全部選擇器都是
+     .bc-coffee-dirs 前綴、JS 找不到 .bc-coffee-dirs 直接 return，不註冊捲動監聽）。 -->
+{% comment %}
 {% include 'betweencoffee_delivery/partials/bc_coffee_dirs.html' %}
+{% endcomment %}
 
 <section hidden class="ftco-single-product" id="section-single-product" data-stellar-background-ratio="0.5">
     <div class="container">

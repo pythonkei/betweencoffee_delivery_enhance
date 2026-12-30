@@ -21,7 +21,6 @@
 - **技術棧**：Django 4.x + PostgreSQL + Django Channels（InMemoryChannelLayer，無 Redis）+ DRF + Bootstrap 5 + Vanilla JS ES6；Celery 以 **MockCelery** 同步降級。
 - **模組**：`eshop/`（商品/訂單/支付/隊列）、`cart/`、`socialuser/`、`restaurant/`、`core/`。
 - **Live**：https://betweencoffee-delivery-enhance-v1.onrender.com/ ｜ GitHub：`pythonkei/betweencoffee_delivery_enhance`
-  ＝live `632e010d`。
 - **部署**：Render Docker（service `srv-d8jce6rtqb8s73897t4g`、singapore、free）。✅ autoDeploy 已開（2026-12-07 起 push 即部署）。
 
 ## 2. 核心業務
@@ -55,12 +54,12 @@
 | `eshop/models/shop_items.py`、`static/js/bc-coffee-comment.js` | 咖啡／咖啡豆詳情頁氣泡（`measure_bubble_geometry()`＋6 落點） |
 | `bc-next-link.css/js`、`partials/bc_next_link.html` | `/coffee/<id>/` 頁尾「前往咖啡豆選單」面板（daisheng：進場放大淡入／hover 1.1；置於 `</footer>` 後） |
 | `bc-coffee-title.css/js`、`partials/bc_coffee_title.html` | `/coffee_menu/` 首屏「COFFEE」大字（und-ny：拆字＋托住＋滾掉）＋插畫 `.svg-bg` 同套互動 |
-| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏） |
+| `bc-coffee-dirs.css/js`、`partials/bc_coffee_dirs.html` | `/coffee/<id>/`「上一杯／下一杯」帶（未 hover `brightness(.4)`、≥992 置中、≤767 隱藏）；**12-30 起休眠**（include 包 comment → DOM 不輸出；檔案全保留） |
 | `bc-blob-reveal.css/js`、`partials/bc_blob_reveal.html` | `/about/`「膠囊揭幕」（union-tec 移植，`.bc-fujiya-photo` 上方）：clip-path 膠囊收合＋巨型膠囊連結＋右欄照輪播 |
-| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky 取代 GSAP pin、`--bmh-p` 視差、7s 換圖 |
+| `bc-mask-hero.css/js`、`partials/bc_mask_hero.html` | 「窗口拼貼」頁尾（**12-22 起休眠**）：sticky＋`--bmh-p` 視差、7s 換圖 |
 | `bc-shop-footer.css/js`、`partials/bc_shop_footer.html` | 捲動式頁尾 `.bc-sf`：**首頁＋about 中段**；300svh＋sticky、`--bc-sf-p` 換位；`footer_*`＋3 格 `<video>` |
 | `bc-noise-bg.*`＋`bc_noise_bg.html` | **全頁雜訊層 `.bc-nbg`**：fixed z **-1**、細顆粒×2（opacity .16/.09）、階梯 2s／3.6s（`docs/noise-bg.md`） |
-| `bc-menu.css/js`、`partials/bc_menu.html` | 全頁 MENU（jxl）：黑底＋`.bc-nbg` 第二顆＋巨字 5 項＋右欄 `bc-deco-carousel`；z 99995，開關＝`.bc-attract-buy`（`docs/fullmenu-jxl.md`） |
+| `bc-menu.css/js`、`partials/bc_menu.html` | 全頁 MENU（jxl）：黑底＋`.bc-nbg` 第二顆＋巨字 5 項＋右欄 `bc-deco-carousel`（`docs/fullmenu-jxl.md`） |
 | bc-scroll-cue.css/js＋partials/bc_scroll_cue.html | 首頁 SCROLL 提示：貼第一屏下緣、捲 100px 淡出；≥1200 對準 bc-yama 球心 |
 
 ## 4. 開發規範
