@@ -78,12 +78,13 @@ over 底超出主字頂 **41px**（原站 48）、gap 27、stroke 2px、主字�
 3. 捲動：原生 `scroll`（passive）→ `requestAnimationFrame` → `translate3d`（值沒變不寫 style）；
    IntersectionObserver（`rootMargin 300px`）進視口才掛 listener、離開就拆。
 4. 進度（對應原站 ScrollTrigger `scrub` + `power1.inOut`＝本檔 `titleQuadInOut`）：
-   - `startBelow`（建構當下 `rect.top >= innerHeight/2`，頁面剛載入時為 true）：
-     `p` 由「root 底 → 視口 **95%**」算到「root 底 → 視口 **45%**」（`TITLE_START_VH` / `TITLE_TRAVEL_VH`，
+   - **單一時間軸（2026-12-30 起）**：`p` 只看「root 底」現在在視口的哪個高度 ——
+     由「root 底 → 視口 **95%**」算到「root 底 → 視口 **45%**」（`TITLE_START_VH` / `TITLE_TRAVEL_VH`，
      捲動距離 `= 0.5vh`），`p<0.4` x：`dir·shift → 0`、`0.4~0.6` x=0（停住＝中央實心字對正）、
      `p>0.6` x：`0 → -dir·shift`。
-   - 不是 `startBelow` 時：`p` 由「root 頂 - 50% 高 → 0」算到「root 底 + 20% 高 → 視口 5%」，
-     整段就是 `0 → -dir·shift`（不跑進場）。
+   - 原站的 `n`（「建構當下大標在視口下半？」快照旗標）**已移除**：它會在重新整理／上一頁
+     回到頁面（大標已在視口上半）時只跑離場段，看起來就是「動畫幾乎在視口頂端才觸發」
+     （2026-12-30 使用者回報）。現在不論從哪裡載入、往下捲或往上捲，映射都一樣。
    - `shift` ＝ `titleShift`（整數個實心週期，≈1 視口寬）⇒ **起、終、hold 三態都是實心字對正中央**
      （原本位移 = `vw`，收尾相位在 @1440 偏 165px；縮短動畫後收尾會停在畫面上，所以改成對正）。
    - `dir`：列索引偶數 -1（左進右出）／奇數 +1（右進左出）。
@@ -110,7 +111,7 @@ over 底超出主字頂 **41px**（原站 48）、gap 27、stroke 2px、主字�
 | 减少動態（reduced） | 拆字、`computed transform: none`、中央字 cx 對正 | — |
 | console error | 0 | 0 |
 
-換算備忘：`p` 的區間長度 = `0.5·vh`（`startBelow` 版，12-28 起），
+換算備忘：`p` 的區間長度 = `0.5·vh`（12-28 起；12-30 起為唯一時間軸），
 `scrollY(p) = docTop + bottom − 0.95·vh + p × span`（`bottom = docTop + h − rect.top` ⇒ `docTop + h − 0.95·vh + p×span`）。
 
 **12-28 實測（Playwright，scrollY 掃描）**
@@ -124,6 +125,20 @@ over 底超出主字頂 **41px**（原站 48）、gap 27、stroke 2px、主字�
 | 改動前捲動距離 | 797px（0.89vh） | ~750px |
 | shift | 1275（週期 1274.43） | 582（週期 581.5） |
 | 起／終態中央實心偏移 | 0.4px（改動前 165px） | 0.4px |
+
+**12-30 實測（Playwright，@1440×900，移除 `n` 快照旗標後）**
+
+| scrollY | 正常從頁首往下捲：`line` x | 捲到 y=1200 後重新整理：`line` x |
+|---|---|---|
+| 800 | −1188 | −1188 |
+| 900 | −172 | −172 |
+| 1000 | 0（置中） | 0（置中） |
+| 1100 | +314 | +314 |
+| 1200 | +1253 | +1253 |
+| 1300 | +1275 | +1275 |
+
+修正前同一情境（重新整理於 y=1200）：y=1200 停在 0、y=1300 仍 0、到 y≈1400 才開始滑出
+（＝只剩「快到視口頂端才動」的離場段）。
 
 ## 七、地雷
 
@@ -143,5 +158,8 @@ over 底超出主字頂 **41px**（原站 48）、gap 27、stroke 2px、主字�
   位移量會跟著偏（12-28 前是 4.7px 偏移）。
 - **改捲動範圍要同步重算文件／腳本**：`TITLE_START_VH` / `TITLE_TRAVEL_VH` 一改，
   §六的 `scrollY(p)` 換算與 `docs/verify/cdp_verify_lineup_title.py` 的 `from/to` 都要跟著改。
+- **不要再用「建構當下的位置」當觸發分支**（原站 `n`）：那是 buildTitle 當下的快照，
+  重新整理／回上一頁時大標已在視口上半 ⇒ 整段動畫退化成只剩離場（看起來「在頁面頂端才觸發」）。
+  觸發一律用「root 底 vs 視口高度」即時換算（12-30 已移除該分支）。
 - 已知取捨：`titleShift` 用「≈1 視口寬」⇒ 小視窗（≤1024）字列要夠寬才不露邊，份數會補到 13（原 7）；
   DOM 多幾顆文字 span，可接受。

@@ -75,7 +75,9 @@
   /* 2026-12-28 使用者：「速度太慢、幾乎在頁面頂端才觸發」⇒
      進場段改成「大標剛進畫面就開始、視口中段前跑完」：
      bottom 到 0.95 視口高 → 0.45 視口高（＝0.5 視口高的捲動距離；
-     原站換算值為 0.85 視口高 → 底部越過視口頂再 20%h，約 0.89 視口高）。 */
+     原站換算值為 0.85 視口高 → 底部越過視口頂再 20%h，約 0.89 視口高）。
+     2026-12-30：這兩個值現在是「唯一」的觸發依據（原站的 n 快照旗標已移除，
+     見 setupTitle 的 titleProgress 註解）。 */
   var TITLE_START_VH = 0.95;
   var TITLE_TRAVEL_VH = 0.5;
 
@@ -366,14 +368,19 @@
        [b] 40→60%：x = 0                        （停住，中央實心字對正）
        [c] 60→100%：x 0 → -dir*100vw            （離場，滑出另一邊）
      dir：列索引偶數 → -1（左進、右出）；奇數 → +1（右進、左出）。
-     原站觸發範圍（e＝大標、h＝高）：
-       初始在視口下半（n=true ）：start「bottom → 85%」、end「bottom + 20%h → 0」
-       初始在視口上半（n=false）：start「top - 50%h → 0」、end「bottom + 20%h → 5%」
      2026-12-28 使用者：「動畫速度太慢、幾乎在頁面頂端才觸發」⇒
-       n=true 改成 bottom 0.95 視口高 → 0.45 視口高（TITLE_START_VH／
-       TITLE_TRAVEL_VH，捲動距離 0.5vh，原本約 0.89vh）；位移量也改為
-       「整數個實心週期」⇒ 跑完停在畫面上時實心字仍對正中央。
-     n=false 時不跑 [a] 進場（元素已在畫面內）⇒ 整段就是 0 → dir 的離場。
+       觸發範圍由原站換算值（start「bottom → 85%」、end「bottom + 20%h → 0」，
+       約 0.89vh 捲動距離）改成「root 底 → 視口 95% 高（剛進畫面）」
+       →「root 底 → 視口 45% 高」（TITLE_START_VH／TITLE_TRAVEL_VH，
+       捲動距離 0.5vh）；位移量也改為「整數個實心週期」⇒ 跑完停在畫面上
+       時實心字仍對正中央。
+     2026-12-30 使用者：「bc-lineup-title 觸發動畫的位置不正確。目前幾乎在
+       頁面頂端觸發動畫」⇒ 原站另有一個 n＝「建構當時大標在視口下半？」的
+       旗標（在視口上半就只跑 [c] 離場段）。那個旗標是 buildTitle 當下的
+       快照：重新整理／上一頁回到頁面時大標已在視口上半 ⇒ 動畫只剩「快到
+       視口頂端才滑出」，看起來就是「在頁面頂端才觸發」。已移除該分支，
+       整支改成單一時間軸（只看 root 底在視口的哪個高度），捲動方向與
+       載入位置都不再影響觸發點。
 
      效能：IntersectionObserver（rootMargin 300px）進視口才掛 scroll
      listener、離開就拆；resize 150ms debounce 重算份數；
@@ -469,7 +476,6 @@
     /* 起／終位移（px）：整數個「實心週期」⇒ 兩端都停在實心字置中的相位 */
     var titleShift = 0;
     var reduced = prefersReducedMotion();
-    var startBelow = false;
     var rafId = 0;
     var scrollBound = false;
 
@@ -526,28 +532,21 @@
         rows.push(row);
       });
 
-      /* 原站的 n：建構當時大標在視口下半？→ 只跑離場段 */
-      startBelow = root.getBoundingClientRect().top >= window.innerHeight / 2;
       root.setAttribute(TITLE_READY, '1');
     }
 
-    /* 原站 ScrollTrigger start/end 換算成的整體進度（可超出 0..1，外面夾住） */
+    /* 整體進度（可超出 0..1，外面夾住）：只看「root 底」現在在視口哪裡
+       —— 2026-12-30 起不再有「建構當時在視口上半 ⇒ 只跑離場段」的分支
+       （原站的 n）。那個旗標是在 buildTitle 當下拍的快照，重新整理／上一頁
+       回到頁面時大標已在視口上半 ⇒ 整段動畫只剩「快到視口頂端才滑出」，
+       看起來就是「動畫幾乎在頁面頂端才觸發」。改成單一時間軸後，不論
+       從哪裡載入、往下捲或往上捲，觸發位置都一樣。 */
     function titleProgress() {
       var rect = root.getBoundingClientRect();
       var vh = window.innerHeight;
-      var h = rect.height || 1;
-      var from;
-      var to;
-      if (startBelow) {
-        /* 2026-12-28：起點 0.85vh → 0.95vh（剛進畫面就開始）、終點 -0.2h → 0.45vh
-           （＝捲動距離 0.5vh；原約 0.89vh ⇒ 快了近一倍，跑完時大標還在視口中段）。 */
-        from = vh * TITLE_START_VH; /* bottom → 視口 95% 高 */
-        to = from - vh * TITLE_TRAVEL_VH; /* bottom → 視口 45% 高 */
-        return (from - rect.bottom) / (from - to);
-      }
-      from = h * 0.5; /* top - 50%h → 0 */
-      to = vh * 0.05 - h * 1.2; /* bottom + 20%h → 視口 5% */
-      return (from - rect.top) / (from - to);
+      var from = vh * TITLE_START_VH; /* root 底 → 視口 95% 高（大標剛進畫面） */
+      var to = from - vh * TITLE_TRAVEL_VH; /* root 底 → 視口 45% 高 */
+      return (from - rect.bottom) / (from - to);
     }
 
     function applyTitle() {
@@ -561,16 +560,12 @@
       rows.forEach(function (row, i) {
         var dir = i % 2 ? 1 : -1;
         var x;
-        if (startBelow) {
-          if (p < 0.4) {
-            x = dir * vw * (1 - titleQuadInOut(p / 0.4));
-          } else if (p > 0.6) {
-            x = -dir * vw * titleQuadInOut((p - 0.6) / 0.4);
-          } else {
-            x = 0;
-          }
+        if (p < 0.4) {
+          x = dir * vw * (1 - titleQuadInOut(p / 0.4)); /* 進場：畫面外 → 置中 */
+        } else if (p > 0.6) {
+          x = -dir * vw * titleQuadInOut((p - 0.6) / 0.4); /* 離場：置中 → 另一側 */
         } else {
-          x = -dir * vw * titleQuadInOut(p);
+          x = 0; /* 40–60%：停住，中央實心字對正 */
         }
         x = Math.round(x * 10) / 10;
         if (lastX[i] !== x) {
