@@ -50,7 +50,20 @@ JS = r"""
   var cs = getComputedStyle(link);
   out.label_font = cs.fontSize;
   out.label_family = cs.fontFamily.split(',')[0];
-  out.row_ratio = Math.round(link.getBoundingClientRect().height / parseFloat(cs.fontSize) * 1000) / 1000;
+  /* 2026-12-30：列高改由內容決定（英文＋中文小字）⇒ 比例改量 .bc-menu__label（仍 0.875） */
+  var label = m.querySelector('.bc-menu__label');
+  out.label_ratio = Math.round(label.getBoundingClientRect().height / parseFloat(cs.fontSize) * 1000) / 1000;
+  out.subs = Array.prototype.map.call(m.querySelectorAll('.bc-menu__sub'), function (e) {
+    return e.textContent.trim();
+  });
+  var sub = m.querySelector('.bc-menu__sub');
+  if (sub) {
+    var subCs = getComputedStyle(sub);
+    out.sub_font = subCs.fontSize;
+    out.sub_family = subCs.fontFamily.split(',')[0];
+    /* 負值＝方塊重疊（負 margin-top 把中文往上貼英文下緣） */
+    out.sub_gap = Math.round(sub.getBoundingClientRect().top - label.getBoundingClientRect().bottom);
+  }
 
   var nbg = m.querySelector('.bc-nbg--menu');
   out.menu_nbg = !!nbg;
@@ -158,7 +171,10 @@ async def main():
                     "old_menu_absent": res.get("old_menu_absent") is True,
                     "open": res.get("open_class") is True and res.get("opacity") == "1",
                     "labels5": res.get("labels") == ["Coffee", "Beans", "Member", "Orders", "Cart"],
-                    "row_ratio": abs((res.get("row_ratio") or 0) - 0.875) < 0.01,
+                    "label_ratio": abs((res.get("label_ratio") or 0) - 0.875) < 0.01,
+                    "subs5": res.get("subs") == ["(咖啡)", "(咖啡豆)", "(會員)", "(訂單)", "(購物車)"],
+                    "sub_family": res.get("sub_family") == "Noto Sans TC",
+                    "sub_gap": -30 <= (res.get("sub_gap") if res.get("sub_gap") is not None else 1) < 0,
                     "menu_nbg": res.get("menu_nbg") is True and res.get("menu_nbg_live") is True,
                     "menu_nbg_filter": "-menu" in (res.get("menu_nbg_filter") or ""),
                     "no_dup_filter_id": not res.get("nbg_dup_filter_ids"),

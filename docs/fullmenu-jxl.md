@@ -25,8 +25,9 @@
 | `.inner` | `absolute inset:0; overflow-y:auto; overscroll-behavior:contain` | `.bc-menu__inner` |
 | 內容 padding | `12.5rem .75rem 4.125rem` | `clamp(96px,16vh,200px) clamp(20px,4vw,64px) clamp(48px,9vh,128px)` |
 | `h2.menuTitleMenu` | `1.25rem`／`mb .75rem`／`letter-spacing −.02em` | `.bc-menu__title` |
-| `li`／label | 列高 `3.5rem`、label `4rem`（`line-height .875em`）、`top:50%;translateY(-50%)` | `.bc-menu__link{height:.875em}`（flex 置中，不用絕對定位） |
-| label 字級 | `4rem` | `clamp(3rem, 8.5vw, 6rem)`（2026-12-29 放大：原 `2.5/6.2/4.5`） |
+| `li`／label | 列高 `3.5rem`、label `4rem`（`line-height .875em`）、`top:50%;translateY(-50%)` | `.bc-menu__link` flex column（英文 `line-height:.875`、列高由內容決定；2026-12-30 起英文下方多中文小字） |
+| label 字級 | `4rem` | `clamp(3.4rem, min(10vw,13vh), 7.5rem)`（12-29 `3/8.5/6` → 12-30 再放大；`vh` 上限避免矮視窗撐出捲軸。1440×900 ⇒ 117px） |
+| 中文小字 | —（原站沒有） | `.bc-menu__sub`：`(咖啡)`／`(咖啡豆)`／`(會員)`／`(訂單)`／`(購物車)`，Noto Sans TC、`clamp(.95rem,1.6vw,1.35rem)`，`margin-top: calc(var(--bc-menu-label) * -0.06)` 緊貼英文下緣 |
 | hover | `a:hover + label{color:#ccc}`、`.04s linear` | `var(--bc-text-muted)`、`.04s linear` |
 | 右側 Filter | `absolute right/bottom .75rem; padding-left:54%`、手機 `margin-top:5rem` | `.bc-menu__deco` → 換成 `bc-deco-carousel`；`--dc-stage: min(280px,34vw)`，≤1023 靜態流置中 `min(200px, calc((100vw - 32px)/1.9))`；桌機再 `transform: translateX(-5vw)`（整組左移 5% 視窗寬，原 −10vw）；≤1023 改 `body` flex column ＋ `margin: auto auto 0` ⇒ 貼面板底部 |
 | 背景 | `#a5a5a5` ＋ noise（`--noise-bg-position` 10fps 隨機） | 品牌黑 `var(--bc-bg)` ＋ `.bc-nbg`（見下） |
