@@ -44,6 +44,13 @@
           clamp(4rem, min(17vw,10vh), 6.5rem)（390 ⇒ 66.3px，原 54.4px）；
           手機上 padding 再收成 clamp(44px,7vh,96px)、≤1023 的
           .bc-menu__nav margin-bottom 2.5rem→1.5rem，把高度還給放大的列高
+      ⑩ 2026-12-30 第六輪微調（使用者指示）：
+        · 「桌面端整個文字按鈕（中英文）縮小尺寸」⇒ --bc-menu-label
+          clamp(3.4rem,min(10vw,13vh),7.5rem) → clamp(3.2rem,min(9.2vw,11.7vh),6.8rem)
+          （1440×900 ⇒ 117→105.3px）
+        · 「桌面端整個文字按鈕（中英文）稍微增加間距」⇒ ≥768 才生效：
+          英文 line-height .92→.96、中文 margin-top −.05em→−.03em
+          （≤767 手機維持第五輪不變）
      ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
      ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
         使用者決定「品牌黑底、雜訊透明度拉高」：細 .16→.24／柔 .09→.14
@@ -137,8 +144,11 @@
      2026-12-30 使用者再指示「MENU 英文文字放大」＋英文底下加中文小字 ⇒
      clamp(3.4rem, min(10vw, 13vh), 7.5rem)：多一個 vh 上限，矮視窗（螢幕扣掉
      瀏覽器工具列）才不會把 5 列＋中文撐出捲軸。
-     1440×900 ⇒ 117px／1440×790 ⇒ 103px／1024×768 ⇒ 100px／390×844 ⇒ 54.4px（下限） */
-  --bc-menu-label: clamp(3.4rem, min(10vw, 13vh), 7.5rem);
+     1440×900 ⇒ 117px／1440×790 ⇒ 103px／1024×768 ⇒ 100px／390×844 ⇒ 54.4px（下限）
+     2026-12-30 第六輪（使用者「桌面端整個文字按鈕縮小尺寸」）⇒ 再收一級
+     clamp(3.2rem, min(9.2vw, 11.7vh), 6.8rem)（1440×900 ⇒ 105.3px／1366×768 ⇒ 89.9px／
+     1280×600 ⇒ 70.2px）；≤767 手機維持第五輪的加大版（見下方 media query） */
+  --bc-menu-label: clamp(3.2rem, min(9.2vw, 11.7vh), 6.8rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -208,6 +218,19 @@
   font-size: clamp(0.95rem, min(1.6vw, 2.6vh), 1.35rem);
   line-height: 1.15;
   letter-spacing: 0.02em;
+}
+
+/* 2026-12-30 第六輪（使用者「桌面端整個文字按鈕（中英文）稍微增加間距」）：
+   只在 ≥768 放開——英文行高 .92→.96（列與列）、中文 margin-top −.05em→−.03em
+   （英↔中）；≤767 手機維持第五輪（標籤已放大，空間不夠再放鬆） */
+@media (min-width: 768px) {
+  .bc-menu__label {
+    line-height: 0.96;
+  }
+
+  .bc-menu__sub {
+    margin-top: calc(var(--bc-menu-label) * -0.03);
+  }
 }
 
 /* 原站 hover：#fff → #ccc（0.04s）；本專案換成品牌的次文色（中英一起變） */

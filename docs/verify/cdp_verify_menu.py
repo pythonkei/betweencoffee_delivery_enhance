@@ -8,6 +8,7 @@
   ③ 5 個英文標籤（Coffee/Beans/Member/Orders/Cart）＋ label 行高 = 字級 ×0.92
      ＋中文小字 .bc-menu__sub（2026-12-30 第四輪：hover 範圍＝文字本身）
      ＋第五輪：小標 title ≥23px、標籤字級（手機 ≥60px／桌機 ≥78px）
+     ＋第六輪：label 行高 桌機（≥768）×0.96、手機仍 ×0.92
   ④ 選單內 .bc-nbg--menu：有 .is-live、filter id 帶 -menu 後綴、透明度 .24（手機 .28）；
      頁面那顆（首頁）維持 .16 不被覆蓋
   ⑤ 右側裝飾線稿輪播（bc-deco-carousel）在選單內、6 秒內換圖（is-active 前進）、
@@ -38,6 +39,9 @@ JS = r"""
 
   t.click();
   await wait(500);
+  /* 第一次導覽（冷啟動）時展開動畫可能還沒跑完（曾量到 opacity 0.83）
+     ⇒ 等到 opacity 1 或最多再等 1.2s 才取值 */
+  for (var i = 0; i < 12 && getComputedStyle(m).opacity !== '1'; i++) await wait(100);
   out.open_class = m.classList.contains('is-open');
   out.opacity = getComputedStyle(m).opacity;
   out.body_open = document.body.classList.contains('bc-menu-open');
@@ -193,7 +197,8 @@ async def main():
                     "old_menu_absent": res.get("old_menu_absent") is True,
                     "open": res.get("open_class") is True and res.get("opacity") == "1",
                     "labels5": res.get("labels") == ["Coffee", "Beans", "Member", "Orders", "Cart"],
-                    "label_ratio": abs((res.get("label_ratio") or 0) - 0.92) < 0.01,
+                    "label_ratio": abs((res.get("label_ratio") or 0)
+                                       - (0.96 if w >= 768 else 0.92)) < 0.01,
                     "title_up": res.get("title_up") is True,
                     "label_size": res.get("label_big_enough") is True,
                     "subs5": res.get("subs") == ["(咖啡)", "(咖啡豆)", "(會員)", "(訂單)", "(購物車)"],
