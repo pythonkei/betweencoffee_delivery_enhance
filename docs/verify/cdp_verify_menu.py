@@ -5,7 +5,8 @@
   ① #bc-menu 存在、#bc-fullmenu 不存在（舊版已刪）
   ② 點右側 MENU 長條（[data-bc-menu-open]）→ 開：.is-open／opacity 1／
      body.bc-menu-open／MENU ⇄ CLOSE 文字交替／滾動鎖 hidden
-  ③ 5 個英文標籤（Coffee/Beans/Member/Orders/Cart）＋列高 = 字級 ×0.875
+  ③ 5 個英文標籤（Coffee/Beans/Member/Orders/Cart）＋ label 行高 = 字級 ×0.92
+     ＋中文小字 .bc-menu__sub（2026-12-30 第四輪：hover 範圍＝文字本身）
   ④ 選單內 .bc-nbg--menu：有 .is-live、filter id 帶 -menu 後綴、透明度 .24（手機 .28）；
      頁面那顆（首頁）維持 .16 不被覆蓋
   ⑤ 右側裝飾線稿輪播（bc-deco-carousel）在選單內、6 秒內換圖（is-active 前進）、
@@ -50,7 +51,7 @@ JS = r"""
   var cs = getComputedStyle(link);
   out.label_font = cs.fontSize;
   out.label_family = cs.fontFamily.split(',')[0];
-  /* 2026-12-30：列高改由內容決定（英文＋中文小字）⇒ 比例改量 .bc-menu__label（仍 0.875） */
+  /* 2026-12-30：列高改由內容決定（英文＋中文小字）⇒ 比例改量 .bc-menu__label（0.92） */
   var label = m.querySelector('.bc-menu__label');
   out.label_ratio = Math.round(label.getBoundingClientRect().height / parseFloat(cs.fontSize) * 1000) / 1000;
   out.subs = Array.prototype.map.call(m.querySelectorAll('.bc-menu__sub'), function (e) {
@@ -61,8 +62,20 @@ JS = r"""
     var subCs = getComputedStyle(sub);
     out.sub_font = subCs.fontSize;
     out.sub_family = subCs.fontFamily.split(',')[0].replace(/"/g, '');
-    /* 負值＝方塊重疊（負 margin-top 把中文往上貼英文下緣） */
+    /* 負值＝方塊重疊（負 margin-top 把中文往上貼英文下緣；-0.05em ⇒ 1440 約 -6px） */
     out.sub_gap = Math.round(sub.getBoundingClientRect().top - label.getBoundingClientRect().bottom);
+    /* 2026-12-30 第四輪：hover 範圍必須＝文字本身。
+       a 是 fit-content ⇒ a 寬度應等於 label 寬度；且 label 右側 60px 處不能是 a */
+    out.link_w = Math.round(link.getBoundingClientRect().width);
+    out.label_w = Math.round(label.getBoundingClientRect().width);
+    var lr = label.getBoundingClientRect();
+    var probe = document.elementFromPoint(
+      Math.min(Math.round(lr.right + 60), window.innerWidth - 5),
+      Math.round(lr.top + lr.height / 2)
+    );
+    out.hover_probe = probe ? (probe.className || probe.tagName) : null;
+    out.hover_scope_text_only = Math.abs(out.link_w - out.label_w) <= 2
+      && !(probe && probe.closest && probe.closest('.bc-menu__link'));
   }
 
   var nbg = m.querySelector('.bc-nbg--menu');
@@ -171,10 +184,11 @@ async def main():
                     "old_menu_absent": res.get("old_menu_absent") is True,
                     "open": res.get("open_class") is True and res.get("opacity") == "1",
                     "labels5": res.get("labels") == ["Coffee", "Beans", "Member", "Orders", "Cart"],
-                    "label_ratio": abs((res.get("label_ratio") or 0) - 0.875) < 0.01,
+                    "label_ratio": abs((res.get("label_ratio") or 0) - 0.92) < 0.01,
                     "subs5": res.get("subs") == ["(咖啡)", "(咖啡豆)", "(會員)", "(訂單)", "(購物車)"],
                     "sub_family": res.get("sub_family") == "Noto Sans TC",
-                    "sub_gap": -30 <= (res.get("sub_gap") if res.get("sub_gap") is not None else 1) < 0,
+                    "sub_gap": -12 <= (res.get("sub_gap") if res.get("sub_gap") is not None else 1) < 0,
+                    "hover_scope": res.get("hover_scope_text_only") is True,
                     "menu_nbg": res.get("menu_nbg") is True and res.get("menu_nbg_live") is True,
                     "menu_nbg_filter": "-menu" in (res.get("menu_nbg_filter") or ""),
                     "no_dup_filter_id": not res.get("nbg_dup_filter_ids"),

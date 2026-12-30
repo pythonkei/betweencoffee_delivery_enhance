@@ -27,6 +27,14 @@
           （1440×900 ⇒ 117px；多 vh 上限避免矮視窗撐出捲軸）
         · 每個英文標籤下方加中文小字 .bc-menu__sub（(咖啡)／(咖啡豆)／(會員)／
           (訂單)／(購物車)），負 margin-top 緊貼英文下緣；列高改由內容決定
+      ⑧ 2026-12-30 第四輪微調（使用者指示）：
+        · hover 範圍擴散到「整個頁面」→ 縮回文字本身：.bc-menu__link 加
+          width: fit-content（原本 block-level flex ⇒ a 寬＝整欄 1325px，滑鼠在
+          標籤右側大片空白也會讓文字變色）
+        · 每個文字按鈕（中英）間距各加一點：英文 line-height .875→.92
+          （中文→下一個英文 ＋2.6px）、中文 margin-top −.06em→−.05em（英↔中 ＋3.8px）
+        · 加高的空間由 .bc-menu__body 上下 padding 讓出（16vh→15vh、9vh→7vh）＋
+          中文小字字級多一個 2.6vh 上限 ⇒ 1366×768／1366×640 等矮視窗仍不長捲軸
      ③ 右側 Filter 區塊 → 換成現成裝飾線稿輪播（partials/bc_deco_carousel.html）
      ④ 背景雜訊 → 沿用現成的 .bc-nbg（選單內第二個實例），
         使用者決定「品牌黑底、雜訊透明度拉高」：細 .16→.24／柔 .09→.14
@@ -90,11 +98,13 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* 內容區：桌機上方留白≈原站 12.5rem 的量級（矮視窗自動縮） */
+/* 內容區：桌機上方留白≈原站 12.5rem 的量級（矮視窗自動縮）
+   2026-12-30 第四輪：上 16vh→15vh、下 9vh→7vh，把高度讓給列距（見檔頭 ⑧）
+   ⇒ 1366×768／1440×790 仍不長捲軸 */
 .bc-menu__body {
   position: relative;
   min-height: 100%;
-  padding: clamp(96px, 16vh, 200px) clamp(20px, 4vw, 64px) clamp(48px, 9vh, 128px);
+  padding: clamp(96px, 15vh, 200px) clamp(20px, 4vw, 64px) clamp(48px, 7vh, 128px);
 }
 
 /* ---------- 小標「Menu」（原站 .menuTitleMenu） ---------- */
@@ -130,10 +140,14 @@
 
 .bc-menu__link {
   /* 2026-12-30：英文下方多了中文小字 ⇒ 不再用固定 height:.875em，
-     改由內容決定列高（英文那行仍 line-height:.875 維持原站緊貼） */
+     改由內容決定列高（英文那行仍 line-height:.875 維持原站緊貼）
+     2026-12-30 第四輪：width: fit-content ⇒ hover 範圍只到文字（原本 flex 是
+     block-level，a 寬＝整欄 1325px，滑鼠在右側空白也會讓文字變色） */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
   line-height: 1;
   color: inherit;
   text-decoration: none;
@@ -147,19 +161,23 @@
 
 .bc-menu__label {
   display: block;
-  /* 原站「4rem 標籤配 3.5rem 列高」＝ .875：英文列與列之間仍緊貼 */
-  line-height: 0.875;
+  /* 原站「4rem 標籤配 3.5rem 列高」＝ .875：英文列與列之間仍緊貼
+     2026-12-30 第四輪：.875 → .92（中文→下一個英文的視覺間隙 6.8 → 9.4px） */
+  line-height: 0.92;
 }
 
 /* 中文小字（2026-12-30 使用者指示「在英文選單文字按鈕底部, 加入較小的相關中文字
    and 加括號設計，並調整行距緊貼英文文字按鈕」）：
    負 margin-top 吃掉 Latin 字身 baseline 以下的空白 ⇒ 中文緊貼英文下緣；
-   字級約英文的 1/5，中文字型一律 Noto Sans TC。 */
+   字級約英文的 1/5，中文字型一律 Noto Sans TC。
+   2026-12-30 第四輪：使用者「每個文字按鈕（中英文）稍微增加間距」⇒
+   −0.06em → −0.05em（英↔中視覺間隙 1.4 → 5.8px@1440）；字級加 2.6vh 上限，
+   矮視窗（<830 高）中文跟著縮，列距加高後 1366×640 這類也還在畫面內 */
 .bc-menu__sub {
   display: block;
-  margin-top: calc(var(--bc-menu-label) * -0.06);
+  margin-top: calc(var(--bc-menu-label) * -0.05);
   font-family: "Noto Sans TC", Arial, sans-serif;
-  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+  font-size: clamp(0.95rem, min(1.6vw, 2.6vh), 1.35rem);
   line-height: 1.15;
   letter-spacing: 0.02em;
 }

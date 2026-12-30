@@ -23,12 +23,12 @@
 |---|---|---|
 | `.menu` | `fixed 100%×100%; overflow:hidden; opacity/visibility .04s linear` | 相同（`z-index:99995`） |
 | `.inner` | `absolute inset:0; overflow-y:auto; overscroll-behavior:contain` | `.bc-menu__inner` |
-| 內容 padding | `12.5rem .75rem 4.125rem` | `clamp(96px,16vh,200px) clamp(20px,4vw,64px) clamp(48px,9vh,128px)` |
+| 內容 padding | `12.5rem .75rem 4.125rem` | `clamp(96px,15vh,200px) clamp(20px,4vw,64px) clamp(48px,7vh,128px)`（12-30 第四輪：上 16vh→15vh、下 9vh→7vh，把高度讓給列距） |
 | `h2.menuTitleMenu` | `1.25rem`／`mb .75rem`／`letter-spacing −.02em` | `.bc-menu__title` |
-| `li`／label | 列高 `3.5rem`、label `4rem`（`line-height .875em`）、`top:50%;translateY(-50%)` | `.bc-menu__link` flex column（英文 `line-height:.875`、列高由內容決定；2026-12-30 起英文下方多中文小字） |
+| `li`／label | 列高 `3.5rem`、label `4rem`（`line-height .875em`）、`top:50%;translateY(-50%)` | `.bc-menu__link` flex column（英文 `line-height:.92`、列高由內容決定；2026-12-30 起英文下方多中文小字） |
 | label 字級 | `4rem` | `clamp(3.4rem, min(10vw,13vh), 7.5rem)`（12-29 `3/8.5/6` → 12-30 再放大；`vh` 上限避免矮視窗撐出捲軸。1440×900 ⇒ 117px） |
-| 中文小字 | —（原站沒有） | `.bc-menu__sub`：`(咖啡)`／`(咖啡豆)`／`(會員)`／`(訂單)`／`(購物車)`，Noto Sans TC、`clamp(.95rem,1.6vw,1.35rem)`，`margin-top: calc(var(--bc-menu-label) * -0.06)` 緊貼英文下緣 |
-| hover | `a:hover + label{color:#ccc}`、`.04s linear` | `var(--bc-text-muted)`、`.04s linear` |
+| 中文小字 | —（原站沒有） | `.bc-menu__sub`：`(咖啡)`／`(咖啡豆)`／`(會員)`／`(訂單)`／`(購物車)`，Noto Sans TC、`clamp(.95rem, min(1.6vw,2.6vh), 1.35rem)`（`2.6vh` ⇒ 高度 <830 時跟著縮，矮視窗不長捲軸），`margin-top: calc(var(--bc-menu-label) * -0.05)`（12-30 第四輪由 −0.06 放寬）|
+| hover | `a:hover + label{color:#ccc}`、`.04s linear` | `var(--bc-text-muted)`、`.04s linear`；**hover 範圍＝文字本身**：`.bc-menu__link{width:fit-content}`（12-30 第四輪；原本 block-level flex ⇒ `a` 寬＝整欄，滑鼠在標籤右側空白也會變色） |
 | 右側 Filter | `absolute right/bottom .75rem; padding-left:54%`、手機 `margin-top:5rem` | `.bc-menu__deco` → 換成 `bc-deco-carousel`；`--dc-stage: min(280px,34vw)`，≤1023 靜態流置中 `min(200px, calc((100vw - 32px)/1.9))`；桌機再 `transform: translateX(-5vw)`（整組左移 5% 視窗寬，原 −10vw）；≤1023 改 `body` flex column ＋ `margin: auto auto 0` ⇒ 貼面板底部 |
 | 背景 | `#a5a5a5` ＋ noise（`--noise-bg-position` 10fps 隨機） | 品牌黑 `var(--bc-bg)` ＋ `.bc-nbg`（見下） |
 | 開關 | 漢堡鈕／`closeButton`／GSAP 進場 | **不移植**：沿用 `.bc-attract-buy`（`MENU ⇄ CLOSE`）；選單開啟時邊框 `#fff`；無 stagger、無 GSAP |
